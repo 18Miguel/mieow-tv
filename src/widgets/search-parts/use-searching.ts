@@ -1,5 +1,5 @@
-import { useRef } from 'react'
-import type { TextInputInstance } from 'react-native'
+import { useEffect, useRef } from 'react'
+import { Keyboard, type TextInputInstance } from 'react-native'
 
 import type { SeriesReader } from '@/shared/jellyfin/series.ts'
 import type { MediaItem } from '@/shared/jellyfin/types.ts'
@@ -34,6 +34,13 @@ function useSearching<Title extends Titled>({
     onChange(withOpenedResults)
     onPlay(video)
   })
+
+  useEffect(() => {
+    const closing = Keyboard.addListener('keyboardDidHide', () =>
+      input.current?.blur()
+    )
+    return () => closing.remove()
+  }, [])
 
   const openKeyboard = () => input.current?.focus()
 

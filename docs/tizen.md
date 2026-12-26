@@ -64,7 +64,7 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 ## Typing
 
 - **While a `TextInput` has the keyboard, every key goes to it first**, and one it uses never reaches the app. It uses OK, Back, and Left and Right inside the text. Up and Down take the keyboard away from it and go on to the app, so focus moves as usual.
-- **The package tells nothing when the on-screen keyboard closes**, and keeps the caret in the field, where it takes the next Back for itself. `patches/` changes that: 0.2 seconds after the keyboard closes, a field that would lose the caret on submitting loses it, and `onEndEditing` says so. The wait lets the field take the key that closed the keyboard, or that key would reach the app too. Search leaves then if nothing was typed. A field with `submitBehavior="submit"`, such as the server's address, keeps the caret, and OK opens its keyboard again.
+- **A field keeps the caret when the on-screen keyboard closes**, and takes the next Back for itself. So both searches blur their field on `keyboardDidHide` (`use-searching.ts`), and `onEndEditing` then leaves the search if nothing was typed. The Back that closed the keyboard never reaches `BackHandler`, even after that blur. Confirmed on the S93D with 0.1.0-alpha.10. The server's address does not listen, so it keeps the caret, and OK opens its keyboard again.
 - **Opening the keyboard takes the thread that draws**, so an animation at that moment is not seen. Search opens it when its field has finished taking the nav bar's place.
 - **Search opens the keyboard by itself only while its field is empty**, so coming back to results does not cover them. Leaving Search empties it, so an empty field also means that the viewer has just come from the nav bar.
 - **Jellyfin 10.11 puts the closest names first when it is given a `searchTerm`**, and ignores accents in names. Films and series are asked for apart, or many films would leave no room for series.
@@ -122,6 +122,5 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 ## Dependencies
 
 - Expo, React Native and the Tizen package move together. Before upgrading one, match all of them to the Tizen package's example app.
-- **`patches/` changes the Tizen package's own C++.** Upgrading the package means checking whether each change is still needed, and making it again with `pnpm patch`. The one for the on-screen keyboard is reported in [kromatv/react-native-tv#54](https://github.com/kromatv/react-native-tv/issues/54): once a release sends `keyboardDidHide`, Search can listen for it and the patch can go. The build after a change recompiles the engine.
 - pnpm overrides live in `pnpm-workspace.yaml`, the only place pnpm 11+ reads them. They keep one React Native in the app, the TV fork. `nodeLinker: hoisted` is there because Metro and Babel expect a flat `node_modules`.
 - The app id stays `org.mieow.tv`, so it installs beside the Litefin-based MiEOW app.
