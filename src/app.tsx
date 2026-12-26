@@ -2,7 +2,6 @@ import { useFonts } from 'expo-font'
 import { useMemo, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
-import inter from '../assets/fonts/inter.ttf'
 import { JellyfinClient } from './jellyfin/client.ts'
 import type { Session } from './jellyfin/types.ts'
 import { LanguageProvider } from './language/language-context.ts'
@@ -13,10 +12,13 @@ import { loadStored, saveStored } from './session-store.ts'
 import { languageIn } from './settings/settings.ts'
 import { useSettings } from './settings/use-settings.ts'
 import { endSession } from './sign-out.ts'
+import { FontProvider } from './ui/font-context.ts'
+import { FONT_FILES } from './ui/font-files.ts'
+import { FONTS } from './ui/font.ts'
 import { theme } from './ui/theme.ts'
 
 function App() {
-  const [fontLoaded, fontError] = useFonts({ [theme.font]: inter })
+  const [fontLoaded, fontError] = useFonts(FONT_FILES)
   const [languageOfTv] = useState(tvLanguage)
   const { settings, changeSettings } = useSettings()
   const [{ deviceId, session }, setStored] = useState(loadStored)
@@ -38,21 +40,23 @@ function App() {
     <View style={styles.root}>
       {fontSettled && (
         <LanguageProvider value={languageIn(settings, languageOfTv)}>
-          {client === null || session === null ? (
-            <SignInScreen deviceId={deviceId} onSignedIn={setSession} />
-          ) : (
-            <SignedInScreens
-              client={client}
-              account={session}
-              settings={settings}
-              onChangeSettings={changeSettings}
-              onSignOut={() => {
-                endSession(client)
-                setSession(null)
-              }}
-              onSignedOut={() => setSession(null)}
-            />
-          )}
+          <FontProvider value={FONTS[settings.font]}>
+            {client === null || session === null ? (
+              <SignInScreen deviceId={deviceId} onSignedIn={setSession} />
+            ) : (
+              <SignedInScreens
+                client={client}
+                account={session}
+                settings={settings}
+                onChangeSettings={changeSettings}
+                onSignOut={() => {
+                  endSession(client)
+                  setSession(null)
+                }}
+                onSignedOut={() => setSession(null)}
+              />
+            )}
+          </FontProvider>
         </LanguageProvider>
       )}
     </View>

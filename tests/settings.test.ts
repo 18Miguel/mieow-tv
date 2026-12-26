@@ -35,6 +35,12 @@ test('each language is offered in its own name', () => {
   ])
 })
 
+test('the font is Inter until the viewer chooses MiEOW Reading', () => {
+  assert.deepEqual(labels('font'), ['Inter', 'MiEOW Reading'])
+  assert.equal(row('font').current, 'inter')
+  assert.equal(row('font').choose('opendyslexic').font, 'opendyslexic')
+})
+
 test('subtitles come in three sizes', () => {
   assert.deepEqual(labels('subtitle-size'), ['Small', 'Medium', 'Large'])
   assert.equal(row('subtitle-size').choose('large').subtitleSize, 'large')
@@ -72,6 +78,7 @@ test('choosing one setting leaves the others as they were', () => {
 test('saved choices come back after a restart', () => {
   const chosen: Settings = {
     language: 'pt-PT',
+    font: 'opendyslexic',
     subtitleSize: 'large',
     defaultQuality: '1080p',
     playsNext: false
@@ -90,6 +97,7 @@ test('a saved choice the app no longer knows goes back to the default', () => {
   assert.deepEqual(
     settingsFrom({
       language: 'fr-FR',
+      font: 'comic-sans',
       subtitleSize: 'huge',
       defaultQuality: '360p',
       playsNext: 'yes'

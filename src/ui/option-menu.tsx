@@ -88,7 +88,7 @@ function OptionMenu({
             <View
               style={[styles.row, isFocused(layer, key) && styles.focusedRow]}
             >
-              <Text style={[styles.label, { color }]} numberOfLines={1}>
+              <Text style={[styles.label, { color }]} numberOfLines={2}>
                 {label}
               </Text>
               {ticked.includes(key) && (

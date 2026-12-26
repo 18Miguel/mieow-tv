@@ -7,11 +7,14 @@ import {
 } from 'react-native'
 
 import { useStrings } from '@/language/language-context.ts'
+import { useFont } from '@/ui/font-context.ts'
+import { glyphStyle } from '@/ui/font.ts'
 import { glass } from '@/ui/glass.ts'
 import { Icon } from '@/ui/icon.tsx'
 import { theme } from '@/ui/theme.ts'
 
 const PILL = { width: 886, height: 72 }
+const TEXT_SIZE = 30
 const RING_GAP = 4
 const RING_WIDTH = 3
 const FIELD_RING = RING_GAP + RING_WIDTH
@@ -28,6 +31,7 @@ interface Props {
 
 function SearchField({ input, text, focused, onChangeText, onTyped }: Props) {
   const strings = useStrings()
+  const font = useFont()
   const color = focused ? theme.onAccent : theme.text
   return (
     <View style={[styles.ring, focused && styles.focusedRing]}>
@@ -35,7 +39,7 @@ function SearchField({ input, text, focused, onChangeText, onTyped }: Props) {
         <Icon name="search" size={32} color={color} />
         <TextInput
           ref={input}
-          style={[styles.text, { color }]}
+          style={[styles.text, glyphStyle(font, TEXT_SIZE), { color }]}
           value={text}
           onChangeText={onChangeText}
           placeholder={strings.searchFor}
@@ -71,9 +75,7 @@ const styles = StyleSheet.create({
   text: {
     flex: 1,
     height: PILL.height,
-    padding: 0,
-    fontFamily: theme.font,
-    fontSize: 30
+    padding: 0
   }
 })
 

@@ -1,11 +1,11 @@
-import { StyleSheet, Text as NativeText, type TextProps } from 'react-native'
+import { Text as NativeText, StyleSheet, type TextProps } from 'react-native'
 
-import { theme } from './theme.ts'
+import { useFont } from './font-context.ts'
+import { textStyle } from './font.ts'
 
 function Text({ style, ...props }: TextProps) {
-  return <NativeText {...props} style={[styles.font, style]} />
+  const inFont = textStyle(useFont(), StyleSheet.flatten(style) ?? {})
+  return <NativeText {...props} style={[style, inFont]} />
 }
-
-const styles = StyleSheet.create({ font: { fontFamily: theme.font } })
 
 export { Text }

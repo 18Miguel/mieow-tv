@@ -25,7 +25,7 @@ function TitleLogo({ name, logoUrl }: Props) {
 
   if (logoUrl === null || logoUrl === failedUrl)
     return (
-      <Text style={styles.name} numberOfLines={2}>
+      <Text style={styles.name} numberOfLines={3}>
         {name}
       </Text>
     )

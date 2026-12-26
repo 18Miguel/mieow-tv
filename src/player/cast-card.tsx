@@ -28,7 +28,7 @@ function Member({ name, role, pictureUrl }: CastMember) {
       <View style={styles.portrait}>
         <Portrait size={PORTRAIT_SIZE} name={name} uri={pictureUrl} />
       </View>
-      <Text style={styles.name} numberOfLines={1}>
+      <Text style={styles.name} numberOfLines={2}>
         {name}
       </Text>
       {role !== null && (
@@ -44,7 +44,12 @@ const styles = StyleSheet.create({
   cast: { flexDirection: 'row', gap: 16 },
   member: { width: 199, alignItems: 'center' },
   portrait: { marginBottom: 14 },
-  name: { color: theme.text, fontSize: 22, fontWeight: '600' },
+  name: {
+    color: theme.text,
+    fontSize: 22,
+    fontWeight: '600',
+    textAlign: 'center'
+  },
   role: { color: theme.dim, fontSize: 20 }
 })
 

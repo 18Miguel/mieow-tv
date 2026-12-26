@@ -38,7 +38,7 @@ const CastRow = memo(function CastRow({ cast, current, focused }: Props) {
             <View style={[styles.ring, key === focused && styles.focusedRing]}>
               <Portrait size={PORTRAIT_SIZE} name={name} uri={pictureUrl} />
             </View>
-            <Text style={styles.name} numberOfLines={1}>
+            <Text style={styles.name} numberOfLines={2}>
               {name}
             </Text>
             {role !== null && (
@@ -69,7 +69,8 @@ const styles = StyleSheet.create({
     marginTop: 6,
     color: theme.text,
     fontSize: 24,
-    fontWeight: '600'
+    fontWeight: '600',
+    textAlign: 'center'
   },
   role: { color: theme.dim, fontSize: 22 }
 })

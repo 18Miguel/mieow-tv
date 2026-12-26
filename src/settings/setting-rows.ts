@@ -3,11 +3,13 @@ import { LANGUAGES, LANGUAGE_NAMES } from '@/language/language.ts'
 import type { Strings } from '@/language/strings.ts'
 import { qualityKey } from '@/player/quality-options.ts'
 import { resolutionName } from '@/player/resolution.ts'
+import { FONTS, FONT_NAMES } from '@/ui/font.ts'
 import type { Option } from '@/ui/option.ts'
 
 import { SUBTITLE_SIZES, type Settings, TV_LANGUAGE } from './settings.ts'
 
 const LANGUAGE = 'language'
+const FONT = 'font'
 const SUBTITLE_SIZE = 'subtitle-size'
 const DEFAULT_QUALITY = 'default-quality'
 const PLAYS_NEXT = 'plays-next'
@@ -48,6 +50,12 @@ function settingRows(
       named(TV_LANGUAGE, strings.tvLanguage),
       ...LANGUAGES.map((language) => named(language, LANGUAGE_NAMES[language]))
     ]),
+    row(
+      FONT,
+      strings.font,
+      'font',
+      FONT_NAMES.map((name) => named(name, FONTS[name].family))
+    ),
     row(
       SUBTITLE_SIZE,
       strings.subtitleSize,

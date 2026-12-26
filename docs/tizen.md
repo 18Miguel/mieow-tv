@@ -88,9 +88,11 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 
 - **The TV's language comes from `Intl`'s default locale**, which the package takes from the `LANG` the TV gives the app at start. Confirmed on the S93D: a new language applies at the next start.
 - **`locales` in `app.json` decides which `Intl` data the package carries.** When formatting, always pass `Intl` a language: its default follows the TV, which may be set to a language the app does not speak.
-- **Text needs `src/ui/text.tsx`**, not React Native's `Text`: React Native has no app-wide font. A `TextInput` sets `theme.font` itself.
+- **Text needs `src/ui/text.tsx`**, not React Native's `Text`: React Native has no app-wide font. A `TextInput` takes its font from `glyphStyle` itself.
+- **MiEOW Reading is drawn at 0.85 of the size a screen asks for, on lines as high as Inter's** (`font.ts`). At the same size its capitals are 17% taller, its text about 55% wider and its own line 1.82 times the size, against Inter's 1.21. Drawn smaller, it is still about a third wider, so leave room beside text.
 - **The name given to `expo-font` must be the family name inside the font file.** The TV finds fonts by that name.
-- **Ship a font as one variable file.** The package writes its weights out at first load. With separate files under one name, letter spacing knows only the last one loaded.
+- **A font file must not hold colours (`COLR`, `CPAL`).** The TV then reads every letter as a colour picture and draws it as four squashed copies and noise. MiEOW Reading is OpenDyslexic v0.91.12 without those tables, with the accent of its regular "ó" moved from beside the letter to above it, and under another name, since the licence reserves the original one.
+- **Ship a font as one variable file when there is one.** The package writes its weights out at first load. MiEOW Reading has only separate files, which must be loaded in one call, as faces of one family: a second call for the same name adds nothing. Letter spacing then knows only the last face, so the bold one goes last, for the sign-in code.
 
 ## JavaScript engine
 

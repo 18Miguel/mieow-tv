@@ -1,5 +1,6 @@
 import { type Language, isLanguage } from '@/language/language.ts'
 import { qualityFor, qualityKey } from '@/player/quality-options.ts'
+import { type FontName, isFontName } from '@/ui/font.ts'
 
 const TV_LANGUAGE = 'tv'
 const SUBTITLE_SIZES = ['small', 'medium', 'large'] as const
@@ -8,6 +9,7 @@ type SubtitleSize = (typeof SUBTITLE_SIZES)[number]
 
 interface Settings {
   readonly language: Language | typeof TV_LANGUAGE
+  readonly font: FontName
   readonly subtitleSize: SubtitleSize
   readonly defaultQuality: string
   readonly playsNext: boolean
@@ -19,6 +21,7 @@ type Checks = {
 
 const DEFAULT_SETTINGS: Settings = {
   language: TV_LANGUAGE,
+  font: 'inter',
   subtitleSize: 'medium',
   defaultQuality: qualityKey(null),
   playsNext: true
@@ -26,6 +29,7 @@ const DEFAULT_SETTINGS: Settings = {
 
 const CHECKS: Checks = {
   language: (value) => value === TV_LANGUAGE || isLanguage(value),
+  font: isFontName,
   subtitleSize: (value): value is SubtitleSize =>
     SUBTITLE_SIZES.some((size) => size === value),
   defaultQuality: (value): value is string =>

@@ -8,8 +8,7 @@ const theme = {
   glass: 'rgba(255, 255, 255, 0.16)',
   glassAlone: 'rgba(49, 49, 49, 0.83)',
   glassEdge: 'rgba(255, 255, 255, 0.24)',
-  radius: 16,
-  font: 'Inter'
+  radius: 16
 } as const
 
 export { theme }

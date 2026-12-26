@@ -9,10 +9,13 @@ import {
 import type { Session } from '@/jellyfin/types.ts'
 import { useStrings } from '@/language/language-context.ts'
 import { problemText } from '@/language/problem-text.ts'
+import { useFont } from '@/ui/font-context.ts'
+import { glyphStyle } from '@/ui/font.ts'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
 
 const POLL_MS = 3000
+const ADDRESS_SIZE = 36
 
 interface Pending {
   readonly client: JellyfinClient
@@ -27,6 +30,7 @@ interface Props {
 
 function SignInScreen({ deviceId, onSignedIn }: Props) {
   const strings = useStrings()
+  const font = useFont()
   const [address, setAddress] = useState('')
   const [pending, setPending] = useState<Pending | null>(null)
   const [message, setMessage] = useState('')
@@ -87,7 +91,7 @@ function SignInScreen({ deviceId, onSignedIn }: Props) {
         <>
           <Text style={styles.hint}>{strings.yourServer}</Text>
           <TextInput
-            style={styles.input}
+            style={[styles.input, glyphStyle(font, ADDRESS_SIZE)]}
             value={address}
             onChangeText={setAddress}
             onSubmitEditing={connect}
@@ -122,9 +126,7 @@ const styles = StyleSheet.create({
     padding: 24,
     borderRadius: theme.radius,
     backgroundColor: theme.surface,
-    color: theme.text,
-    fontFamily: theme.font,
-    fontSize: 36
+    color: theme.text
   },
   message: { color: theme.dim, fontSize: 26, minHeight: 36 }
 })

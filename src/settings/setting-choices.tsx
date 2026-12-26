@@ -35,7 +35,7 @@ function SettingChoices({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
-  label: { width: 580, color: theme.text, fontSize: 28 },
+  label: { width: 600, color: theme.text, fontSize: 28 },
   choices: {
     flex: 1,
     flexDirection: 'row',
