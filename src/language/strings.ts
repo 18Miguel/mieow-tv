@@ -52,6 +52,7 @@ const english = {
   noTitles: 'No films or series on this server yet.',
   titlesNotLoaded: 'Could not load your films and series.',
 
+  searchEverything: 'Search every film and series',
   trending: 'Trending',
   popularFilms: 'Popular films',
   popularSeries: 'Popular series',
@@ -287,6 +288,7 @@ const portuguese: Strings = {
   noTitles: 'Ainda não há filmes nem séries neste servidor.',
   titlesNotLoaded: 'Não foi possível carregar os seus filmes e séries.',
 
+  searchEverything: 'Pesquisar todos os filmes e séries',
   trending: 'Tendências',
   popularFilms: 'Filmes populares',
   popularSeries: 'Séries populares',

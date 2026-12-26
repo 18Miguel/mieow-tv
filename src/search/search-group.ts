@@ -1,6 +1,5 @@
 import type { FocusGroup, Focused } from '@/focus/moves.ts'
 import { rowOf } from '@/focus/row-of.ts'
-import type { MediaItem } from '@/jellyfin/types.ts'
 
 import type { Found } from './start-search.ts'
 
@@ -10,13 +9,19 @@ const RESULT_ROWS = ['films', 'series'] as const
 
 type ResultRowName = (typeof RESULT_ROWS)[number]
 
-interface ResultRow {
+interface Titled {
+  readonly Id: string
+}
+
+interface ResultRow<Title extends Titled> {
   readonly name: ResultRowName
-  readonly titles: readonly MediaItem[]
+  readonly titles: readonly Title[]
   readonly group: FocusGroup
 }
 
-function resultRows(found: Found | null): readonly ResultRow[] {
+function resultRows<Title extends Titled>(
+  found: Found<Title> | null
+): readonly ResultRow<Title>[] {
   if (!found) return []
   return RESULT_ROWS.filter((name) => found[name].length > 0).map((name) => ({
     name,
@@ -29,7 +34,7 @@ function groupName(row: ResultRowName, term: string): string {
   return `${row} matching ${term}`
 }
 
-function searchGroup(found: Found | null): FocusGroup {
+function searchGroup(found: Found<Titled> | null): FocusGroup {
   return {
     kind: 'column',
     name: SEARCH_CONTENT,
@@ -37,14 +42,22 @@ function searchGroup(found: Found | null): FocusGroup {
   }
 }
 
-function titleAt(
-  found: Found | null,
+function titleAt<Title extends Titled>(
+  found: Found<Title> | null,
   focused: Pick<Focused, 'group' | 'index'> | null
-): MediaItem | null {
+): Title | null {
   const row = resultRows(found).find(
     ({ group }) => group.name === focused?.group
   )
   return (focused && row?.titles[focused.index]) ?? null
 }
 
-export { SEARCH_CONTENT, SEARCH_FIELD, resultRows, searchGroup, titleAt }
+export {
+  SEARCH_CONTENT,
+  SEARCH_FIELD,
+  resultRows,
+  searchGroup,
+  titleAt,
+  type ResultRow,
+  type Titled
+}

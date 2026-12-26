@@ -16,16 +16,17 @@ const BONE_AFTER_MS = 300
 interface Props {
   readonly name: string
   readonly logoUrl: string | null
+  readonly nameLines: number
 }
 
-function TitleLogo({ name, logoUrl }: Props) {
+function TitleLogo({ name, logoUrl, nameLines }: Props) {
   const [picture, setPicture] = useState<Size | null>(null)
   const isSlow = useLasting(picture === null, BONE_AFTER_MS)
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
 
   if (logoUrl === null || logoUrl === failedUrl)
     return (
-      <Text style={styles.name} numberOfLines={3}>
+      <Text style={styles.name} numberOfLines={nameLines}>
         {name}
       </Text>
     )

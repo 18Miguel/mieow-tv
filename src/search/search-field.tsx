@@ -6,7 +6,6 @@ import {
   View
 } from 'react-native'
 
-import { useStrings } from '@/language/language-context.ts'
 import { useFont } from '@/ui/font-context.ts'
 import { glyphStyle } from '@/ui/font.ts'
 import { glass } from '@/ui/glass.ts'
@@ -23,13 +22,20 @@ const FIELD_HEIGHT = PILL.height + 2 * FIELD_RING
 interface Props {
   readonly input: RefObject<TextInputInstance | null>
   readonly text: string
+  readonly placeholder: string
   readonly focused: boolean
   readonly onChangeText: (text: string) => void
   readonly onTyped: (text: string) => void
 }
 
-function SearchField({ input, text, focused, onChangeText, onTyped }: Props) {
-  const strings = useStrings()
+function SearchField({
+  input,
+  text,
+  placeholder,
+  focused,
+  onChangeText,
+  onTyped
+}: Props) {
   const font = useFont()
   const color = focused ? theme.onAccent : theme.text
   return (
@@ -41,7 +47,7 @@ function SearchField({ input, text, focused, onChangeText, onTyped }: Props) {
           style={[styles.text, glyphStyle(font, TEXT_SIZE), { color }]}
           value={text}
           onChangeText={onChangeText}
-          placeholder={strings.searchFor}
+          placeholder={placeholder}
           placeholderTextColor={focused ? theme.dimOnAccent : theme.dim}
           autoCapitalize="none"
           autoCorrect={false}

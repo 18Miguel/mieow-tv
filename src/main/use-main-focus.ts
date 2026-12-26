@@ -6,14 +6,14 @@ import { useLayer } from '@/focus/use-layer.ts'
 import { CLOSE_APP } from './close-app-question.tsx'
 import {
   type MainScreen,
-  type MainScreens,
+  type NavBarState,
   NAV_BAR,
   mainGroup,
   onNavBar,
   stepBack
 } from './main-screens.ts'
 
-interface MainNavigation extends MainScreens {
+interface MainNavigation extends NavBarState {
   readonly onSwitch: (screen: MainScreen) => void
 }
 

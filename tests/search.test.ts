@@ -3,6 +3,7 @@ import { type TestContext, afterEach, test } from 'node:test'
 
 import { type Direction, type Places, focusedIn, move } from '@/focus/moves.ts'
 import { JellyfinClient, ServerUnreachableError } from '@/jellyfin/client.ts'
+import type { MediaItem } from '@/jellyfin/types.ts'
 import { SEARCH_FIELD, searchGroup, titleAt } from '@/search/search-group.ts'
 import {
   NOTHING_SEARCHED,
@@ -12,6 +13,7 @@ import {
   withText
 } from '@/search/search-state.ts'
 import { type Found, startSearch } from '@/search/start-search.ts'
+import { titlesInLibrary } from '@/search/titles-in-library.ts'
 
 const realFetch = globalThis.fetch
 afterEach(() => {
@@ -54,10 +56,10 @@ function serve() {
 const settled = () => new Promise((resolve) => setImmediate(resolve))
 
 function search(term: string) {
-  const found: Found[] = []
+  const found: Found<MediaItem>[] = []
   const errors: unknown[] = []
   const cancel = startSearch({
-    client,
+    find: titlesInLibrary(client),
     term,
     onFound: (next) => found.push(next),
     onError: (error) => errors.push(error)
@@ -150,20 +152,24 @@ test('a search the server did not answer is reported, unless a newer one took it
 })
 
 const title = (Id: string) => ({ Id, Name: Id })
-const mar: Found = {
+const mar: Found<MediaItem> = {
   term: 'mar',
   films: [title('f1'), title('f2'), title('f3')],
   series: [title('s1'), title('s2')]
 }
 
-const go = (found: Found | null, places: Places, ...directions: Direction[]) =>
+const go = (
+  found: Found<MediaItem> | null,
+  places: Places,
+  ...directions: Direction[]
+) =>
   directions.reduce(
     (at, direction) => move(searchGroup(found), at, direction),
     places
   )
-const focusedOn = (found: Found | null, places: Places) =>
+const focusedOn = (found: Found<MediaItem> | null, places: Places) =>
   focusedIn(searchGroup(found), places)
-const titleOn = (found: Found, places: Places) =>
+const titleOn = (found: Found<MediaItem>, places: Places) =>
   titleAt(found, focusedOn(found, places))?.Id ?? null
 
 test('Down goes from the field to the films, then to the series, and Up returns', () => {

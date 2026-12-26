@@ -1,31 +1,42 @@
 import type { Found } from './start-search.ts'
 
-interface SearchState {
+interface SearchState<Title> {
   readonly text: string
-  readonly found: Found | null
+  readonly found: Found<Title> | null
 }
 
-const NOTHING_SEARCHED: SearchState = { text: '', found: null }
+const NOTHING_SEARCHED: SearchState<never> = { text: '', found: null }
 
-function termOf({ text }: Pick<SearchState, 'text'>): string {
+function termOf({ text }: Pick<SearchState<unknown>, 'text'>): string {
   return text.trim()
 }
 
-function withText({ found }: SearchState, text: string): SearchState {
+function withText<Title>(
+  { found }: SearchState<Title>,
+  text: string
+): SearchState<Title> {
   return { text, found: termOf({ text }) === '' ? null : found }
 }
 
-function withFound(state: SearchState, found: Found): SearchState {
+function withFound<Title>(
+  state: SearchState<Title>,
+  found: Found<Title>
+): SearchState<Title> {
   return found.term === termOf(state) ? { ...state, found } : state
 }
 
-function withOpenedResults(state: SearchState): SearchState {
+function withOpenedResults<Title>(
+  state: SearchState<Title>
+): SearchState<Title> {
   const { found } = state
   if (!found || found.term === termOf(state)) return state
   return { text: found.term, found }
 }
 
-function withFailure(state: SearchState, term: string): SearchState {
+function withFailure<Title>(
+  state: SearchState<Title>,
+  term: string
+): SearchState<Title> {
   return state.found?.term === term ? state : { ...state, found: null }
 }
 

@@ -13,6 +13,7 @@ import type { OwnRequest, SeerrDetailsAnswer, SeerrResult } from './types.ts'
 const ROOT = '/Litefin/Seerr'
 const TIMEOUT_MS = 40_000
 const REQUESTS_SHOWN = '20'
+const PAGES_SEARCHED = ['1', '2', '3']
 const NOTHING_DONE = 202
 const MEDIA_TYPES: Readonly<Record<TitleKind, string>> = {
   film: 'movie',
@@ -59,8 +60,11 @@ class SeerrClient {
     return response.json() as Promise<T>
   }
 
-  private async titles(path: string): Promise<readonly SeerrTitle[]> {
-    const { results = [] } = await this.read<Results>(path)
+  private async titles(
+    path: string,
+    query?: Readonly<Record<string, string>>
+  ): Promise<readonly SeerrTitle[]> {
+    const { results = [] } = await this.read<Results>(path, query)
     return withoutRepeats(results.flatMap((result) => seerrTitle(result) ?? []))
   }
 
@@ -96,6 +100,20 @@ class SeerrClient {
 
   upcomingSeries(): Promise<readonly SeerrTitle[]> {
     return this.titles('Discover/Tv/Upcoming')
+  }
+
+  async titlesMatching(query: string): Promise<{
+    readonly films: readonly SeerrTitle[]
+    readonly series: readonly SeerrTitle[]
+  }> {
+    const pages = await Promise.all(
+      PAGES_SEARCHED.map((page) => this.titles('Search', { query, page }))
+    )
+    const titles = withoutRepeats(pages.flat())
+    return {
+      films: titles.filter(({ kind }) => kind === 'film'),
+      series: titles.filter(({ kind }) => kind === 'series')
+    }
   }
 
   async details({ kind, tmdbId }: TitleKey): Promise<SeerrDetails> {

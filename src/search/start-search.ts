@@ -1,29 +1,34 @@
-import type { JellyfinClient } from '@/jellyfin/client.ts'
-import type { MediaItem } from '@/jellyfin/types.ts'
-
 const TYPING_PAUSE_MS = 400
 
-interface Found {
-  readonly term: string
-  readonly films: readonly MediaItem[]
-  readonly series: readonly MediaItem[]
+interface FoundTitles<Title> {
+  readonly films: readonly Title[]
+  readonly series: readonly Title[]
 }
 
-type SearchReader = Pick<JellyfinClient, 'titlesMatching'>
-
-interface Options {
-  readonly client: SearchReader
+interface Found<Title> extends FoundTitles<Title> {
   readonly term: string
-  readonly onFound: (found: Found) => void
+}
+
+type FindTitles<Title> = (term: string) => Promise<FoundTitles<Title>>
+
+interface Options<Title> {
+  readonly find: FindTitles<Title>
+  readonly term: string
+  readonly onFound: (found: Found<Title>) => void
   readonly onError: (error: unknown) => void
 }
 
-function startSearch({ client, term, onFound, onError }: Options): () => void {
+function startSearch<Title>({
+  find,
+  term,
+  onFound,
+  onError
+}: Options<Title>): () => void {
   let wanted = true
   const timer = setTimeout(() => {
-    findTitles(client, term).then(
-      (found) => {
-        if (wanted) onFound(found)
+    find(term).then(
+      ({ films, series }) => {
+        if (wanted) onFound({ term, films, series })
       },
       (error: unknown) => {
         if (wanted) onError(error)
@@ -36,12 +41,4 @@ function startSearch({ client, term, onFound, onError }: Options): () => void {
   }
 }
 
-async function findTitles(client: SearchReader, term: string): Promise<Found> {
-  const [films, series] = await Promise.all([
-    client.titlesMatching(term, 'Movie'),
-    client.titlesMatching(term, 'Series')
-  ])
-  return { term, films, series }
-}
-
-export { startSearch, type Found, type SearchReader }
+export { startSearch, type FindTitles, type Found }

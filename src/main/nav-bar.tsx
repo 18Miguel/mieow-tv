@@ -5,7 +5,7 @@ import { ChoicePill } from '@/ui/choice-pill.tsx'
 import { GlassBlur } from '@/ui/glass-blur.tsx'
 import { glassEdge } from '@/ui/glass.ts'
 
-import { type MainScreens, NAV_BAR } from './main-screens.ts'
+import { type NavBarState, NAV_BAR } from './main-screens.ts'
 
 const TOP = 40
 const HEIGHT = 84
@@ -13,7 +13,7 @@ const RADIUS = HEIGHT / 2
 const NAV_BAR_BOTTOM = TOP + HEIGHT
 const NAV_BAR_MIDDLE = TOP + HEIGHT / 2
 
-interface Props extends MainScreens {
+interface Props extends NavBarState {
   readonly isFocused: (group: string, item: string) => boolean
 }
 

@@ -12,7 +12,7 @@ const EVERY_MAIN_SCREEN = [
 type MainScreen = (typeof EVERY_MAIN_SCREEN)[number]
 type StepBack = 'nav-bar' | 'home' | 'ask'
 
-interface MainScreens {
+interface NavBarState {
   readonly current: MainScreen
   readonly screens: readonly MainScreen[]
 }
@@ -27,7 +27,7 @@ function mainScreens(hasDiscover: boolean): readonly MainScreen[] {
 }
 
 function mainGroup(
-  { current, screens }: MainScreens,
+  { current, screens }: NavBarState,
   content: FocusGroup
 ): FocusGroup {
   return {
@@ -62,5 +62,5 @@ export {
   onNavBar,
   stepBack,
   type MainScreen,
-  type MainScreens
+  type NavBarState
 }

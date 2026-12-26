@@ -1,36 +1,33 @@
-import { useRef } from 'react'
-import { StyleSheet, type TextInputInstance, View } from 'react-native'
+import { useMemo } from 'react'
 
 import { ALONG_THE_ROW, useHeldMoves } from '@/focus/use-held-moves.ts'
 import { usePlaces } from '@/focus/use-places.ts'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
-import type { MainScreens } from '@/main/main-screens.ts'
-import { NAV_BAR_BOTTOM } from '@/main/nav-bar.tsx'
+import { useStrings } from '@/language/language-context.ts'
+import type { NavBarState } from '@/main/main-screens.ts'
 import { SearchBar } from '@/search/search-bar.tsx'
 import { SearchField } from '@/search/search-field.tsx'
 import { SEARCH_CONTENT, SEARCH_FIELD, titleAt } from '@/search/search-group.ts'
+import { SearchPage } from '@/search/search-page.tsx'
 import { SearchResults } from '@/search/search-results.tsx'
 import {
   NOTHING_SEARCHED,
   type SearchState,
   termOf,
-  withOpenedResults,
   withText
 } from '@/search/search-state.ts'
+import { titlesInLibrary } from '@/search/titles-in-library.ts'
 import { useSearchFocus } from '@/search/use-search-focus.ts'
-import { type ChangeSearchState, useSearch } from '@/search/use-search.ts'
-import { usePlayTitle } from '@/titles/use-play-title.ts'
-import { Notice } from '@/ui/notice.tsx'
-
-const RESULTS_TOP = NAV_BAR_BOTTOM + 48
-const NOTICE_TOP = NAV_BAR_BOTTOM + 20
+import type { ChangeSearchState } from '@/search/use-search.ts'
+import { useSearching } from '@/search/use-searching.ts'
+import { TitleRow } from '@/titles/title-row.tsx'
 
 interface Props {
   readonly client: JellyfinClient
-  readonly navBar: MainScreens
-  readonly state: SearchState
-  readonly onChange: ChangeSearchState
+  readonly navBar: NavBarState
+  readonly state: SearchState<MediaItem>
+  readonly onChange: ChangeSearchState<MediaItem>
   readonly onOpen: (title: MediaItem) => void
   readonly onPlay: (video: MediaItem) => void
   readonly onLeave: () => void
@@ -45,28 +42,22 @@ function SearchScreen({
   onPlay,
   onLeave
 }: Props) {
-  const input = useRef<TextInputInstance>(null)
-  const openKeyboard = () => input.current?.focus()
-  const term = termOf(state)
+  const strings = useStrings()
   const { found } = state
-  const { problem, notice } = useSearch(client, term, onChange)
-  const { playTitle, problem: playProblem } = usePlayTitle(client, (video) => {
-    onChange(withOpenedResults)
-    onPlay(video)
-  })
+  const { input, openKeyboard, open, playTitle, hasTerm, problem, notice } =
+    useSearching({
+      client,
+      find: useMemo(() => titlesInLibrary(client), [client]),
+      state,
+      onChange,
+      onOpen,
+      onPlay
+    })
 
   const { focused, isFocused, moveTo, isLeaving, leave, finishLeaving } =
     useSearchFocus({
       found,
-      onSelect: (chosen) => {
-        const title = titleAt(found, chosen)
-        if (!title) {
-          openKeyboard()
-          return
-        }
-        onChange(withOpenedResults)
-        onOpen(title)
-      },
+      onSelect: (chosen) => open(titleAt(found, chosen)),
       onPlay: (chosen) => {
         const title = titleAt(found, chosen)
         if (title) void playTitle(title)
@@ -76,56 +67,51 @@ function SearchScreen({
     })
   useHeldMoves(ALONG_THE_ROW, moveTo)
 
-  const shownNotice = playProblem ?? (found ? notice : null)
   const { keptIn } = usePlaces()
   const focusedIn = (group: string) =>
     focused && isFocused(group, focused.item) ? focused.item : null
 
   return (
-    <View style={styles.page}>
-      <SearchBar
-        navBar={navBar}
-        replacesNavBar={state.text === ''}
-        isLeaving={isLeaving}
-        onArrived={openKeyboard}
-        onLeft={finishLeaving}
-      >
-        <SearchField
-          input={input}
-          text={state.text}
-          focused={isFocused(SEARCH_CONTENT, SEARCH_FIELD)}
-          onChangeText={(text) => onChange((last) => withText(last, text))}
-          onTyped={(text) => {
-            if (termOf({ text }) === '') leave()
-          }}
-        />
-      </SearchBar>
-      {term !== '' && (
-        <View style={styles.results}>
-          <SearchResults
-            client={client}
-            found={found}
-            problem={problem}
-            keptIn={keptIn}
-            focusedIn={focusedIn}
+    <SearchPage
+      notice={notice}
+      field={
+        <SearchBar
+          navBar={navBar}
+          replacesNavBar={state.text === ''}
+          isLeaving={isLeaving}
+          onArrived={openKeyboard}
+          onLeft={finishLeaving}
+        >
+          <SearchField
+            input={input}
+            text={state.text}
+            placeholder={strings.searchFor}
+            focused={isFocused(SEARCH_CONTENT, SEARCH_FIELD)}
+            onChangeText={(text) => onChange((last) => withText(last, text))}
+            onTyped={(text) => {
+              if (termOf({ text }) === '') leave()
+            }}
           />
-        </View>
+        </SearchBar>
+      }
+    >
+      {hasTerm && (
+        <SearchResults
+          found={found}
+          problem={problem}
+          renderRow={({ titles, group }, heading) => (
+            <TitleRow
+              client={client}
+              heading={heading}
+              titles={titles}
+              current={keptIn(group)}
+              focused={focusedIn(group.name)}
+            />
+          )}
+        />
       )}
-      {shownNotice !== null && <Notice text={shownNotice} top={NOTICE_TOP} />}
-    </View>
+    </SearchPage>
   )
 }
-
-const styles = StyleSheet.create({
-  page: { flex: 1, overflow: 'hidden' },
-  results: {
-    position: 'absolute',
-    top: RESULTS_TOP,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    overflow: 'hidden'
-  }
-})
 
 export { SearchScreen }

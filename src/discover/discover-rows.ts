@@ -12,6 +12,10 @@ const DISCOVER_ROWS = [
   'upcoming-series'
 ] as const
 
+const ROWS = 'discover-rows'
+const TOOLS = 'discover-tools'
+const SEARCH_BUTTON = 'search'
+
 type DiscoverRow = (typeof DISCOVER_ROWS)[number]
 
 type DiscoverTitles = Readonly<Record<DiscoverRow, readonly SeerrTitle[]>>
@@ -69,11 +73,23 @@ function shownRows(titles: DiscoverTitles): readonly DiscoverRow[] {
   return DISCOVER_ROWS.filter((row) => titles[row].length > 0)
 }
 
+function discoverRowsGroup(titles: DiscoverTitles): FocusGroup {
+  return {
+    kind: 'column',
+    name: ROWS,
+    children: DISCOVER_ROWS.map((row) => rowOf(row, titles[row]))
+  }
+}
+
 function discoverGroup(titles: DiscoverTitles): FocusGroup {
   return {
     kind: 'column',
     name: 'discover-content',
-    children: DISCOVER_ROWS.map((row) => rowOf(row, titles[row]))
+    startsAt: ROWS,
+    children: [
+      { kind: 'row', name: TOOLS, children: [SEARCH_BUTTON] },
+      discoverRowsGroup(titles)
+    ]
   }
 }
 
@@ -88,7 +104,10 @@ function titleAt(
 
 export {
   NO_TITLES,
+  SEARCH_BUTTON,
+  TOOLS,
   discoverGroup,
+  discoverRowsGroup,
   loadDiscoverRows,
   shownRows,
   titleAt,

@@ -5,11 +5,16 @@ import { useBackHandler } from '@/focus/use-back-handler.ts'
 import { useFocus } from '@/focus/use-focus.ts'
 import { onNavBar } from '@/main/main-screens.ts'
 
-import { SEARCH_CONTENT, SEARCH_FIELD, searchGroup } from './search-group.ts'
+import {
+  SEARCH_CONTENT,
+  SEARCH_FIELD,
+  type Titled,
+  searchGroup
+} from './search-group.ts'
 import type { Found } from './start-search.ts'
 
 interface Options {
-  readonly found: Found | null
+  readonly found: Found<Titled> | null
   readonly onSelect: (focused: Focused) => void
   readonly onPlay: (focused: Focused) => void
   readonly onLeaving: () => void

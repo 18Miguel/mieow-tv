@@ -10,14 +10,26 @@ import { TitleLogo } from './title-logo.tsx'
 interface HeaderProps {
   readonly name: string
   readonly logoUrl: string | null
+  readonly nameLines?: number
   readonly facts: readonly string[]
   readonly children: ReactNode
 }
 
-function TitleHeader({ name, logoUrl, facts, children }: HeaderProps) {
+function TitleHeader({
+  name,
+  logoUrl,
+  nameLines = 3,
+  facts,
+  children
+}: HeaderProps) {
   return (
     <View style={styles.header}>
-      <TitleLogo key={logoUrl} name={name} logoUrl={logoUrl} />
+      <TitleLogo
+        key={logoUrl}
+        name={name}
+        logoUrl={logoUrl}
+        nameLines={nameLines}
+      />
       <Text style={styles.facts} numberOfLines={1}>
         {facts.join('  ·  ')}
       </Text>

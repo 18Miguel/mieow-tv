@@ -52,7 +52,7 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 
 - **Details is one column moved with `translateY`**, a row at a time (seasons, cast, similar titles), so the focus stays at one height. `row-scroll.ts` has the measures: a change to a row's or a button's height belongs there too. Only the rows near the focus are drawn.
 - **Home moves its rows the same way**, in a window below the focused title's details. Its rows are kept above the screen stack, so coming back shows the last ones while they are read again.
-- **A held key moves focus once unless the screen uses `useHeldMoves`**, which repeats the move on a timer. Home and Search use it along their rows and Library uses it in every direction. It counts ticks, not time held: after a busy moment, a list should go on from where it is instead of leaping.
+- **A held key moves focus once unless the screen uses `useHeldMoves`**, which repeats the move on a timer. Home, Discover and both searches use it along their rows and Library uses it in every direction. It counts ticks, not time held: after a busy moment, a list should go on from where it is instead of leaping.
 - **A library is read 100 titles at a time**, and the next page is asked for ten lines before the end. What was read is kept above the screen stack. After coming back, each page is read again once it is on screen, and all of them when the server's list has changed (`shelf.ts`).
 - **Changing how a library is sorted or filtered drops its shelf** and reads it again from the top. A page that arrives late for the earlier choice is thrown away (`withShelf`).
 - **Jellyfin 10.11 counts a series as unwatched only when none of its episodes has been watched** (`isPlayed` in `BaseItemRepository.cs`), so a series that was started is missing from that filter. Several genres mean any of them.
@@ -99,6 +99,8 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 - **Seerr drops seasons that have no episodes yet**, so they are not offered.
 - **The list of requests has no names or pictures**, so each title is read by itself. The plugin answers an empty list when it fails.
 - **A partly available series opens the request screen**, because Details could not offer its other seasons. A button there opens its Details. A viewer who may not request goes straight to Details.
+
+- **Seerr searches films, series, people and collections at once**, 20 to a page. Three pages are read, or a word that many series share would hide the films.
 
 ## Language and font
 

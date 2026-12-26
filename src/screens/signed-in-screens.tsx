@@ -16,11 +16,12 @@ import { rememberSimilar } from '@/jellyfin/similar.ts'
 import type { MediaItem, Session } from '@/jellyfin/types.ts'
 import { NOTHING_READ } from '@/library/library-state.ts'
 import { type MainScreen, mainScreens } from '@/main/main-screens.ts'
-import { NOTHING_SEARCHED } from '@/search/search-state.ts'
+import { NOTHING_SEARCHED, type SearchState } from '@/search/search-state.ts'
 import type { SeerrTitle } from '@/seerr/seerr-title.ts'
 import type { Settings } from '@/settings/settings.ts'
 
 import { DiscoverScreen } from './discover-screen.tsx'
+import { DiscoverSearchScreen } from './discover-search-screen.tsx'
 import { FilmDetailsScreen } from './film-details-screen.tsx'
 import { HomeScreen } from './home-screen.tsx'
 import { LibraryScreen } from './library-screen.tsx'
@@ -37,6 +38,7 @@ type Screen =
   | { readonly kind: 'main'; readonly name: MainScreen }
   | { readonly kind: 'film'; readonly title: MediaItem }
   | { readonly kind: 'series'; readonly title: MediaItem }
+  | { readonly kind: 'discover-search' }
   | { readonly kind: 'request'; readonly title: SeerrTitle }
   | { readonly kind: 'person'; readonly person: CastPerson }
   | {
@@ -84,7 +86,10 @@ function SignedInScreens({
     null
   )
   const [libraryState, setLibraryState] = useState(NOTHING_READ)
-  const [searchState, setSearchState] = useState(NOTHING_SEARCHED)
+  const [searchState, setSearchState] =
+    useState<SearchState<MediaItem>>(NOTHING_SEARCHED)
+  const [discoverSearch, setDiscoverSearch] =
+    useState<SearchState<SeerrTitle>>(NOTHING_SEARCHED)
   const [beforeSearch, setBeforeSearch] = useState<MainScreen>('home')
   const similarTo = useMemo(
     () => rememberSimilar(client, SIMILAR_SHOWN),
@@ -96,6 +101,10 @@ function SignedInScreens({
     const owned = access && opensDetails(title, access.permissions)
     if (owned) openTitle(owned)
     else openScreen({ kind: 'request', title })
+  }
+  const searchDiscover = () => {
+    setDiscoverSearch(NOTHING_SEARCHED)
+    openScreen({ kind: 'discover-search' })
   }
   const openVideo = (video: MediaItem) => {
     const series = seriesOf(video)
@@ -158,6 +167,7 @@ function SignedInScreens({
               navigation={navigation}
               titles={discoverTitles}
               onTitles={setDiscoverTitles}
+              onSearch={searchDiscover}
               onOpen={openSeerrTitle}
               onPlay={play}
             />
@@ -209,6 +219,20 @@ function SignedInScreens({
             onOpenPerson={openPerson}
             onPlay={play}
           />
+        )
+      case 'discover-search':
+        return (
+          access && (
+            <DiscoverSearchScreen
+              client={client}
+              seerr={access.seerr}
+              state={discoverSearch}
+              onChange={setDiscoverSearch}
+              onOpen={openSeerrTitle}
+              onPlay={play}
+              onLeave={closeScreen}
+            />
+          )
         )
       case 'request':
         return (

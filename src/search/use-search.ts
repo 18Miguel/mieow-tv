@@ -5,19 +5,19 @@ import { problemText } from '@/language/problem-text.ts'
 import { useMessage } from '@/ui/use-message.ts'
 
 import { type SearchState, withFailure, withFound } from './search-state.ts'
-import { type SearchReader, startSearch } from './start-search.ts'
+import { type FindTitles, startSearch } from './start-search.ts'
 
-type ChangeSearchState = Dispatch<SetStateAction<SearchState>>
+type ChangeSearchState<Title> = Dispatch<SetStateAction<SearchState<Title>>>
 
 interface Failure {
   readonly term: string
   readonly text: string
 }
 
-function useSearch(
-  client: SearchReader,
+function useSearch<Title>(
+  find: FindTitles<Title>,
   term: string,
-  onChange: ChangeSearchState
+  onChange: ChangeSearchState<Title>
 ) {
   const strings = useStrings()
   const [failure, setFailure] = useState<Failure | null>(null)
@@ -26,7 +26,7 @@ function useSearch(
   useEffect(() => {
     if (term === '') return
     return startSearch({
-      client,
+      find,
       term,
       onFound: (found) => {
         setFailure(null)
@@ -40,7 +40,7 @@ function useSearch(
         onChange((last) => withFailure(last, term))
       }
     })
-  }, [client, term, onChange, showNotice, strings])
+  }, [find, term, onChange, showNotice, strings])
 
   return { problem: failure?.term === term ? failure.text : null, notice }
 }
