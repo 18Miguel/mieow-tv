@@ -1,30 +1,24 @@
-import { useEffect, useState } from 'react'
+import { useMemo } from 'react'
 
 import type { JellyfinClient } from '@/shared/jellyfin/client.ts'
 import { type Segment, findSegments } from '@/shared/jellyfin/segments.ts'
+import { useOptional } from '@/shared/use-optional.ts'
+
+const NO_SEGMENTS: readonly Segment[] = []
 
 function useSegments(
   client: Pick<JellyfinClient, 'mediaSegments'>,
   sourceId: string | undefined
 ): readonly Segment[] {
-  const [segments, setSegments] = useState<readonly Segment[]>([])
-
-  useEffect(() => {
-    setSegments([])
-    if (sourceId === undefined) return
-    let wanted = true
-    findSegments(client, sourceId).then(
-      (found) => {
-        if (wanted) setSegments(found)
-      },
-      (error: unknown) => console.warn('[player] no segments', error)
-    )
-    return () => {
-      wanted = false
-    }
-  }, [client, sourceId])
-
-  return segments
+  return useOptional(
+    useMemo(
+      () =>
+        sourceId === undefined ? null : () => findSegments(client, sourceId),
+      [client, sourceId]
+    ),
+    NO_SEGMENTS,
+    '[player] no segments'
+  )
 }
 
 export { useSegments }
