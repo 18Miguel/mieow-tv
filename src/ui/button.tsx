@@ -13,7 +13,13 @@ interface Props {
 export function Button({ icon, label, focused }: Props) {
   return (
     <View style={[styles.ring, focused && styles.focusedRing]}>
-      <View style={[styles.button, focused && styles.focused]}>
+      <View
+        style={[
+          styles.button,
+          label === undefined && styles.round,
+          focused && styles.focused
+        ]}
+      >
         <Icon
           name={icon}
           size={30}
@@ -51,6 +57,7 @@ const styles = StyleSheet.create({
     borderColor: theme.glassEdge,
     backgroundColor: theme.glass
   },
+  round: { width: 68, justifyContent: 'center', paddingHorizontal: 0 },
   focused: { backgroundColor: theme.accent },
   label: { color: theme.text, fontSize: 26, fontWeight: '600' },
   focusedLabel: { color: theme.onAccent }
