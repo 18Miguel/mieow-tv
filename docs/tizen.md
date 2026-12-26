@@ -128,4 +128,6 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 ## The ready-made package
 
 - **It is signed with a certificate made for that build and then thrown away**, used as both author and distributor. No TV accepts that, which is fine: Apps2Samsung and `rn-tizen install` both sign the package again for the TV they install it on. So no personal certificate is ever on GitHub.
+- **The Tizen package puts its own licences in the `.tpk`, but not those of what the app adds**, so each release has `licences.txt` beside it. It lists what the bundle really contains, not everything installed.
+- **Four of React Native's packages and `metro-runtime` come without a licence file.** They are Meta's, under the same MIT licence as `react-native`, so its text stands for them.
 - **GitHub keeps a cache made for a tag to that tag alone.** For a quick build of a version, start the Release workflow by hand on `main` first: every tag can use what that leaves, until it goes unused for 7 days.
