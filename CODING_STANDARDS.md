@@ -24,5 +24,5 @@ Clean Code and SOLID, as they apply here.
 
 ## Tests
 
-- Test at two seams: a fake `fetch` under the Jellyfin client, and plain functions for rules.
+- Test at three seams: a fake `fetch` under the Jellyfin client, plain functions for rules, and a fake player with a mocked clock under what decides when to seek or report.
 - The test's name states what the viewer or the server would notice. Expected values are worked out by hand.

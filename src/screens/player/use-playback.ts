@@ -1,24 +1,23 @@
 import { type VideoPlayer, createVideoPlayer } from 'expo-video'
 import { useEffect, useRef, useState } from 'react'
 
-import { type JellyfinClient, NO_SUBTITLES } from '@/shared/jellyfin/client.ts'
+import type { JellyfinClient } from '@/shared/jellyfin/client.ts'
 import {
   type PlaybackPlan,
   type StreamChoice,
   planPlayback
 } from '@/shared/jellyfin/playback.ts'
 import type { Quality } from '@/shared/jellyfin/quality.ts'
-import { TICKS_PER_SECOND, secondsFromTicks } from '@/shared/jellyfin/time.ts'
+import { secondsFromTicks } from '@/shared/jellyfin/time.ts'
 import type { MediaItem, MediaStream } from '@/shared/jellyfin/types.ts'
 import { useStrings } from '@/shared/language/language-context.ts'
 import { problemText } from '@/shared/language/problem-text.ts'
 
 import { type FirstStreamOptions, planFirstStream } from './first-stream.ts'
-import { jumpTarget, settleDelay } from './jumps.ts'
+import { ProgressReports } from './progress-reports.ts'
+import { Seeking } from './seeking.ts'
 import { type StreamChange, chooseStream } from './stream-choice.ts'
 import { drawSubtitleOnTv } from './tv-subtitle.ts'
-
-const REPORT_EVERY_MS = 10_000
 
 interface Playback {
   readonly player: VideoPlayer
@@ -61,26 +60,22 @@ function usePlayback(
   const [tvDrawsSubtitle, setTvDrawsSubtitle] = useState(false)
   const active = useRef<PlaybackPlan | null>(null)
   const opening = useRef<StreamChoice | null>(null)
-  const resumeAt = useRef(0)
-  const position = useRef(0)
   const request = useRef(0)
   const wantsToPlay = useRef(true)
-  const soughtAt = useRef<number | null>(null)
-  const settling = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [seeking] = useState(() => new Seeking(player, setSeconds))
+  const [reports] = useState(
+    () =>
+      new ProgressReports({
+        client,
+        itemId: item.Id,
+        player,
+        now: () => ({ plan: active.current, seconds: seeking.seconds })
+      })
+  )
 
   const follow = (next: PlaybackPlan) => {
     active.current = next
     setPlan(next)
-  }
-
-  const moveTo = (next: number) => {
-    position.current = next
-    setSeconds(next)
-  }
-
-  const cancelSeek = () => {
-    if (settling.current) clearTimeout(settling.current)
-    settling.current = null
   }
 
   const dropOpening = () => {
@@ -89,48 +84,27 @@ function usePlayback(
     setLoading(false)
   }
 
-  const report = (event: 'start' | 'progress' | 'stop') => {
-    const current = active.current
-    if (!current) return
-    client
-      .report(event, {
-        ItemId: item.Id,
-        MediaSourceId: current.sourceId,
-        PlaySessionId: current.playSessionId,
-        PlayMethod: current.method,
-        AudioStreamIndex: current.audioIndex,
-        SubtitleStreamIndex: current.subtitle?.Index ?? NO_SUBTITLES,
-        PositionTicks: Math.round(position.current * TICKS_PER_SECOND),
-        IsPaused: !player.playing,
-        CanSeek: true
-      })
-      .catch((error: unknown) =>
-        console.warn(`[player] ${event} not reported`, error)
-      )
-  }
-
   const open = async (from: number, choice?: StreamChoice) => {
     const id = ++request.current
     opening.current = choice ?? null
     setLoading(true)
-    moveTo(from)
+    seeking.openAt(from)
     try {
       const next = await (choice
         ? planPlayback(client, item.Id, choice)
         : planFirstStream(client, item.Id, firstStream))
       if (id !== request.current) return
       opening.current = null
-      if (active.current) report('stop')
+      if (active.current) reports.send('stop')
       follow(next)
-      cancelSeek()
-      resumeAt.current = position.current
+      seeking.resumeOnceLoaded()
       console.log(
         `[player] ${next.method}, audio ${next.audioIndex ?? 'default'}`
       )
       await player.replaceAsync({ uri: next.url })
       if (id !== request.current) return
       if (wantsToPlay.current) player.play()
-      report('start')
+      reports.send('start')
     } catch (error) {
       if (id !== request.current) return
       opening.current = null
@@ -154,32 +128,8 @@ function usePlayback(
     player.pause()
   }
 
-  const seekTo = (target: number) => {
-    moveTo(target)
-    if (resumeAt.current > 0) {
-      resumeAt.current = target
-      return
-    }
-    const sinceLastSeek =
-      soughtAt.current === null ? null : Date.now() - soughtAt.current
-    cancelSeek()
-    settling.current = setTimeout(() => {
-      settling.current = null
-      soughtAt.current = Date.now()
-      player.currentTime = target
-    }, settleDelay(sinceLastSeek))
-  }
-
-  const jump = (by: number) =>
-    seekTo(jumpTarget(position.current, by, player.duration))
-
-  const countAsFinished = () => {
-    cancelSeek()
-    position.current = Math.max(
-      position.current,
-      active.current?.duration ?? player.duration
-    )
-  }
+  const countAsFinished = () =>
+    seeking.finishAt(active.current?.duration ?? null)
 
   const changeStream = (change: StreamChange) => {
     const current = active.current
@@ -190,8 +140,8 @@ function usePlayback(
       follow({ ...current, subtitle: chosen.choice.subtitle })
       if (prefersTvSubtitles) drawSubtitleOnTv(player, active.current)
     }
-    if (chosen.reopens) void open(position.current, chosen.choice)
-    else report('progress')
+    if (chosen.reopens) void open(seeking.seconds, chosen.choice)
+    else reports.send('progress')
   }
 
   const chooseAudio = (audioIndex: number) => changeStream({ audioIndex })
@@ -210,19 +160,17 @@ function usePlayback(
           player.audioTrack = track
         setTvDrawsSubtitle(false)
         if (prefersTvSubtitles) drawSubtitleOnTv(player, active.current)
-        if (resumeAt.current > 0) player.currentTime = resumeAt.current
-        resumeAt.current = 0
+        seeking.loaded()
       }),
       player.addListener('subtitleTrackChange', ({ subtitleTrack }) =>
         setTvDrawsSubtitle(subtitleTrack != null)
       ),
-      player.addListener('timeUpdate', ({ currentTime }) => {
-        const isSettled = resumeAt.current === 0 && settling.current === null
-        if (isSettled) moveTo(currentTime)
-      }),
+      player.addListener('timeUpdate', ({ currentTime }) =>
+        seeking.follow(currentTime)
+      ),
       player.addListener('playingChange', ({ isPlaying }) => {
         setPlaying(isPlaying)
-        report('progress')
+        reports.send('progress')
       }),
       player.addListener('statusChange', ({ status, error }) => {
         if (status === 'readyToPlay') setLoading(false)
@@ -237,19 +185,19 @@ function usePlayback(
         }
       }),
       player.addListener('playToEnd', () => {
-        cancelSeek()
+        seeking.cancel()
         dropOpening()
         setHasEnded(true)
       })
     ]
-    const timer = setInterval(() => report('progress'), REPORT_EVERY_MS)
+    const stopReports = reports.keepSending()
     void open(secondsFromTicks(item.UserData?.PlaybackPositionTicks) ?? 0)
     return () => {
       request.current++
-      clearInterval(timer)
-      cancelSeek()
+      stopReports()
+      seeking.cancel()
       for (const subscription of subscriptions) subscription.remove()
-      report('stop')
+      reports.send('stop')
       player.release()
     }
   }, [])
@@ -265,8 +213,8 @@ function usePlayback(
     tvDrawsSubtitle,
     play,
     pause,
-    jump,
-    seekTo,
+    jump: (by) => seeking.jump(by),
+    seekTo: (target) => seeking.seekTo(target),
     countAsFinished,
     chooseAudio,
     chooseSubtitle,
