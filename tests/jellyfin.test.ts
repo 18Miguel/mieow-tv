@@ -70,7 +70,7 @@ test('Quick Connect waits until the code is approved', async () => {
     userName: 'N'
   })
   assert.deepEqual(calls[1]?.body, { Secret: 's' })
-  assert.ok(!calls[0]?.headers.Authorization?.includes('Token='))
+  assert.ok(!calls[0]?.headers['Authorization']?.includes('Token='))
 })
 
 const [, , portuguese, text] = streams
@@ -128,7 +128,7 @@ test('direct play carries the token in the address and picks the track by positi
   assert.equal(url.searchParams.get('static'), 'true')
   assert.equal(plan.audioTrackPosition, 1)
   assert.deepEqual(plan.subtitle, text)
-  assert.equal(calls[0]?.body?.SubtitleStreamIndex, -1)
+  assert.equal(calls[0]?.body?.['SubtitleStreamIndex'], -1)
 })
 
 test('chosen tracks name their media source, or the server ignores them', async () => {
@@ -138,8 +138,8 @@ test('chosen tracks name their media source, or the server ignores them', async 
     audioIndex: 2,
     subtitle: null
   })
-  assert.equal(calls[0]?.body?.MediaSourceId, 'm')
-  assert.equal(calls[0]?.body?.AudioStreamIndex, 2)
+  assert.equal(calls[0]?.body?.['MediaSourceId'], 'm')
+  assert.equal(calls[0]?.body?.['AudioStreamIndex'], 2)
 })
 
 test('picture subtitles make the server convert', async () => {
@@ -154,8 +154,8 @@ test('picture subtitles make the server convert', async () => {
   assert.equal(plan.method, 'Transcode')
   assert.equal(plan.url, 'http://tv/videos/i/master.m3u8?x=1')
   assert.equal(plan.audioTrackPosition, null)
-  assert.equal(calls[0]?.body?.EnableDirectPlay, false)
-  assert.equal(calls[0]?.body?.SubtitleStreamIndex, 4)
+  assert.equal(calls[0]?.body?.['EnableDirectPlay'], false)
+  assert.equal(calls[0]?.body?.['SubtitleStreamIndex'], 4)
 })
 
 test('only picture subtitles make a change reopen the stream', () => {
@@ -190,7 +190,9 @@ test('only Dolby Vision without a fallback is refused, whatever the codec', asyn
     MediaSources: [{ Id: 'm', SupportsDirectPlay: true }]
   })
   await planPlayback(client, 'i')
-  const profile = calls[0]?.body?.DeviceProfile as { CodecProfiles: unknown }
+  const profile = calls[0]?.body?.['DeviceProfile'] as {
+    CodecProfiles: unknown
+  }
   assert.deepEqual(profile.CodecProfiles, [
     {
       Type: 'Video',
