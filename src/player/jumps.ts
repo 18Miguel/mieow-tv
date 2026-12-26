@@ -7,3 +7,8 @@ export function jumpTarget(from: number, by: number, duration: number): number {
   const target = Math.max(0, from + by)
   return duration > 0 ? Math.min(target, duration) : target
 }
+
+export function settleDelay(sinceLastSeekMs: number | null): number {
+  const hasJustSought = sinceLastSeekMs !== null && sinceLastSeekMs < 4000
+  return hasJustSought ? 800 : 250
+}

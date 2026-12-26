@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { addJump, jumpTarget } from '@/player/jumps.ts'
+import { addJump, jumpTarget, settleDelay } from '@/player/jumps.ts'
 
 test('quick jumps the same way add up', () => {
   assert.equal(addJump(null, 30), 30)
@@ -26,4 +26,14 @@ test('a jump stops at the start and at the end of the video', () => {
 
 test('a jump forward works before the length is known', () => {
   assert.equal(jumpTarget(100, 30, 0), 130)
+})
+
+test('a jump after a quiet moment seeks quickly', () => {
+  assert.equal(settleDelay(null), 250)
+  assert.equal(settleDelay(4000), 250)
+})
+
+test('more jumps soon after a seek wait longer, so seeks do not pile up', () => {
+  assert.equal(settleDelay(0), 800)
+  assert.equal(settleDelay(3999), 800)
 })

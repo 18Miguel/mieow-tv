@@ -1,5 +1,6 @@
-import { StyleSheet, View, useTVEventHandler } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
+import { usePressHandler } from '@/focus/use-press-handler.ts'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
 import { secondsFromTicks } from '@/jellyfin/time.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
@@ -73,9 +74,9 @@ export function PlayerScreen({ client, item, onClose }: Props) {
     jumpForward
   }
 
-  useTVEventHandler(({ eventType }) => {
+  usePressHandler((key) => {
     controls.keepShown()
-    const action = playerActionFor(eventType, controls.areShown)
+    const action = playerActionFor(key, controls.areShown)
     if (action) actions[action]()
   })
 

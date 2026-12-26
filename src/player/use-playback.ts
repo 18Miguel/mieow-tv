@@ -13,10 +13,9 @@ import type { MediaItem, MediaStream } from '@/jellyfin/types.ts'
 import { useStrings } from '@/language/language-context.ts'
 import { problemText } from '@/language/problem-text.ts'
 
-import { jumpTarget } from './jumps.ts'
+import { jumpTarget, settleDelay } from './jumps.ts'
 
 const REPORT_EVERY_MS = 10_000
-const JUMPS_SETTLE_MS = 250
 
 export interface Playback {
   readonly player: VideoPlayer
@@ -52,6 +51,7 @@ export function usePlayback(
   const position = useRef(0)
   const request = useRef(0)
   const wantsToPlay = useRef(true)
+  const soughtAt = useRef<number | null>(null)
   const settling = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const follow = (next: PlaybackPlan) => {
@@ -125,11 +125,14 @@ export function usePlayback(
     }
     const target = jumpTarget(position.current, by, player.duration)
     moveTo(target)
+    const sinceLastSeek =
+      soughtAt.current === null ? null : Date.now() - soughtAt.current
     if (settling.current) clearTimeout(settling.current)
     settling.current = setTimeout(() => {
       settling.current = null
+      soughtAt.current = Date.now()
       player.currentTime = target
-    }, JUMPS_SETTLE_MS)
+    }, settleDelay(sinceLastSeek))
   }
 
   const chooseAudio = (audioIndex: number) => {

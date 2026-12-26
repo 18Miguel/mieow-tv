@@ -10,14 +10,15 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 - Leave out what cannot be focused now, such as hidden buttons. Its place is kept for when it returns.
 - A menu opens with `useLayer` and passes the same name to `useFocus` as `layer`. It holds focus until it closes.
 - `useScreenStack` is the only listener for Back: it closes the top layer, then the top screen, and lets the TV close the app when neither is left.
-- `useTVEventHandler` is for keys that do not move focus, such as Play/Pause. It hears every key, even under an open layer.
+- `usePressHandler` is for keys that do not move focus, such as Play/Pause. It hears every key, even under an open layer.
+- **A quick press can arrive as a long one.** The package decides after 300 ms on the thread that also seeks and draws, so a busy moment turns `right` into `longRight`. `usePressHandler` counts both as one press; use `useTVEventHandler` directly only to act on holding.
 
 ## Playback
 
 - **Video sits on a hardware plane under the UI.** The package cuts a hole over the whole video view, and whatever the picture leaves uncovered shows the TV's home screen. Size video through layout: transforms and rounded corners do not reach the plane. Screenshots show it as transparent.
 - **The video view uses `contentFit="fill"`** at the picture's own shape. `contain` can round the picture a pixel smaller than the hole and leave a bright line.
 - **The picture can stop a few pixels short of the area it was given**, seen above and below a wide film on the S93D, though the hole and the plane get the same rectangle. So the black bars are drawn over the video and overlap its edges by 8 pixels.
-- **Every seek freezes the picture and can report `loading` for a moment.** So quick jumps move the timeline at once and seek once, when the presses stop. By default a seek lands on the keyframe at or before its target; exact seeks need both `seekTolerance` values at 0 and are untried here.
+- **Every seek freezes the picture and can report `loading` for a moment.** A seek runs on the thread that draws and hears the remote, and one that has started cannot be cancelled. So quick jumps move the timeline at once and seek once, when the presses stop, with a longer wait right after another seek. By default a seek lands on the keyframe at or before its target; exact seeks need both `seekTolerance` values at 0 and are untried here.
 - **Move things with `translateX` and the native animation driver**, not with `left` or `width`, which lay out the screen again on every step.
 - **Stream tokens go in the URL.** The player drops every header except Cookie and User-Agent. Keep stream URLs out of logs.
 - **Audio tracks match by position.** In direct play, the nth Jellyfin audio stream is the player's nth track.

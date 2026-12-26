@@ -1,5 +1,3 @@
-import { useTVEventHandler } from 'react-native'
-
 import { useFocusState } from './focus-context.ts'
 import {
   type Direction,
@@ -15,6 +13,7 @@ import {
   focusedLayer,
   placesIn
 } from './screen-stack.ts'
+import { usePressHandler } from './use-press-handler.ts'
 
 const DIRECTIONS: readonly string[] = [
   'up',
@@ -23,8 +22,7 @@ const DIRECTIONS: readonly string[] = [
   'right'
 ] satisfies Direction[]
 
-const isDirection = (eventType: string): eventType is Direction =>
-  DIRECTIONS.includes(eventType)
+const isDirection = (key: string): key is Direction => DIRECTIONS.includes(key)
 
 interface Options {
   readonly group: FocusGroup
@@ -50,10 +48,10 @@ export function useFocus({ group, layer = SCREEN_LAYER, onSelect }: Options) {
       changePlaces(current, layer, (places) => move(group, places, direction))
     )
 
-  useTVEventHandler(({ eventType }) => {
+  usePressHandler((key) => {
     if (!holdsFocus) return
-    if (eventType === 'select') select()
-    if (isDirection(eventType)) moveTo(eventType)
+    if (key === 'select') select()
+    if (isDirection(key)) moveTo(key)
   })
 
   return {

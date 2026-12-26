@@ -1,8 +1,9 @@
-import { StyleSheet, View, useTVEventHandler } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
 import { type FocusGroup, startingAt } from '@/focus/moves.ts'
 import { useFocus } from '@/focus/use-focus.ts'
 import { useLayer } from '@/focus/use-layer.ts'
+import { usePressHandler } from '@/focus/use-press-handler.ts'
 import { useStrings } from '@/language/language-context.ts'
 import { Button } from '@/ui/button.tsx'
 import { Text } from '@/ui/text.tsx'
@@ -74,11 +75,11 @@ export function Controls({
     onSelect: ({ item }) => presses[item]?.()
   })
 
-  useTVEventHandler(({ eventType }) => {
+  usePressHandler((key) => {
     if (!isFocused(COLUMN, TIMELINE)) return
-    if (eventType === 'left') onTimeline.left()
-    if (eventType === 'right') onTimeline.right()
-    if (eventType === 'up') onTimeline.up()
+    if (key === 'left') onTimeline.left()
+    if (key === 'right') onTimeline.right()
+    if (key === 'up') onTimeline.up()
   })
 
   return (
