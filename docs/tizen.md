@@ -121,12 +121,13 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 
 ## Dependencies
 
-- Expo, React Native and the Tizen package move together. Before upgrading one, match all of them to the Tizen package's example app. Dependabot puts them in one pull request. Its checks never run the app, so try that one on the TV before merging it.
+- Expo, React Native and the Tizen package move together. Before upgrading one, match all of them to the Tizen package's example app. Dependabot puts them in one pull request. Its checks never run the app: Expo 59 passed them beside a Tizen package that supports 58. So before merging any update to these, run the Release workflow by hand on the pull request's branch, install the package it makes on the TV and play a film.
 - pnpm overrides live in `pnpm-workspace.yaml`, the only place pnpm 11+ reads them. They keep one React Native in the app, the TV fork. `nodeLinker: hoisted` is there because Metro and Babel expect a flat `node_modules`.
 - The app id stays `org.mieow.tv`, so it installs beside the Litefin-based MiEOW app.
 
 ## The ready-made package
 
+- **It needs Tizen 9, set by `platform` in `app.json`**, because no older version has been tried. The Tizen package itself reaches back to 6.0. `scripts/fetch-tizen-parts.sh` downloads the files of the same version, so change both together.
 - **It is signed with a certificate made for that build and then thrown away**, used as both author and distributor. No TV accepts that, which is fine: Apps2Samsung and `rn-tizen install` both sign the package again for the TV they install it on. So no personal certificate is ever on GitHub.
 - **The Tizen package puts its own licences in the `.tpk`, but not those of what the app adds**, so each release has `licences.txt` beside it. It lists what the bundle really contains, not everything installed.
 - **Four of React Native's packages and `metro-runtime` come without a licence file.** They are Meta's, under the same MIT licence as `react-native`, so its text stands for them.

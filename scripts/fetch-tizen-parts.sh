@@ -13,7 +13,7 @@ fetch() {
 }
 
 mkdir -p "$sdk"
-fetch extensions/Tizen_IoT_Headed/binary/iot-headed-6.0-rs-device.core_0.0.78_ubuntu-64.zip 8cd90f988c43a6a83be24aef8e8853a5cd7153685e2e783268b46c9522cb01d8 &
+fetch tizenstudio/official/binary/tizen-9.0-rs-device.core_0.0.216_ubuntu-64.zip 2c7e78fe8e56dda7cf03b8f2dda4de80934c441b2e73d1941f18a68acecfea5e &
 rootstrap=$!
 fetch tizenstudio/official/binary/cross-arm-gcc-14.2_0.2.16_ubuntu-64.zip 12c3aab23ff45d03d1b8b36d05cd4970d2ff7210b1940194320ce5e33e924bbd &
 gcc=$!

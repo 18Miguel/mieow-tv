@@ -11,7 +11,7 @@ Choose one and stay with it. A Samsung TV only accepts apps signed with a certif
 
 ## What you need
 
-- A Samsung TV with Tizen 6.0 or newer, which means most models from 2021 on. **Only a 2024 S93D with Tizen 9 has been tested.**
+- A Samsung TV with Tizen 9 or newer: models from 2025 on, and older ones that Samsung has updated. The TV's settings show its version, under Support, About This TV. **Only a 2024 S93D with Tizen 9 has been tested.** With Tizen 6.0 to 8.0, [build your own](#building-for-an-older-tv).
 - A Jellyfin server with Quick Connect. See [the server guide](server.md).
 - A Samsung account, for the certificate.
 - The TV and the computer or phone on the same network.
@@ -62,6 +62,7 @@ An update keeps your sign-in as long as Apps2Samsung still has the same certific
 | Windows does not let Apps2Samsung start | Smart App Control blocks programs that are not signed, and Apps2Samsung is not signed yet. Use it on a phone or another computer instead. Turning Smart App Control off also works, but it lowers the protection of the whole computer, and Windows may not let you turn it back on without a reset. |
 | The TV is not found | Check that it is on, on the same network and without a VPN in between. Then add it by its IP address, which is in the TV's network settings. |
 | The TV is found but refuses the install | Developer mode has another address, or the TV was not restarted after turning it on. |
+| The install fails and the TV has Tizen 8 or older | The ready-made package needs Tizen 9. [Build your own](#building-for-an-older-tv). |
 | "Author certificate not match" | The app on the TV was signed with another certificate. Remove it from the TV, then install again. |
 | Samsung's sign-in page says "Access denied" | Firefox's strict protection causes this. Copy the sign-in link into another browser. |
 
@@ -91,7 +92,7 @@ Commands run in the Ubuntu terminal unless a step says PowerShell.
 
    Node.js must be 22.13 or newer. Check with `node --version`, and if Ubuntu's is older, install a newer one from [nodejs.org](https://nodejs.org).
 
-3. Install [Tizen Studio](https://developer.tizen.org/development/tizen-studio/download) for Linux (`web-cli` 6.1) as a normal user, in `~/tizen-studio`. With its package manager, add `IOT-Headed-6.0-NativeAppDevelopment-CLI` and `NativeToolchain-Gcc-14.2`. The 6.0 package is right for newer TVs too: it sets the oldest Tizen the app runs on.
+3. Install [Tizen Studio](https://developer.tizen.org/development/tizen-studio/download) for Linux (`web-cli` 6.1) as a normal user, in `~/tizen-studio`. With its package manager, add `TIZEN-9.0-NativeAppDevelopment-CLI` and `NativeToolchain-Gcc-14.2`. The 9.0 package is right for newer TVs too: it sets the oldest Tizen the app runs on.
 
 4. Get the code:
 
@@ -171,6 +172,16 @@ With the tools and the certificate in place, you can also install a `.tpk` from 
 ```sh
 pnpm exec rn-tizen install PATH_TO_TPK --device TV_IP --launch
 ```
+
+### Building for an older TV
+
+The Tizen package can build for Tizen 6.0 and newer, but MiEOW TV has never been tried below Tizen 9.
+
+1. In `app.json`, change `platform` from `9.0` to your TV's version, such as `7.0`.
+2. With Tizen Studio's package manager, add the files for that version: `IOT-Headed-7.0-NativeAppDevelopment-CLI` for 6.0 to 7.0, or `TIZEN-8.0-NativeAppDevelopment-CLI` for 8.0. `pnpm run doctor` names the one that is missing.
+3. [Build and install](#4-build-and-install) as usual.
+
+Tizen 5.5 and older cannot run the app: Samsung blocks the kind of code it is made of.
 
 ### Editing in Windows, building in Ubuntu
 

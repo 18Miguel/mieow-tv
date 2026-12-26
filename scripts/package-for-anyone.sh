@@ -14,7 +14,7 @@ export RN_TIZEN_AUTHOR_PASSWORD RN_TIZEN_DISTRIBUTOR_PASSWORD
 if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::add-mask::$RN_TIZEN_AUTHOR_PASSWORD"; fi
 
 rm -rf tizen/bin/Release
-pnpm exec rn-tizen package --arch armv7l --platform 6.0 \
+pnpm exec rn-tizen package --arch armv7l \
   --author "$throwaway/author.p12" --distributor "$throwaway/author.p12"
 version=$(node -p 'require("./app.json").expo.version')
 mkdir -p "$out"

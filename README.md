@@ -15,7 +15,7 @@ It is a personal project, made for one TV and tested only there: a 2024 Samsung 
 
 ## What it needs
 
-- A Samsung TV with Tizen 6.0 or newer
+- A Samsung TV with Tizen 9 or newer. For Tizen 6.0 to 8.0, you can [build your own](docs/installation.md#building-for-an-older-tv)
 - A Jellyfin server with Quick Connect, the only way to sign in
 - A Samsung account, and a computer or phone to install the app from
 
