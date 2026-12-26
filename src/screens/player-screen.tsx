@@ -1,25 +1,29 @@
 import { StyleSheet, View, useTVEventHandler } from 'react-native'
 
-import type { JellyfinClient } from '../jellyfin/client.ts'
-import { secondsFromTicks } from '../jellyfin/time.ts'
-import type { MediaItem } from '../jellyfin/types.ts'
-import { useStrings } from '../language/language-context.ts'
-import { ControlsShade } from '../player/controls-shade.tsx'
-import { CONTROLS_HEIGHT, Controls } from '../player/controls.tsx'
-import { Picture } from '../player/picture.tsx'
-import { type PlayerAction, playerActionFor } from '../player/player-keys.ts'
-import { OFF, audioOptions, subtitleOptions } from '../player/track-options.ts'
-import { useAwakeWhile } from '../player/use-awake-while.ts'
-import { useControls } from '../player/use-controls.ts'
-import { usePlayback } from '../player/use-playback.ts'
-import { useSubtitleText } from '../player/use-subtitle-text.ts'
-import { Chip } from '../ui/chip.tsx'
-import { Text } from '../ui/text.tsx'
-import { theme } from '../ui/theme.ts'
-import { useNotice } from '../ui/use-notice.ts'
+import type { JellyfinClient } from '@/jellyfin/client.ts'
+import { secondsFromTicks } from '@/jellyfin/time.ts'
+import type { MediaItem } from '@/jellyfin/types.ts'
+import { useStrings } from '@/language/language-context.ts'
+import { ControlsShade } from '@/player/controls-shade.tsx'
+import { CONTROLS_HEIGHT, Controls } from '@/player/controls.tsx'
+import { JumpChip } from '@/player/jump-chip.tsx'
+import { addJump } from '@/player/jump-total.ts'
+import { Picture } from '@/player/picture.tsx'
+import { type PlayerAction, playerActionFor } from '@/player/player-keys.ts'
+import { OFF, audioOptions, subtitleOptions } from '@/player/track-options.ts'
+import { useAwakeWhile } from '@/player/use-awake-while.ts'
+import { useControls } from '@/player/use-controls.ts'
+import { usePlayback } from '@/player/use-playback.ts'
+import { useSubtitleText } from '@/player/use-subtitle-text.ts'
+import { Chip } from '@/ui/chip.tsx'
+import { Text } from '@/ui/text.tsx'
+import { theme } from '@/ui/theme.ts'
+import { useBriefly } from '@/ui/use-briefly.ts'
 
 const JUMP_BACK_SECONDS = -10
 const JUMP_FORWARD_SECONDS = 30
+const PROBLEM_SHOWN_MS = 6000
+const JUMP_SHOWN_MS = 1500
 
 interface Props {
   readonly client: JellyfinClient
@@ -29,8 +33,9 @@ interface Props {
 
 export function PlayerScreen({ client, item, onClose }: Props) {
   const strings = useStrings()
-  const notice = useNotice()
-  const playback = usePlayback(client, item, onClose, notice.show)
+  const [problem, showProblem] = useBriefly<string>(PROBLEM_SHOWN_MS)
+  const [jumped, showJumped] = useBriefly<number>(JUMP_SHOWN_MS)
+  const playback = usePlayback(client, item, onClose, showProblem)
   const { player, plan, seconds, playing, loading, play, pause, jump } =
     playback
   const subtitleText = useSubtitleText(
@@ -38,7 +43,7 @@ export function PlayerScreen({ client, item, onClose }: Props) {
     item.Id,
     plan,
     seconds,
-    notice.show
+    showProblem
   )
   const controls = useControls(playing)
   useAwakeWhile(playing)
@@ -49,13 +54,20 @@ export function PlayerScreen({ client, item, onClose }: Props) {
   }
   const togglePlay = () => (player.playing ? pauseAndShowControls() : play())
 
+  const jumpBy = (by: number) => {
+    jump(by)
+    showJumped((total) => addJump(total, by))
+  }
+  const jumpBack = () => jumpBy(JUMP_BACK_SECONDS)
+  const jumpForward = () => jumpBy(JUMP_FORWARD_SECONDS)
+
   const actions: Readonly<Record<PlayerAction, () => void>> = {
     togglePlay,
     play,
     pauseAndShowControls,
     showControls: controls.show,
-    jumpBack: () => jump(JUMP_BACK_SECONDS),
-    jumpForward: () => jump(JUMP_FORWARD_SECONDS)
+    jumpBack,
+    jumpForward
   }
 
   useTVEventHandler(({ eventType }) => {
@@ -94,18 +106,25 @@ export function PlayerScreen({ client, item, onClose }: Props) {
           duration={secondsFromTicks(item.RunTimeTicks)}
           audio={audio}
           subtitles={subtitles}
-          onTimeline={togglePlay}
-          onLeave={controls.hide}
+          onTimeline={{
+            select: togglePlay,
+            left: jumpBack,
+            right: jumpForward,
+            up: controls.hide
+          }}
         />
+      )}
+      {jumped !== null && !controls.areShown && (
+        <JumpChip total={jumped} seconds={seconds} />
       )}
       {loading && (
         <View style={styles.centre}>
           <Chip text={strings.loading} />
         </View>
       )}
-      {notice.text !== null && (
+      {problem !== null && (
         <View style={styles.notice}>
-          <Chip text={notice.text} />
+          <Chip text={problem} />
         </View>
       )}
     </View>

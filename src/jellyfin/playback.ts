@@ -1,4 +1,5 @@
-import type { Size } from '../size.ts'
+import type { Size } from '@/size.ts'
+
 import type { JellyfinClient } from './client.ts'
 import type { MediaSource, MediaStream } from './types.ts'
 

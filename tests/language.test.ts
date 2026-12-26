@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { languageFor } from '../src/language/language.ts'
+import { languageFor } from '@/language/language.ts'
 
 test('a TV in any Portuguese gets European Portuguese', () => {
   assert.equal(languageFor('pt-PT'), 'pt-PT')

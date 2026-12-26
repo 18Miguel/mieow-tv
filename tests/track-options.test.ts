@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { audioOptions, subtitleOptions } from '../src/player/track-options.ts'
+import { audioOptions, subtitleOptions } from '@/player/track-options.ts'
 
 const strings = { off: 'Off', track: (index: number) => `Track ${index}` }
 

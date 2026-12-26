@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { barsAround, fitPicture } from '../src/player/fit-picture.ts'
+import { barsAround, fitPicture } from '@/player/fit-picture.ts'
 
 const screen = { width: 1920, height: 1080 }
 

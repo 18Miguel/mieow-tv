@@ -2,7 +2,8 @@ import { useEvent } from 'expo'
 import { type VideoPlayer, VideoView } from 'expo-video'
 import { StyleSheet, View, useWindowDimensions } from 'react-native'
 
-import type { Size } from '../size.ts'
+import type { Size } from '@/size.ts'
+
 import { barsAround, fitPicture } from './fit-picture.ts'
 
 interface Props {

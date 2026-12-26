@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { FlatList, StyleSheet, View } from 'react-native'
 
-import { useFocus } from '../focus/use-focus.ts'
-import { Icon } from '../ui/icon.tsx'
-import { Text } from '../ui/text.tsx'
-import { theme } from '../ui/theme.ts'
+import { useFocus } from '@/focus/use-focus.ts'
+import { Icon } from '@/ui/icon.tsx'
+import { Text } from '@/ui/text.tsx'
+import { theme } from '@/ui/theme.ts'
+
 import type { Option } from './track-options.ts'
 
 const ROW_HEIGHT = 72

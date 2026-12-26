@@ -1,17 +1,17 @@
 import { type VideoPlayer, createVideoPlayer } from 'expo-video'
 import { useEffect, useRef, useState } from 'react'
 
-import { type JellyfinClient, NO_SUBTITLES } from '../jellyfin/client.ts'
+import { type JellyfinClient, NO_SUBTITLES } from '@/jellyfin/client.ts'
 import {
   type PlaybackPlan,
   type TrackChoice,
   changeReopensStream,
   planPlayback
-} from '../jellyfin/playback.ts'
-import { TICKS_PER_SECOND, secondsFromTicks } from '../jellyfin/time.ts'
-import type { MediaItem, MediaStream } from '../jellyfin/types.ts'
-import { useStrings } from '../language/language-context.ts'
-import { problemText } from '../language/problem-text.ts'
+} from '@/jellyfin/playback.ts'
+import { TICKS_PER_SECOND, secondsFromTicks } from '@/jellyfin/time.ts'
+import type { MediaItem, MediaStream } from '@/jellyfin/types.ts'
+import { useStrings } from '@/language/language-context.ts'
+import { problemText } from '@/language/problem-text.ts'
 
 const REPORT_EVERY_MS = 10_000
 

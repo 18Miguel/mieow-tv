@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 
-import type { JellyfinClient } from '../jellyfin/client.ts'
-import type { PlaybackPlan } from '../jellyfin/playback.ts'
-import { type Cue, parseCues, textAt } from '../jellyfin/subtitles.ts'
-import { useStrings } from '../language/language-context.ts'
-import { problemText } from '../language/problem-text.ts'
+import type { JellyfinClient } from '@/jellyfin/client.ts'
+import type { PlaybackPlan } from '@/jellyfin/playback.ts'
+import { type Cue, parseCues, textAt } from '@/jellyfin/subtitles.ts'
+import { useStrings } from '@/language/language-context.ts'
+import { problemText } from '@/language/problem-text.ts'
 
 export function useSubtitleText(
   client: Pick<JellyfinClient, 'subtitleEvents'>,

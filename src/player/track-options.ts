@@ -1,5 +1,5 @@
-import type { MediaStream } from '../jellyfin/types.ts'
-import type { Strings } from '../language/strings.ts'
+import type { MediaStream } from '@/jellyfin/types.ts'
+import type { Strings } from '@/language/strings.ts'
 
 export const OFF = 'off'
 

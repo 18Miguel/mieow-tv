@@ -8,7 +8,7 @@ import {
   focusedIn,
   move,
   settle
-} from '../src/focus/moves.ts'
+} from '@/focus/moves.ts'
 
 const films: FocusGroup = {
   kind: 'row',

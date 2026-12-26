@@ -14,7 +14,7 @@
     "lint": "oxlint",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "test": "node --test \"tests/*.test.ts\""
+    "test": "node --import ./scripts/test-alias.mjs --test \"tests/*.test.ts\""
   },
   "dependencies": {
     "@kromatv/react-native-tizen": "0.1.0-alpha.9",

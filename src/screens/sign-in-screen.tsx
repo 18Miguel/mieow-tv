@@ -5,12 +5,12 @@ import {
   JellyfinClient,
   JellyfinError,
   normalizeServer
-} from '../jellyfin/client.ts'
-import type { Session } from '../jellyfin/types.ts'
-import { useStrings } from '../language/language-context.ts'
-import { problemText } from '../language/problem-text.ts'
-import { Text } from '../ui/text.tsx'
-import { theme } from '../ui/theme.ts'
+} from '@/jellyfin/client.ts'
+import type { Session } from '@/jellyfin/types.ts'
+import { useStrings } from '@/language/language-context.ts'
+import { problemText } from '@/language/problem-text.ts'
+import { Text } from '@/ui/text.tsx'
+import { theme } from '@/ui/theme.ts'
 
 const POLL_MS = 3000
 

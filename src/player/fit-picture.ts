@@ -1,4 +1,4 @@
-import type { Size } from '../size.ts'
+import type { Size } from '@/size.ts'
 
 const BAR_OVERLAP = 8
 

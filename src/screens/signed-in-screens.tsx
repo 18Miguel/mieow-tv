@@ -1,7 +1,8 @@
-import { FocusProvider } from '../focus/focus-context.ts'
-import { useScreenStack } from '../focus/use-screen-stack.ts'
-import type { JellyfinClient } from '../jellyfin/client.ts'
-import type { MediaItem } from '../jellyfin/types.ts'
+import { FocusProvider } from '@/focus/focus-context.ts'
+import { useScreenStack } from '@/focus/use-screen-stack.ts'
+import type { JellyfinClient } from '@/jellyfin/client.ts'
+import type { MediaItem } from '@/jellyfin/types.ts'
+
 import { HomeScreen } from './home-screen.tsx'
 import { PlayerScreen } from './player-screen.tsx'
 

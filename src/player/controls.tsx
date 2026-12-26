@@ -1,12 +1,13 @@
 import { StyleSheet, View, useTVEventHandler } from 'react-native'
 
-import { type FocusGroup, startingAt } from '../focus/moves.ts'
-import { useFocus } from '../focus/use-focus.ts'
-import { useLayer } from '../focus/use-layer.ts'
-import { useStrings } from '../language/language-context.ts'
-import { Button } from '../ui/button.tsx'
-import { Text } from '../ui/text.tsx'
-import { theme } from '../ui/theme.ts'
+import { type FocusGroup, startingAt } from '@/focus/moves.ts'
+import { useFocus } from '@/focus/use-focus.ts'
+import { useLayer } from '@/focus/use-layer.ts'
+import { useStrings } from '@/language/language-context.ts'
+import { Button } from '@/ui/button.tsx'
+import { Text } from '@/ui/text.tsx'
+import { theme } from '@/ui/theme.ts'
+
 import { Timeline } from './timeline.tsx'
 import { TrackMenu } from './track-menu.tsx'
 import type { Option } from './track-options.ts'
@@ -40,14 +41,15 @@ export interface Tracks {
   readonly onChoose: (key: string) => void
 }
 
+type TimelineKey = 'select' | 'left' | 'right' | 'up'
+
 interface Props {
   readonly title: string
   readonly seconds: number
   readonly duration: number | null
   readonly audio: Tracks
   readonly subtitles: Tracks
-  readonly onTimeline: () => void
-  readonly onLeave: () => void
+  readonly onTimeline: Readonly<Record<TimelineKey, () => void>>
 }
 
 export function Controls({
@@ -56,14 +58,13 @@ export function Controls({
   duration,
   audio,
   subtitles,
-  onTimeline,
-  onLeave
+  onTimeline
 }: Props) {
   const strings = useStrings()
   const audioMenu = useTrackMenu(AUDIO_TRACKS, audio)
   const subtitlesMenu = useTrackMenu(SUBTITLES, subtitles)
   const presses: Readonly<Partial<Record<string, () => void>>> = {
-    [TIMELINE]: onTimeline,
+    [TIMELINE]: onTimeline.select,
     [AUDIO_TRACKS]: audioMenu.open,
     [SUBTITLES]: subtitlesMenu.open
   }
@@ -74,7 +75,10 @@ export function Controls({
   })
 
   useTVEventHandler(({ eventType }) => {
-    if (eventType === 'up' && isFocused(COLUMN, TIMELINE)) onLeave()
+    if (!isFocused(COLUMN, TIMELINE)) return
+    if (eventType === 'left') onTimeline.left()
+    if (eventType === 'right') onTimeline.right()
+    if (eventType === 'up') onTimeline.up()
   })
 
   return (

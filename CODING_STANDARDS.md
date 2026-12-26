@@ -7,6 +7,7 @@ Clean Code and SOLID, as they apply here.
 - **One reason to change.** A screen composes; it does not calculate, call the server or manage a player's lifetime. Those live in their own modules, named after what they do.
 - **Rules are plain functions.** A decision that needs no screen (where the picture goes, where focus moves) goes in a file with no React or React Native import, so Node can test it.
 - **Dependencies point inwards.** Screens import rules and the Jellyfin module, never the reverse. Only `src/jellyfin/` knows Jellyfin's routes and its answers' odd cases.
+- **Import by folder.** `@/` is `src/`: use it for another folder, and `./` within the same one.
 - **Ask for what you use.** Props and parameters take the narrowest type that works: a size, not the whole media stream.
 - **Extend by adding.** A new kind of control, segment or main screen is a new entry or module, not another branch in a growing `if`.
 - **Abstract on the second case.** An interface with one implementation, or an option nobody passes, waits until it is needed.

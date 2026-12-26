@@ -1,4 +1,4 @@
-import { formatTime } from '../jellyfin/time.ts'
+import { formatTime } from '@/jellyfin/time.ts'
 
 interface TimelineTimes {
   readonly elapsed: string

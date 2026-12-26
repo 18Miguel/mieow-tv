@@ -1,7 +1,8 @@
 import { StyleSheet, View } from 'react-native'
 
-import { Text } from '../ui/text.tsx'
-import { theme } from '../ui/theme.ts'
+import { Text } from '@/ui/text.tsx'
+import { theme } from '@/ui/theme.ts'
+
 import { timelineTimes } from './timeline-times.ts'
 
 const MARKER = { width: 6, height: 28 }

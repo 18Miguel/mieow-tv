@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
-import { useFocus } from '../focus/use-focus.ts'
-import { type JellyfinClient, JellyfinError } from '../jellyfin/client.ts'
-import type { MediaItem } from '../jellyfin/types.ts'
-import { useStrings } from '../language/language-context.ts'
-import { problemText } from '../language/problem-text.ts'
-import { POSTER, PosterRow } from '../ui/poster-row.tsx'
-import { Text } from '../ui/text.tsx'
-import { theme } from '../ui/theme.ts'
+import { useFocus } from '@/focus/use-focus.ts'
+import { type JellyfinClient, JellyfinError } from '@/jellyfin/client.ts'
+import type { MediaItem } from '@/jellyfin/types.ts'
+import { useStrings } from '@/language/language-context.ts'
+import { problemText } from '@/language/problem-text.ts'
+import { POSTER, PosterRow } from '@/ui/poster-row.tsx'
+import { Text } from '@/ui/text.tsx'
+import { theme } from '@/ui/theme.ts'
 
 const LATEST_FILMS = 'latest-films'
 

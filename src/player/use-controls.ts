@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { useLayer } from '../focus/use-layer.ts'
+import { useLayer } from '@/focus/use-layer.ts'
 
 export const CONTROLS_LAYER = 'player-controls'
 const HIDE_AFTER_MS = 5000

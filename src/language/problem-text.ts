@@ -1,5 +1,6 @@
-import { JellyfinError, ServerUnreachableError } from '../jellyfin/client.ts'
-import { CannotConvertError, CannotPlayError } from '../jellyfin/playback.ts'
+import { JellyfinError, ServerUnreachableError } from '@/jellyfin/client.ts'
+import { CannotConvertError, CannotPlayError } from '@/jellyfin/playback.ts'
+
 import type { Strings } from './strings.ts'
 
 export function problemText(error: unknown, strings: Strings): string {
