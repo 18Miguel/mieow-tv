@@ -19,6 +19,7 @@ import {
 import {
   type MainScreen,
   mainGroup,
+  mainScreens,
   onNavBar,
   stepBack
 } from '@/main/main-screens.ts'
@@ -35,8 +36,9 @@ const libraries: FocusGroup = {
 }
 const nothing: FocusGroup = { kind: 'column', name: 'nothing', children: [] }
 
-const onHome = mainGroup('home', films)
-const onLibrary = mainGroup('library', libraries)
+const screens = mainScreens(false)
+const onHome = mainGroup({ current: 'home', screens }, films)
+const onLibrary = mainGroup({ current: 'library', screens }, libraries)
 
 const go = (group: FocusGroup, places: Places, ...directions: Direction[]) =>
   directions.reduce((at, direction) => move(group, at, direction), places)
@@ -52,13 +54,16 @@ test('Up from the top row reaches the current screen in the bar, and Down return
 })
 
 test('a main screen with nothing to focus leaves focus on the bar', () => {
-  const empty = mainGroup('search', nothing)
+  const empty = mainGroup({ current: 'search', screens }, nothing)
   assert.equal(focusedIn(empty, {})?.item, 'search')
   assert.equal(focusedIn(empty, go(empty, {}, 'right'))?.item, 'settings')
 })
 
 test('focus enters the content once it has loaded', () => {
-  const loading = mainGroup('home', { ...films, children: [] })
+  const loading = mainGroup(
+    { current: 'home', screens },
+    { ...films, children: [] }
+  )
   assert.equal(focusedIn(loading, {})?.item, 'home')
   assert.equal(focusedIn(onHome, {})?.item, 'a')
 })
@@ -96,4 +101,30 @@ test('Back lands on the current screen in the bar, and keeps the place in the co
   const back = { ...settle(onHome, lookedAtSearch), ...onNavBar('home') }
   assert.equal(focusedIn(onHome, back)?.item, 'home')
   assert.equal(focusedIn(onHome, go(onHome, back, 'down'))?.item, 'b')
+})
+
+test('Discover is in the bar only for a viewer who has it', () => {
+  assert.deepEqual(mainScreens(false), [
+    'home',
+    'library',
+    'search',
+    'settings'
+  ])
+  assert.deepEqual(mainScreens(true), [
+    'home',
+    'library',
+    'discover',
+    'search',
+    'settings'
+  ])
+})
+
+test('Discover arriving in the bar leaves focus where it was', () => {
+  const onSearch = go(onHome, {}, 'up', 'right', 'right')
+  const later = mainGroup(
+    { current: 'home', screens: mainScreens(true) },
+    films
+  )
+  assert.equal(focusedIn(onHome, onSearch)?.item, 'search')
+  assert.equal(focusedIn(later, onSearch)?.item, 'search')
 })

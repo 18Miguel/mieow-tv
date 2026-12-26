@@ -1,11 +1,12 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Animated, StyleSheet } from 'react-native'
 
-import type { MainScreen } from '@/main/main-screens.ts'
+import type { MainScreens } from '@/main/main-screens.ts'
 import { NAV_BAR_MIDDLE, NavBar } from '@/main/nav-bar.tsx'
 import { useGlide } from '@/ui/use-glide.ts'
 import { useLasting } from '@/ui/use-lasting.ts'
 
+import { searchButtonOffset } from './search-button-offset.ts'
 import { FIELD_HEIGHT } from './search-field.tsx'
 import { StretchingPill } from './stretching-pill.tsx'
 
@@ -13,7 +14,7 @@ const FIRST_DRAWN_MS = 40
 const STRETCH_MS = 260
 
 interface Props {
-  readonly openedFrom: MainScreen
+  readonly navBar: MainScreens
   readonly replacesNavBar: boolean
   readonly isLeaving: boolean
   readonly onArrived: () => void
@@ -22,7 +23,7 @@ interface Props {
 }
 
 function SearchBar({
-  openedFrom,
+  navBar,
   replacesNavBar,
   isLeaving,
   onArrived,
@@ -55,14 +56,17 @@ function SearchBar({
             ]}
           >
             <NavBar
-              current={openedFrom}
+              {...navBar}
               isFocused={(_, screen) => screen === 'search'}
             />
           </Animated.View>
           <Animated.View
             style={[styles.pill, { opacity: opacity([0, 0.15, 1], [0, 1, 1]) }]}
           >
-            <StretchingPill progress={stretch} />
+            <StretchingPill
+              progress={stretch}
+              rightOfMiddle={searchButtonOffset(navBar.screens)}
+            />
           </Animated.View>
         </>
       )}

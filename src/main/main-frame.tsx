@@ -5,24 +5,29 @@ import { useLayer } from '@/focus/use-layer.ts'
 import { Notice } from '@/ui/notice.tsx'
 
 import { CLOSE_APP, CloseAppQuestion } from './close-app-question.tsx'
-import type { MainScreen } from './main-screens.ts'
+import type { MainScreens } from './main-screens.ts'
 import { NAV_BAR_BOTTOM, NavBar } from './nav-bar.tsx'
 
 const NOTICE_GAP = 20
 
 interface Props {
-  readonly current: MainScreen
+  readonly navigation: MainScreens
   readonly isFocused: (group: string, item: string) => boolean
   readonly notice?: string | null
   readonly children: ReactNode
 }
 
-function MainFrame({ current, isFocused, notice = null, children }: Props) {
+function MainFrame({
+  navigation: { current, screens },
+  isFocused,
+  notice = null,
+  children
+}: Props) {
   const question = useLayer(CLOSE_APP)
   return (
     <View style={styles.page}>
       {children}
-      <NavBar current={current} isFocused={isFocused} />
+      <NavBar current={current} screens={screens} isFocused={isFocused} />
       {notice !== null && (
         <Notice text={notice} top={NAV_BAR_BOTTOM + NOTICE_GAP} />
       )}

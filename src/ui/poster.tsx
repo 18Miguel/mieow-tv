@@ -18,6 +18,7 @@ interface Props {
   readonly playedFraction: number | null
   readonly watched: boolean
   readonly unwatched?: number | null
+  readonly mark?: string | null
   readonly focused: boolean
 }
 
@@ -28,6 +29,7 @@ const Poster = memo(function Poster({
   playedFraction,
   watched,
   unwatched = null,
+  mark = null,
   focused
 }: Props) {
   return (
@@ -46,6 +48,13 @@ const Poster = memo(function Poster({
         {!watched && unwatched !== null && (
           <View style={styles.unwatched}>
             <Text style={styles.count}>{unwatched}</Text>
+          </View>
+        )}
+        {mark !== null && (
+          <View style={styles.mark}>
+            <Text style={styles.markText} numberOfLines={1}>
+              {mark}
+            </Text>
           </View>
         )}
         {playedFraction !== null && (
@@ -85,6 +94,8 @@ const styles = StyleSheet.create({
   image: { flex: 1 },
   watched: { ...badge, width: 40 },
   unwatched: { ...badge, minWidth: 40, paddingHorizontal: 10 },
+  mark: { ...badge, maxWidth: '90%', paddingHorizontal: 16 },
+  markText: { color: theme.onAccent, fontSize: 24, fontWeight: '600' },
   count: { color: theme.onAccent, fontSize: 24, fontWeight: '700' },
   progress: { position: 'absolute', right: 14, bottom: 14, left: 14 },
   fallback: { color: theme.text, fontSize: 24, padding: 16 }

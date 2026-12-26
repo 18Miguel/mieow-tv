@@ -57,7 +57,7 @@ function SettingsScreen({
 
   return (
     <View style={styles.page}>
-      <MainFrame current={navigation.current} isFocused={isFocused}>
+      <MainFrame navigation={navigation} isFocused={isFocused}>
         <View style={styles.content}>
           {isOnSignOut || !row ? (
             <SettingPanel title={userName} note={server}>

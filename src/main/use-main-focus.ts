@@ -5,16 +5,15 @@ import { useLayer } from '@/focus/use-layer.ts'
 
 import { CLOSE_APP } from './close-app-question.tsx'
 import {
-  MAIN_SCREENS,
   type MainScreen,
+  type MainScreens,
   NAV_BAR,
   mainGroup,
   onNavBar,
   stepBack
 } from './main-screens.ts'
 
-interface MainNavigation {
-  readonly current: MainScreen
+interface MainNavigation extends MainScreens {
   readonly onSwitch: (screen: MainScreen) => void
 }
 
@@ -26,7 +25,7 @@ interface Options {
 }
 
 function useMainFocus({
-  navigation: { current, onSwitch },
+  navigation: { current, screens, onSwitch },
   content,
   onSelect,
   onPlay
@@ -34,12 +33,12 @@ function useMainFocus({
   const question = useLayer(CLOSE_APP)
 
   const openMainScreen = (name: string) => {
-    const screen = MAIN_SCREENS.find((known) => known === name)
+    const screen = screens.find((known) => known === name)
     if (screen && screen !== current) onSwitch(screen)
   }
 
   const focus = useFocus({
-    group: mainGroup(current, content),
+    group: mainGroup({ current, screens }, content),
     onSelect: (focused) => {
       if (focused.group === NAV_BAR) openMainScreen(focused.item)
       else onSelect?.(focused)

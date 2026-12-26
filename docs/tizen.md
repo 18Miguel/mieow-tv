@@ -88,6 +88,12 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 
 - **Jellyfin picks similar titles at random** among those sharing a genre or tag, so the player asks once per title, and Details remembers which ones it got (`similar.ts`), or Back would return to a row without the title the viewer opened. For an episode it returns nothing: ask with the series' id.
 
+## Seerr
+
+- **A picture's address goes to the server, which may send the TV on to TMDB.** The Litefin plugin does so when image caching is off in Seerr (Settings, General). The TV follows it, so pictures show either way.
+- **Seerr can list a title twice in one row**, and a list needs its keys to differ, so repeats are left out.
+- **`ignoreAppLanguage` keeps names and descriptions in the language set in Seerr.** Without it the plugin follows the request's `Accept-Language`.
+
 ## Language and font
 
 - **The TV's language comes from `Intl`'s default locale**, which the package takes from the `LANG` the TV gives the app at start. Confirmed on the S93D: a new language applies at the next start.

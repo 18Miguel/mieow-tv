@@ -4,19 +4,20 @@ import { theme } from '@/ui/theme.ts'
 
 import { PILL } from './search-field.tsx'
 
-const SEARCH_BUTTON = { width: 200, rightOfMiddle: 92 }
+const SEARCH_BUTTON_WIDTH = 200
 const RADIUS = PILL.height / 2
 const FULL_MIDDLE = PILL.width - PILL.height
-const FIRST_MIDDLE = SEARCH_BUTTON.width - PILL.height
-const FIRST_LEFT =
-  PILL.width / 2 + SEARCH_BUTTON.rightOfMiddle - SEARCH_BUTTON.width / 2
-const FIRST_RIGHT = FIRST_LEFT + SEARCH_BUTTON.width - PILL.width
+const FIRST_MIDDLE = SEARCH_BUTTON_WIDTH - PILL.height
+const LEFT_WHEN_CENTRED = (PILL.width - SEARCH_BUTTON_WIDTH) / 2
 
 interface Props {
   readonly progress: Animated.Value
+  readonly rightOfMiddle: number
 }
 
-function StretchingPill({ progress }: Props) {
+function StretchingPill({ progress, rightOfMiddle }: Props) {
+  const firstLeft = LEFT_WHEN_CENTRED + rightOfMiddle
+  const firstRight = firstLeft + SEARCH_BUTTON_WIDTH - PILL.width
   const from = (first: number, last: number) =>
     progress.interpolate({ inputRange: [0, 1], outputRange: [first, last] })
   return (
@@ -25,7 +26,7 @@ function StretchingPill({ progress }: Props) {
         style={[
           styles.end,
           styles.left,
-          { transform: [{ translateX: from(FIRST_LEFT, 0) }] }
+          { transform: [{ translateX: from(firstLeft, 0) }] }
         ]}
       />
       <Animated.View
@@ -33,7 +34,7 @@ function StretchingPill({ progress }: Props) {
           styles.middle,
           {
             transform: [
-              { translateX: from(SEARCH_BUTTON.rightOfMiddle, 0) },
+              { translateX: from(rightOfMiddle, 0) },
               { scaleX: from(FIRST_MIDDLE / FULL_MIDDLE, 1) }
             ]
           }
@@ -43,7 +44,7 @@ function StretchingPill({ progress }: Props) {
         style={[
           styles.end,
           styles.right,
-          { transform: [{ translateX: from(FIRST_RIGHT, 0) }] }
+          { transform: [{ translateX: from(firstRight, 0) }] }
         ]}
       />
     </View>

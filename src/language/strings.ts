@@ -9,6 +9,7 @@ const english = {
   mainScreens: {
     home: 'Home',
     library: 'Library',
+    discover: 'Discover',
     search: 'Search',
     settings: 'Settings'
   },
@@ -50,6 +51,21 @@ const english = {
   latestSeries: 'Latest series',
   noTitles: 'No films or series on this server yet.',
   titlesNotLoaded: 'Could not load your films and series.',
+
+  trending: 'Trending',
+  popularFilms: 'Popular films',
+  popularSeries: 'Popular series',
+  upcomingFilms: 'Upcoming films',
+  upcomingSeries: 'Upcoming series',
+  nothingToDiscover: 'Seerr has nothing to show right now.',
+  discoverNotLoaded: 'Could not load Discover.',
+  requestStatuses: {
+    requested: 'Requested',
+    approved: 'Approved',
+    downloading: 'Downloading',
+    'partly-available': 'Partly available',
+    available: 'Available'
+  },
 
   noLibraries: 'No film or series libraries on this server yet.',
   emptyLibrary: 'This library is empty.',
@@ -215,6 +231,7 @@ const portuguese: Strings = {
   mainScreens: {
     home: 'Início',
     library: 'Biblioteca',
+    discover: 'Descobrir',
     search: 'Pesquisa',
     settings: 'Definições'
   },
@@ -257,6 +274,21 @@ const portuguese: Strings = {
   latestSeries: 'Séries mais recentes',
   noTitles: 'Ainda não há filmes nem séries neste servidor.',
   titlesNotLoaded: 'Não foi possível carregar os seus filmes e séries.',
+
+  trending: 'Tendências',
+  popularFilms: 'Filmes populares',
+  popularSeries: 'Séries populares',
+  upcomingFilms: 'Próximos filmes',
+  upcomingSeries: 'Próximas séries',
+  nothingToDiscover: 'O Seerr não tem nada para mostrar neste momento.',
+  discoverNotLoaded: 'Não foi possível carregar o Descobrir.',
+  requestStatuses: {
+    requested: 'Pedido',
+    approved: 'Aprovado',
+    downloading: 'A transferir',
+    'partly-available': 'Disponível em parte',
+    available: 'Disponível'
+  },
 
   noLibraries:
     'Ainda não há bibliotecas de filmes nem de séries neste servidor.',

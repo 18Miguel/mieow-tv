@@ -1,15 +1,35 @@
 import type { FocusGroup, Places } from '@/focus/moves.ts'
 import { startingAt } from '@/focus/moves.ts'
 
-const MAIN_SCREENS = ['home', 'library', 'search', 'settings'] as const
+const EVERY_MAIN_SCREEN = [
+  'home',
+  'library',
+  'discover',
+  'search',
+  'settings'
+] as const
 
-type MainScreen = (typeof MAIN_SCREENS)[number]
+type MainScreen = (typeof EVERY_MAIN_SCREEN)[number]
 type StepBack = 'nav-bar' | 'home' | 'ask'
+
+interface MainScreens {
+  readonly current: MainScreen
+  readonly screens: readonly MainScreen[]
+}
 
 const MAIN = 'main'
 const NAV_BAR = 'nav-bar'
 
-function mainGroup(current: MainScreen, content: FocusGroup): FocusGroup {
+function mainScreens(hasDiscover: boolean): readonly MainScreen[] {
+  return EVERY_MAIN_SCREEN.filter(
+    (screen) => screen !== 'discover' || hasDiscover
+  )
+}
+
+function mainGroup(
+  { current, screens }: MainScreens,
+  content: FocusGroup
+): FocusGroup {
   return {
     kind: 'column',
     name: MAIN,
@@ -19,7 +39,7 @@ function mainGroup(current: MainScreen, content: FocusGroup): FocusGroup {
         kind: 'row',
         name: NAV_BAR,
         startsAt: current,
-        children: MAIN_SCREENS
+        children: screens
       },
       content
     ]
@@ -35,4 +55,12 @@ function stepBack(current: MainScreen, isOnNavBar: boolean): StepBack {
   return current === 'home' ? 'ask' : 'home'
 }
 
-export { MAIN_SCREENS, NAV_BAR, mainGroup, onNavBar, stepBack, type MainScreen }
+export {
+  NAV_BAR,
+  mainGroup,
+  mainScreens,
+  onNavBar,
+  stepBack,
+  type MainScreen,
+  type MainScreens
+}

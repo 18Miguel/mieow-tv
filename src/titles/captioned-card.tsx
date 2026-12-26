@@ -13,6 +13,7 @@ interface Props {
   readonly uri: string | null
   readonly name: string
   readonly caption: string
+  readonly mark?: string | null
   readonly faded?: boolean
   readonly focused: boolean
 }
@@ -22,6 +23,7 @@ function CaptionedCard({
   uri,
   name,
   caption,
+  mark = null,
   faded = false,
   focused
 }: Props) {
@@ -34,6 +36,7 @@ function CaptionedCard({
           uri={uri}
           playedFraction={playedFractionOf(video)}
           watched={isWatched(video)}
+          mark={mark}
           focused={focused}
         />
       </View>

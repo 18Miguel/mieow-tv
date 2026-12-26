@@ -5,7 +5,7 @@ import { ALONG_THE_ROW, useHeldMoves } from '@/focus/use-held-moves.ts'
 import { usePlaces } from '@/focus/use-places.ts'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
-import type { MainScreen } from '@/main/main-screens.ts'
+import type { MainScreens } from '@/main/main-screens.ts'
 import { NAV_BAR_BOTTOM } from '@/main/nav-bar.tsx'
 import { SearchBar } from '@/search/search-bar.tsx'
 import { SearchField } from '@/search/search-field.tsx'
@@ -28,7 +28,7 @@ const NOTICE_TOP = NAV_BAR_BOTTOM + 20
 
 interface Props {
   readonly client: JellyfinClient
-  readonly openedFrom: MainScreen
+  readonly navBar: MainScreens
   readonly state: SearchState
   readonly onChange: ChangeSearchState
   readonly onOpen: (title: MediaItem) => void
@@ -38,7 +38,7 @@ interface Props {
 
 function SearchScreen({
   client,
-  openedFrom,
+  navBar,
   state,
   onChange,
   onOpen,
@@ -84,7 +84,7 @@ function SearchScreen({
   return (
     <View style={styles.page}>
       <SearchBar
-        openedFrom={openedFrom}
+        navBar={navBar}
         replacesNavBar={state.text === ''}
         isLeaving={isLeaving}
         onArrived={openKeyboard}

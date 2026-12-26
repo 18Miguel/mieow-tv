@@ -1,10 +1,8 @@
 import type { Dispatch, SetStateAction } from 'react'
-import { StyleSheet, View } from 'react-native'
 
 import { ALONG_THE_ROW, useHeldMoves } from '@/focus/use-held-moves.ts'
 import { usePlaces } from '@/focus/use-places.ts'
 import { FocusedTitle } from '@/home/focused-title.tsx'
-import { ROWS_TOP } from '@/home/home-layout.ts'
 import { HomeRowOfCards } from '@/home/home-row.tsx'
 import {
   type HomeRow,
@@ -21,13 +19,9 @@ import type { MediaItem } from '@/jellyfin/types.ts'
 import { useStrings } from '@/language/language-context.ts'
 import { MainFrame } from '@/main/main-frame.tsx'
 import { type MainNavigation, useMainFocus } from '@/main/use-main-focus.ts'
-import { BACKDROP_HEIGHT, Backdrop } from '@/titles/backdrop.tsx'
-import { RowList, RowListSkeleton } from '@/titles/row-list.tsx'
-import { ROW_HEIGHT } from '@/titles/row-scroll.ts'
-import { ScrollTrack } from '@/titles/scroll-track.tsx'
+import { BACKDROP_HEIGHT } from '@/titles/backdrop.tsx'
+import { RowsPage } from '@/titles/rows-page.tsx'
 import { usePlayTitle } from '@/titles/use-play-title.ts'
-import { Text } from '@/ui/text.tsx'
-import { theme } from '@/ui/theme.ts'
 import { useSettled } from '@/ui/use-settled.ts'
 
 const FOCUS_REST_MS = 300
@@ -90,73 +84,37 @@ function HomeScreen({
 
   return (
     <MainFrame
-      current={navigation.current}
+      navigation={navigation}
       isFocused={isFocused}
       notice={playProblem ?? (isEmpty ? null : notice)}
     >
-      <Backdrop
-        url={video && client.backdropUrl(video, BACKDROP_HEIGHT)}
-        dimmed={false}
-      />
-      {video && <FocusedTitle client={client} video={video} />}
-      <View style={styles.rows}>
-        <ScrollTrack scrolledBy={currentRow * ROW_HEIGHT}>
-          {isLoading ? (
-            <RowListSkeleton />
-          ) : (
-            <RowList
-              current={currentRow}
-              rows={rows.map((row) => ({
-                name: row,
-                content: (
-                  <HomeRowOfCards
-                    client={client}
-                    heading={headings[row]}
-                    cards={cards[row]}
-                    current={keptIn(homeRow(row, cards))}
-                    focused={
-                      focused && isFocused(row, focused.item)
-                        ? focused.item
-                        : null
-                    }
-                  />
-                )
-              }))}
+      <RowsPage
+        backdropUrl={video && client.backdropUrl(video, BACKDROP_HEIGHT)}
+        focusedTitle={video && <FocusedTitle client={client} video={video} />}
+        isLoading={isLoading}
+        currentRow={currentRow}
+        rows={rows.map((row) => ({
+          name: row,
+          content: (
+            <HomeRowOfCards
+              client={client}
+              heading={headings[row]}
+              cards={cards[row]}
+              current={keptIn(homeRow(row, cards))}
+              focused={
+                focused && isFocused(row, focused.item) ? focused.item : null
+              }
             />
-          )}
-        </ScrollTrack>
-      </View>
-      {isEmpty && (
-        <View style={styles.message}>
-          <Text style={styles.messageText}>
-            {problem === null
-              ? strings.noTitles
-              : `${strings.titlesNotLoaded} ${problem}`}
-          </Text>
-        </View>
-      )}
+          )
+        }))}
+        emptyText={
+          problem === null
+            ? strings.noTitles
+            : `${strings.titlesNotLoaded} ${problem}`
+        }
+      />
     </MainFrame>
   )
 }
-
-const styles = StyleSheet.create({
-  rows: {
-    position: 'absolute',
-    top: ROWS_TOP,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    overflow: 'hidden'
-  },
-  message: {
-    position: 'absolute',
-    top: 0,
-    right: 80,
-    bottom: 0,
-    left: 80,
-    justifyContent: 'center'
-  },
-  messageText: { color: theme.text, fontSize: 32, textAlign: 'center' }
-})
 
 export { HomeScreen }

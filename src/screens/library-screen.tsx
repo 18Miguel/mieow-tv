@@ -128,7 +128,7 @@ function LibraryScreen({
 
   return (
     <MainFrame
-      current={navigation.current}
+      navigation={navigation}
       isFocused={isFocused}
       notice={
         playProblem ?? genresProblem ?? (state.libraries ? null : problem)

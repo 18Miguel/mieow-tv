@@ -1,0 +1,94 @@
+import type { FocusGroup, Focused } from '@/focus/moves.ts'
+import { rowOf } from '@/focus/row-of.ts'
+import type { SeerrClient } from '@/seerr/client.ts'
+import type { SeerrTitle } from '@/seerr/seerr-title.ts'
+
+const DISCOVER_ROWS = [
+  'trending',
+  'popular-films',
+  'popular-series',
+  'upcoming-films',
+  'upcoming-series'
+] as const
+
+type DiscoverRow = (typeof DISCOVER_ROWS)[number]
+
+type DiscoverTitles = Readonly<Record<DiscoverRow, readonly SeerrTitle[]>>
+
+type DiscoverReader = Pick<
+  SeerrClient,
+  | 'trending'
+  | 'popularFilms'
+  | 'popularSeries'
+  | 'upcomingFilms'
+  | 'upcomingSeries'
+>
+
+interface LoadedRows {
+  readonly titles: Partial<DiscoverTitles>
+  readonly errors: readonly unknown[]
+}
+
+const NO_TITLES: DiscoverTitles = {
+  trending: [],
+  'popular-films': [],
+  'popular-series': [],
+  'upcoming-films': [],
+  'upcoming-series': []
+}
+
+async function loadDiscoverRows(seerr: DiscoverReader): Promise<LoadedRows> {
+  const loading: Readonly<Record<DiscoverRow, Promise<readonly SeerrTitle[]>>> =
+    {
+      trending: seerr.trending(),
+      'popular-films': seerr.popularFilms(),
+      'popular-series': seerr.popularSeries(),
+      'upcoming-films': seerr.upcomingFilms(),
+      'upcoming-series': seerr.upcomingSeries()
+    }
+  const answers = await Promise.allSettled(
+    DISCOVER_ROWS.map(async (row) => [row, await loading[row]] as const)
+  )
+  return {
+    titles: Object.fromEntries(
+      answers.flatMap((answer) =>
+        answer.status === 'fulfilled' ? [answer.value] : []
+      )
+    ),
+    errors: answers.flatMap((answer) =>
+      answer.status === 'rejected' ? [answer.reason] : []
+    )
+  }
+}
+
+function shownRows(titles: DiscoverTitles): readonly DiscoverRow[] {
+  return DISCOVER_ROWS.filter((row) => titles[row].length > 0)
+}
+
+function discoverGroup(titles: DiscoverTitles): FocusGroup {
+  return {
+    kind: 'column',
+    name: 'discover-content',
+    children: DISCOVER_ROWS.map((row) => rowOf(row, titles[row]))
+  }
+}
+
+function titleAt(
+  titles: DiscoverTitles,
+  focused: Pick<Focused, 'group' | 'index'> | null
+): SeerrTitle | null {
+  const row = DISCOVER_ROWS.find((name) => name === focused?.group)
+  if (!row || !focused) return null
+  return titles[row][focused.index] ?? null
+}
+
+export {
+  NO_TITLES,
+  discoverGroup,
+  loadDiscoverRows,
+  shownRows,
+  titleAt,
+  type DiscoverReader,
+  type DiscoverRow,
+  type DiscoverTitles
+}

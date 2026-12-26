@@ -100,7 +100,7 @@ class JellyfinClient {
     this.session = session
   }
 
-  private async request(
+  async send(
     method: Method,
     path: string,
     body?: unknown,
@@ -109,7 +109,7 @@ class JellyfinClient {
     const abort = new AbortController()
     const timer = setTimeout(() => abort.abort(), timeoutMs)
     try {
-      const response = await fetch(this.server + path, {
+      return await fetch(this.server + path, {
         method,
         signal: abort.signal,
         headers: {
@@ -119,12 +119,21 @@ class JellyfinClient {
         },
         ...(body === undefined ? {} : { body: JSON.stringify(body) })
       }).catch(unreachable)
-      if (!response.ok)
-        throw new JellyfinError(response.status, path.split('?')[0]!)
-      return response
     } finally {
       clearTimeout(timer)
     }
+  }
+
+  private async request(
+    method: Method,
+    path: string,
+    body?: unknown,
+    timeoutMs?: number
+  ): Promise<Response> {
+    const response = await this.send(method, path, body, timeoutMs)
+    if (!response.ok)
+      throw new JellyfinError(response.status, path.split('?')[0]!)
+    return response
   }
 
   private async json<T>(

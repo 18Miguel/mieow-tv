@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 
 import { placesAtEpisode } from '@/details/details-rows.ts'
 import { useVersions } from '@/details/use-versions.ts'
+import type { DiscoverTitles } from '@/discover/discover-rows.ts'
+import { useSeerr } from '@/discover/use-seerr.ts'
 import { FocusProvider } from '@/focus/focus-context.ts'
 import { useScreenStack } from '@/focus/use-screen-stack.ts'
 import type { HomeCards } from '@/home/home-rows.ts'
@@ -12,10 +14,12 @@ import { isSeries, seriesOf } from '@/jellyfin/series.ts'
 import { rememberSimilar } from '@/jellyfin/similar.ts'
 import type { MediaItem, Session } from '@/jellyfin/types.ts'
 import { NOTHING_READ } from '@/library/library-state.ts'
-import type { MainScreen } from '@/main/main-screens.ts'
+import { type MainScreen, mainScreens } from '@/main/main-screens.ts'
 import { NOTHING_SEARCHED } from '@/search/search-state.ts'
+import { type SeerrTitle, inLibrary } from '@/seerr/seerr-title.ts'
 import type { Settings } from '@/settings/settings.ts'
 
+import { DiscoverScreen } from './discover-screen.tsx'
 import { FilmDetailsScreen } from './film-details-screen.tsx'
 import { HomeScreen } from './home-screen.tsx'
 import { LibraryScreen } from './library-screen.tsx'
@@ -71,6 +75,11 @@ function SignedInScreens({
   } = useScreenStack<Screen>({ kind: 'main', name: 'home' })
   const { versionOf, chooseVersion } = useVersions()
   const [homeCards, setHomeCards] = useState<HomeCards | null>(null)
+  const access = useSeerr(client)
+  const screens = mainScreens(access !== null)
+  const [discoverTitles, setDiscoverTitles] = useState<DiscoverTitles | null>(
+    null
+  )
   const [libraryState, setLibraryState] = useState(NOTHING_READ)
   const [searchState, setSearchState] = useState(NOTHING_SEARCHED)
   const [beforeSearch, setBeforeSearch] = useState<MainScreen>('home')
@@ -80,6 +89,10 @@ function SignedInScreens({
   )
   const play = (item: MediaItem) => openScreen({ kind: 'player', item })
   const openTitle = (title: MediaItem) => openScreen(detailsOf(title))
+  const openSeerrTitle = (title: SeerrTitle) => {
+    const owned = inLibrary(title)
+    if (owned) openTitle(owned)
+  }
   const openVideo = (video: MediaItem) => {
     const series = seriesOf(video)
     if (series) openScreen(detailsOf(series), placesAtEpisode(video))
@@ -91,6 +104,7 @@ function SignedInScreens({
   const mainScreen = (current: MainScreen) => {
     const navigation = {
       current,
+      screens,
       onSwitch: (name: MainScreen) => {
         if (name === 'search') setBeforeSearch(current)
         switchScreen({ kind: 'main', name })
@@ -131,11 +145,25 @@ function SignedInScreens({
             onPlay={play}
           />
         )
+      case 'discover':
+        return (
+          access && (
+            <DiscoverScreen
+              client={client}
+              seerr={access.seerr}
+              navigation={navigation}
+              titles={discoverTitles}
+              onTitles={setDiscoverTitles}
+              onOpen={openSeerrTitle}
+              onPlay={play}
+            />
+          )
+        )
       case 'search':
         return (
           <SearchScreen
             client={client}
-            openedFrom={beforeSearch}
+            navBar={{ current: beforeSearch, screens }}
             state={searchState}
             onChange={setSearchState}
             onOpen={openTitle}
