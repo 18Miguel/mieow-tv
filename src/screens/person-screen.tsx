@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import { useFocus } from '@/focus/use-focus.ts'
+import { EVERY_WAY, useHeldMoves } from '@/focus/use-held-moves.ts'
 import type { CastPerson } from '@/jellyfin/cast.ts'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
@@ -32,7 +33,7 @@ function PersonScreen({ client, person, onOpen, onPlay }: Props) {
   )
   const titles = value ?? NO_TITLES
   const { playTitle, problem: playProblem } = usePlayTitle(client, onPlay)
-  const { focused } = useFocus({
+  const { focused, moveTo } = useFocus({
     group: {
       kind: 'grid',
       name: 'person-titles',
@@ -42,6 +43,7 @@ function PersonScreen({ client, person, onOpen, onPlay }: Props) {
     onSelect: ({ index }) => onOpen(titles[index]!),
     onPlay: ({ index }) => void playTitle(titles[index]!)
   })
+  useHeldMoves(EVERY_WAY, moveTo)
   const shownProblem = playProblem ?? problem
 
   return (

@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 
 import type { Focused } from '@/focus/moves.ts'
 import { useFocus } from '@/focus/use-focus.ts'
+import { ALONG_THE_ROW, useHeldMoves } from '@/focus/use-held-moves.ts'
 import { usePlaces } from '@/focus/use-places.ts'
 import { type CastPerson, castOf } from '@/jellyfin/cast.ts'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
@@ -100,7 +101,7 @@ function useDetailsRows({
     else select(held)
   }
 
-  const { focused, isFocused, startAgain } = useFocus({
+  const { focused, isFocused, moveTo, startAgain } = useFocus({
     group: canFocus ? group : { ...group, children: [] },
     onSelect: select,
     onHold: onHoldEpisode && hold,
@@ -108,6 +109,8 @@ function useDetailsRows({
       if (row === SIMILAR) onPlayTitle(rows.similar[index]!)
     }
   })
+
+  useHeldMoves(ALONG_THE_ROW, moveTo)
 
   const isBelow = canFocus ? focused?.group !== BUTTONS : wasBelow
   const names = rowsBelow(rows)

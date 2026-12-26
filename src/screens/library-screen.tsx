@@ -1,8 +1,7 @@
 import { useMemo } from 'react'
 import { StyleSheet, View } from 'react-native'
 
-import type { Direction } from '@/focus/moves.ts'
-import { useHeldMoves } from '@/focus/use-held-moves.ts'
+import { EVERY_WAY, useHeldMoves } from '@/focus/use-held-moves.ts'
 import { usePlaces } from '@/focus/use-places.ts'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
@@ -46,7 +45,6 @@ const CHOICES_TOP = NAV_BAR_BOTTOM + 24
 const CHOICES_HEIGHT = 84
 const GRID_HEIGHT =
   SCREEN_HEIGHT - CHOICES_TOP - CHOICES_HEIGHT - CAPTION_HEIGHT
-const EVERY_WAY: readonly Direction[] = ['up', 'down', 'left', 'right']
 
 const SIDE = 80
 
