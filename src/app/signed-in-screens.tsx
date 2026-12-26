@@ -1,20 +1,15 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 
-import { placesAtEpisode } from '@/screens/details/details-rows.ts'
 import { FilmDetailsScreen } from '@/screens/details/film-details-screen.tsx'
 import { PersonScreen } from '@/screens/details/person-screen.tsx'
 import { SeriesDetailsScreen } from '@/screens/details/series-details-screen.tsx'
 import { useVersions } from '@/screens/details/use-versions.ts'
-import type { DiscoverTitles } from '@/screens/discover/discover-rows.ts'
 import { DiscoverScreen } from '@/screens/discover/discover-screen.tsx'
 import { DiscoverSearchScreen } from '@/screens/discover/discover-search-screen.tsx'
-import { opensDetails } from '@/screens/discover/opens-details.ts'
 import { RequestScreen } from '@/screens/discover/request-screen.tsx'
 import { useSeerr } from '@/screens/discover/use-seerr.ts'
-import type { HomeCards } from '@/screens/home/home-rows.ts'
 import { HomeScreen } from '@/screens/home/home-screen.tsx'
 import { LibraryScreen } from '@/screens/library/library-screen.tsx'
-import { NOTHING_READ } from '@/screens/library/library-state.ts'
 import { PlayerScreen } from '@/screens/player/player-screen.tsx'
 import { SearchScreen } from '@/screens/search/search-screen.tsx'
 import { SettingsScreen } from '@/screens/settings/settings-screen.tsx'
@@ -22,37 +17,23 @@ import { FocusProvider } from '@/shared/focus/focus-context.ts'
 import { useScreenStack } from '@/shared/focus/use-screen-stack.ts'
 import type { CastPerson } from '@/shared/jellyfin/cast.ts'
 import type { JellyfinClient } from '@/shared/jellyfin/client.ts'
-import type { UsedTracks } from '@/shared/jellyfin/kept-tracks.ts'
-import { isSeries, seriesOf } from '@/shared/jellyfin/series.ts'
 import { rememberSimilar } from '@/shared/jellyfin/similar.ts'
 import type { MediaItem, Session } from '@/shared/jellyfin/types.ts'
 import type { SeerrTitle } from '@/shared/seerr/seerr-title.ts'
 import type { Settings } from '@/shared/settings/settings.ts'
 import { type MainScreen, mainScreens } from '@/widgets/main/main-screens.ts'
+import { NOTHING_SEARCHED } from '@/widgets/search-parts/search-state.ts'
+
 import {
-  NOTHING_SEARCHED,
-  type SearchState
-} from '@/widgets/search-parts/search-state.ts'
+  type Screen,
+  similarTitleOpens,
+  detailsOf,
+  seerrTitleOpens,
+  videoOpens
+} from './routes.ts'
+import { useKeptState } from './use-kept-state.ts'
 
 const SIMILAR_SHOWN = 20
-
-type Screen =
-  | { readonly kind: 'main'; readonly name: MainScreen }
-  | { readonly kind: 'film'; readonly title: MediaItem }
-  | { readonly kind: 'series'; readonly title: MediaItem }
-  | { readonly kind: 'discover-search' }
-  | { readonly kind: 'request'; readonly title: SeerrTitle }
-  | { readonly kind: 'person'; readonly person: CastPerson }
-  | {
-      readonly kind: 'player'
-      readonly item: MediaItem
-      readonly tracksToKeep?: UsedTracks
-    }
-
-const detailsOf = (title: MediaItem): Screen => ({
-  kind: isSeries(title) ? 'series' : 'film',
-  title
-})
 
 interface Props {
   readonly client: JellyfinClient
@@ -83,40 +64,40 @@ function SignedInScreens({
     closeScreen
   } = useScreenStack<Screen>({ kind: 'main', name: 'home' })
   const { versionOf, chooseVersion } = useVersions()
-  const [homeCards, setHomeCards] = useState<HomeCards | null>(null)
+  const {
+    homeCards,
+    setHomeCards,
+    libraryState,
+    setLibraryState,
+    discoverTitles,
+    setDiscoverTitles,
+    discoverSearch,
+    setDiscoverSearch,
+    searchState,
+    setSearchState,
+    beforeSearch,
+    setBeforeSearch
+  } = useKeptState()
   useEffect(() => {
     if (homeCards !== null) onHomeLoaded()
   }, [homeCards, onHomeLoaded])
   const access = useSeerr(client)
   const screens = mainScreens(access !== null)
-  const [discoverTitles, setDiscoverTitles] = useState<DiscoverTitles | null>(
-    null
-  )
-  const [libraryState, setLibraryState] = useState(NOTHING_READ)
-  const [searchState, setSearchState] =
-    useState<SearchState<MediaItem>>(NOTHING_SEARCHED)
-  const [discoverSearch, setDiscoverSearch] =
-    useState<SearchState<SeerrTitle>>(NOTHING_SEARCHED)
-  const [beforeSearch, setBeforeSearch] = useState<MainScreen>('home')
   const similarTo = useMemo(
     () => rememberSimilar(client, SIMILAR_SHOWN),
     [client]
   )
   const play = (item: MediaItem) => openScreen({ kind: 'player', item })
   const openTitle = (title: MediaItem) => openScreen(detailsOf(title))
-  const openSeerrTitle = (title: SeerrTitle) => {
-    const owned = access && opensDetails(title, access.permissions)
-    if (owned) openTitle(owned)
-    else openScreen({ kind: 'request', title })
-  }
+  const openSeerrTitle = (title: SeerrTitle) =>
+    openScreen(seerrTitleOpens(title, access?.permissions ?? null))
   const searchDiscover = () => {
     setDiscoverSearch(NOTHING_SEARCHED)
     openScreen({ kind: 'discover-search' })
   }
   const openVideo = (video: MediaItem) => {
-    const series = seriesOf(video)
-    if (series) openScreen(detailsOf(series), placesAtEpisode(video))
-    else openTitle(video)
+    const { screen: details, places } = videoOpens(video)
+    openScreen(details, places)
   }
   const openPerson = (person: CastPerson) =>
     openScreen({ kind: 'person', person })
@@ -269,11 +250,7 @@ function SignedInScreens({
             client={client}
             item={screen.item}
             versionId={versionOf(screen.item.Id)}
-            onChooseSimilar={(item) =>
-              replaceScreen(
-                isSeries(item) ? detailsOf(item) : { kind: 'player', item }
-              )
-            }
+            onChooseSimilar={(title) => replaceScreen(similarTitleOpens(title))}
             tracksToKeep={screen.tracksToKeep}
             settings={settings}
             onPlayNext={(item, tracksToKeep) =>
