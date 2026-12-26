@@ -4,11 +4,11 @@ import { Animated, StyleSheet, View } from 'react-native'
 import type { Trickplay } from '@/jellyfin/trickplay.ts'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
+import { useGlide } from '@/ui/use-glide.ts'
 
 import { ScrubPreview } from './scrub-preview.tsx'
 import type { Scrub } from './scrub.ts'
 import { timelineTimes } from './timeline-times.ts'
-import { useGlide } from './use-glide.ts'
 
 const MARKER = { width: 6, height: 28 }
 

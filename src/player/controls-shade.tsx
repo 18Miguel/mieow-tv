@@ -1,7 +1,8 @@
 import { Animated, StyleSheet } from 'react-native'
 
+import { PANEL_GLIDE_MS, useGlide } from '@/ui/use-glide.ts'
+
 import { TALLEST_CONTROLS } from './controls-layout.ts'
-import { PANEL_GLIDE_MS, useGlide } from './use-glide.ts'
 
 const FADE_HEIGHT = 140
 const SHADE_HEIGHT = TALLEST_CONTROLS + FADE_HEIGHT

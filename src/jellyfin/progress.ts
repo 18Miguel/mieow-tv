@@ -17,8 +17,14 @@ function progressOf({
   return { fraction: reached / duration, secondsLeft: duration - reached }
 }
 
+function playedFractionOf(
+  video: Pick<MediaItem, 'RunTimeTicks' | 'UserData'>
+): number | null {
+  return progressOf(video)?.fraction ?? null
+}
+
 function canResume({ UserData }: Pick<MediaItem, 'UserData'>): boolean {
   return secondsFromTicks(UserData?.PlaybackPositionTicks) !== null
 }
 
-export { canResume, progressOf, type Progress }
+export { canResume, playedFractionOf, progressOf, type Progress }

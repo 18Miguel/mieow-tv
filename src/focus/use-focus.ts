@@ -50,6 +50,9 @@ function useFocus({ group, layer = SCREEN_LAYER, onSelect, onPlay }: Options) {
       changePlaces(current, layer, (places) => move(group, places, direction))
     )
 
+  const startAgain = () =>
+    changeStack((current) => changePlaces(current, layer, () => ({})))
+
   usePressHandler((key) => {
     if (!holdsFocus) return
     if (key === 'select') press(onSelect)
@@ -60,6 +63,7 @@ function useFocus({ group, layer = SCREEN_LAYER, onSelect, onPlay }: Options) {
   return {
     focused,
     moveTo,
+    startAgain,
     isFocused: (groupName: string, item: string) =>
       holdsFocus && focused?.group === groupName && focused.item === item
   }

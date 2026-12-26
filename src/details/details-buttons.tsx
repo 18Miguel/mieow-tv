@@ -1,7 +1,8 @@
 import { StyleSheet, View } from 'react-native'
 
 import type { FocusGroup } from '@/focus/moves.ts'
-import type { Progress } from '@/jellyfin/progress.ts'
+import { progressOf } from '@/jellyfin/progress.ts'
+import type { MediaItem } from '@/jellyfin/types.ts'
 import { useFormats, useStrings } from '@/language/language-context.ts'
 import { Button } from '@/ui/button.tsx'
 import { RING } from '@/ui/glass-pill.tsx'
@@ -9,31 +10,22 @@ import { ProgressBar } from '@/ui/progress-bar.tsx'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
 
+import { mainLabel } from './main-label.ts'
+
 const BUTTONS = 'details-buttons'
 const MAIN = 'main'
 const FAVOURITE = 'favourite'
 
-const BUTTON_ROW: FocusGroup = {
-  kind: 'row',
-  name: BUTTONS,
-  children: [MAIN, FAVOURITE]
-}
-
 interface Props {
-  readonly mainLabel: string
-  readonly progress: Progress | null
+  readonly video: MediaItem | null
   readonly isFavourite: boolean
   readonly isFocused: (group: string, item: string) => boolean
 }
 
-function DetailsButtons({
-  mainLabel,
-  progress,
-  isFavourite,
-  isFocused
-}: Props) {
+function DetailsButtons({ video, isFavourite, isFocused }: Props) {
   const strings = useStrings()
   const formats = useFormats()
+  const progress = video && progressOf(video)
   return (
     <>
       {progress && (
@@ -47,12 +39,14 @@ function DetailsButtons({
         </View>
       )}
       <View style={styles.buttons}>
-        <Button
-          look="blurred"
-          icon="play"
-          label={mainLabel}
-          focused={isFocused(BUTTONS, MAIN)}
-        />
+        {video && (
+          <Button
+            look="blurred"
+            icon="play"
+            label={mainLabel(video, strings)}
+            focused={isFocused(BUTTONS, MAIN)}
+          />
+        )}
         <Button
           look="blurred"
           icon="heart"
@@ -67,21 +61,30 @@ function DetailsButtons({
   )
 }
 
+function buttonRow(canPlay: boolean): FocusGroup {
+  return {
+    kind: 'row',
+    name: BUTTONS,
+    children: canPlay ? [MAIN, FAVOURITE] : [FAVOURITE]
+  }
+}
+
 const styles = StyleSheet.create({
   progress: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 20,
-    marginTop: 24
+    marginTop: 20
   },
   bar: { width: 360 },
   left: { color: theme.dim, fontSize: 24 },
   buttons: {
+    height: 82,
     flexDirection: 'row',
     gap: 10,
-    marginTop: 24,
+    marginTop: 20,
     marginHorizontal: -RING
   }
 })
 
-export { BUTTON_ROW, DetailsButtons, FAVOURITE, MAIN }
+export { DetailsButtons, FAVOURITE, MAIN, buttonRow }

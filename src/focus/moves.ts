@@ -3,6 +3,7 @@ type Direction = 'up' | 'down' | 'left' | 'right'
 interface Line {
   readonly kind: 'row' | 'column'
   readonly name: string
+  readonly startsAt?: string | undefined
   readonly children: readonly FocusChild[]
 }
 
@@ -47,6 +48,11 @@ function focusedIn(group: FocusGroup, places: Places): Focused | null {
   return { group: last.group.name, item: keyOf(last.child), index: last.index }
 }
 
+function keptIn(group: FocusGroup, places: Places): string | null {
+  const step = currentStep(group, places[group.name])
+  return step && keyOf(step.child)
+}
+
 function startingAt(group: string, item: string): Places {
   return { [group]: { key: item, index: 0 } }
 }
@@ -77,11 +83,19 @@ function pathToFocus(group: FocusGroup, places: Places): readonly Step[] {
 }
 
 function currentStep(group: FocusGroup, place: Place | undefined): Step | null {
-  if (!place) return firstFocusable(group, 0, 1)
+  if (!place) return startingStep(group)
   const last = group.children.length - 1
   const kept = group.children.findIndex((child) => keyOf(child) === place.key)
   const index = kept === -1 ? Math.min(place.index, last) : kept
   return firstFocusable(group, index, 1) ?? firstFocusable(group, index - 1, -1)
+}
+
+function startingStep(group: FocusGroup): Step | null {
+  const start =
+    group.kind === 'grid'
+      ? -1
+      : group.children.findIndex((child) => keyOf(child) === group.startsAt)
+  return firstFocusable(group, Math.max(0, start), 1)
 }
 
 function neighbour({ group, index }: Step, direction: Direction): Step | null {
@@ -148,6 +162,7 @@ function keyOf(child: FocusChild): string {
 
 export {
   focusedIn,
+  keptIn,
   startingAt,
   settle,
   move,

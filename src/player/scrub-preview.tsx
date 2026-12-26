@@ -4,10 +4,10 @@ import { formatTime } from '@/jellyfin/time.ts'
 import type { Trickplay } from '@/jellyfin/trickplay.ts'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
+import { useGlide } from '@/ui/use-glide.ts'
 
 import { PREVIEW_WIDTH, type Scrub, previewLeft } from './scrub.ts'
 import { TrickplayPicture } from './trickplay-picture.tsx'
-import { useGlide } from './use-glide.ts'
 
 interface Props {
   readonly scrub: Scrub

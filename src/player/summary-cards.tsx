@@ -1,4 +1,4 @@
-import type { FocusGroup } from '@/focus/moves.ts'
+import { rowOf } from '@/focus/row-of.ts'
 import { useFocus } from '@/focus/use-focus.ts'
 import { useLayer } from '@/focus/use-layer.ts'
 import { usePressHandler } from '@/focus/use-press-handler.ts'
@@ -24,7 +24,7 @@ interface Props {
   readonly cast: readonly CastMember[]
   readonly similar: readonly MediaItem[]
   readonly onPlayFromBeginning: () => void
-  readonly onPlay: (item: MediaItem) => void
+  readonly onChooseSimilar: (title: MediaItem) => void
 }
 
 function SummaryCards({
@@ -34,7 +34,7 @@ function SummaryCards({
   cast,
   similar,
   onPlayFromBeginning,
-  onPlay
+  onChooseSimilar
 }: Props) {
   const { isOpen, close } = useLayer(SUMMARY_LAYER)
   const cards = [
@@ -47,12 +47,12 @@ function SummaryCards({
       kind: 'column',
       name: SUMMARY_LAYER,
       children: cards.map((card) =>
-        card === SIMILAR ? similarRow(similar) : card
+        card === SIMILAR ? rowOf(SIMILAR, similar) : card
       )
     },
     layer: SUMMARY_LAYER,
     onSelect: ({ group, item: chosen, index }) => {
-      if (group === SIMILAR) onPlay(similar[index]!)
+      if (group === SIMILAR) onChooseSimilar(similar[index]!)
       if (chosen === PLAY_FROM_BEGINNING) onPlayFromBeginning()
     }
   })
@@ -95,10 +95,6 @@ function SummaryCards({
       )}
     </>
   )
-}
-
-function similarRow(titles: readonly MediaItem[]): FocusGroup {
-  return { kind: 'row', name: SIMILAR, children: titles.map(({ Id }) => Id) }
 }
 
 function placeOf(at: number, openAt: number): Place {

@@ -2,12 +2,14 @@ import { Image } from 'expo-image'
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
-import { fitPicture } from '@/player/fit-picture.ts'
+import { fitPicture } from '@/fit-picture.ts'
 import type { Size } from '@/size.ts'
+import { Bone, Skeleton } from '@/ui/skeleton.tsx'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
 
 const LOGO = { width: 640, height: 140 }
+const BONE = { width: 460, height: 110 }
 
 interface Props {
   readonly name: string
@@ -28,6 +30,11 @@ function TitleLogo({ name, logoUrl }: Props) {
   const { width, height } = picture ? fitPicture(picture, LOGO) : LOGO
   return (
     <View style={styles.logo}>
+      {picture === null && (
+        <Skeleton style={styles.bone}>
+          <Bone {...BONE} />
+        </Skeleton>
+      )}
       <Image
         source={{ uri: logoUrl }}
         style={[{ width, height }, picture === null && styles.unmeasured]}
@@ -42,6 +49,7 @@ function TitleLogo({ name, logoUrl }: Props) {
 const styles = StyleSheet.create({
   name: { color: theme.text, fontSize: 72, fontWeight: '700' },
   logo: { ...LOGO, justifyContent: 'flex-end' },
+  bone: { position: 'absolute', bottom: 0, left: 0 },
   unmeasured: { opacity: 0 }
 })
 

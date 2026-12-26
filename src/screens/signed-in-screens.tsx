@@ -1,16 +1,24 @@
 import { FocusProvider } from '@/focus/focus-context.ts'
 import { useScreenStack } from '@/focus/use-screen-stack.ts'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
+import { isSeries } from '@/jellyfin/series.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 
 import { FilmDetailsScreen } from './film-details-screen.tsx'
 import { HomeScreen } from './home-screen.tsx'
 import { PlayerScreen } from './player-screen.tsx'
+import { SeriesDetailsScreen } from './series-details-screen.tsx'
 
 type Screen =
   | { readonly kind: 'home' }
-  | { readonly kind: 'film'; readonly item: MediaItem }
+  | { readonly kind: 'film'; readonly title: MediaItem }
+  | { readonly kind: 'series'; readonly title: MediaItem }
   | { readonly kind: 'player'; readonly item: MediaItem }
+
+const detailsOf = (title: MediaItem): Screen => ({
+  kind: isSeries(title) ? 'series' : 'film',
+  title
+})
 
 interface Props {
   readonly client: JellyfinClient
@@ -31,7 +39,7 @@ function SignedInScreens({ client, onSignedOut }: Props) {
           <HomeScreen
             key={depth}
             client={client}
-            onOpen={(item) => openScreen({ kind: 'film', item })}
+            onOpen={(title) => openScreen(detailsOf(title))}
             onPlay={play}
             onSignedOut={onSignedOut}
           />
@@ -39,9 +47,18 @@ function SignedInScreens({ client, onSignedOut }: Props) {
       case 'film':
         return (
           <FilmDetailsScreen
-            key={`${depth} ${screen.item.Id}`}
+            key={`${depth} ${screen.title.Id}`}
             client={client}
-            listed={screen.item}
+            listed={screen.title}
+            onPlay={play}
+          />
+        )
+      case 'series':
+        return (
+          <SeriesDetailsScreen
+            key={`${depth} ${screen.title.Id}`}
+            client={client}
+            listed={screen.title}
             onPlay={play}
           />
         )
@@ -51,7 +68,11 @@ function SignedInScreens({ client, onSignedOut }: Props) {
             key={`${depth} ${screen.item.Id}`}
             client={client}
             item={screen.item}
-            onPlay={(item) => replaceScreen({ kind: 'player', item })}
+            onChooseSimilar={(item) =>
+              replaceScreen(
+                isSeries(item) ? detailsOf(item) : { kind: 'player', item }
+              )
+            }
             onClose={closeScreen}
           />
         )

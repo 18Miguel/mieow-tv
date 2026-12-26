@@ -14,6 +14,7 @@ const APP_VERSION = '0.1.0'
 const TIMEOUT_MS = 15_000
 const SUBTITLES_TIMEOUT_MS = 120_000
 const NO_SUBTITLES = -1
+const LATEST_SHOWN = '30'
 
 type Method = 'GET' | 'POST' | 'DELETE'
 
@@ -65,7 +66,7 @@ class JellyfinClient {
   readonly server: string
   readonly deviceId: string
   readonly session: Session | null
-  private saved: Promise<void> = Promise.resolve()
+  private savesSettled: Promise<void> = Promise.resolve()
 
   constructor(
     server: string,
@@ -117,12 +118,14 @@ class JellyfinClient {
 
   private save(method: Method, path: string, body?: unknown): Promise<unknown> {
     const saving = this.request(method, path, body)
-    this.saved = Promise.allSettled([this.saved, saving]).then(() => {})
+    this.savesSettled = Promise.allSettled([this.savesSettled, saving]).then(
+      () => {}
+    )
     return saving
   }
 
   private async readSaved<T>(path: string): Promise<T> {
-    await this.saved
+    await this.savesSettled
     return this.json('GET', path)
   }
 
@@ -161,19 +164,52 @@ class JellyfinClient {
     }
   }
 
-  async latestMovies(limit = 30): Promise<MediaItem[]> {
-    const query = new URLSearchParams({
+  private async items(
+    path: string,
+    query: Readonly<Record<string, string>>
+  ): Promise<readonly MediaItem[]> {
+    const parameters = new URLSearchParams({
       userId: this.signedIn().userId,
-      includeItemTypes: 'Movie',
-      recursive: 'true',
-      sortBy: 'DateCreated',
-      sortOrder: 'Descending',
-      limit: String(limit)
+      ...query
     })
-    const result = await this.readSaved<{ Items?: MediaItem[] }>(
-      `/Items?${query.toString()}`
+    const { Items = [] } = await this.readSaved<{ Items?: MediaItem[] }>(
+      `${path}?${parameters.toString()}`
     )
-    return result.Items ?? []
+    return Items
+  }
+
+  latestMovies(): Promise<readonly MediaItem[]> {
+    return this.latest('Movie', 'DateCreated')
+  }
+
+  latestSeries(): Promise<readonly MediaItem[]> {
+    return this.latest('Series', 'DateLastContentAdded')
+  }
+
+  private latest(
+    includeItemTypes: string,
+    sortBy: string
+  ): Promise<readonly MediaItem[]> {
+    return this.items('/Items', {
+      includeItemTypes,
+      recursive: 'true',
+      sortBy,
+      sortOrder: 'Descending',
+      limit: LATEST_SHOWN
+    })
+  }
+
+  async nextUp(seriesId: string): Promise<MediaItem | null> {
+    const [next] = await this.items('/Shows/NextUp', { seriesId, limit: '1' })
+    return next ?? null
+  }
+
+  seasons(seriesId: string): Promise<readonly MediaItem[]> {
+    return this.items(`/Shows/${seriesId}/Seasons`, {})
+  }
+
+  episodes(seriesId: string): Promise<readonly MediaItem[]> {
+    return this.items(`/Shows/${seriesId}/Episodes`, {})
   }
 
   item(itemId: string): Promise<MediaItem> {
@@ -223,10 +259,19 @@ class JellyfinClient {
     return `${this.server}/Videos/${itemId}/Trickplay/${width}/${sheet}.jpg?${query.toString()}`
   }
 
+  private imageUrl(
+    itemId: string,
+    kind: string,
+    tag: string,
+    height: number
+  ): string {
+    return `${this.server}/Items/${itemId}/Images/${kind}?fillHeight=${height}&quality=90&tag=${tag}`
+  }
+
   posterUrl(item: MediaItem, height: number): string | null {
     const tag = item.ImageTags?.Primary
     if (!tag) return null
-    return `${this.server}/Items/${item.Id}/Images/Primary?fillHeight=${height}&quality=90&tag=${tag}`
+    return this.imageUrl(item.Id, 'Primary', tag, height)
   }
 
   portraitUrl(
@@ -234,7 +279,7 @@ class JellyfinClient {
     height: number
   ): string | null {
     if (!PrimaryImageTag) return null
-    return `${this.server}/Items/${Id}/Images/Primary?fillHeight=${height}&quality=90&tag=${PrimaryImageTag}`
+    return this.imageUrl(Id, 'Primary', PrimaryImageTag, height)
   }
 
   logoUrl(
@@ -243,7 +288,7 @@ class JellyfinClient {
   ): string | null {
     const tag = ImageTags?.Logo
     if (!tag) return null
-    return `${this.server}/Items/${Id}/Images/Logo?fillHeight=${height}&quality=90&tag=${tag}`
+    return this.imageUrl(Id, 'Logo', tag, height)
   }
 
   backdropUrl(
@@ -252,7 +297,7 @@ class JellyfinClient {
   ): string | null {
     const tag = item.BackdropImageTags?.[0]
     if (!tag) return null
-    return `${this.server}/Items/${item.Id}/Images/Backdrop/0?fillHeight=${height}&quality=90&tag=${tag}`
+    return this.imageUrl(item.Id, 'Backdrop/0', tag, height)
   }
 
   landscapeUrl(
@@ -261,7 +306,7 @@ class JellyfinClient {
   ): string | null {
     const tag = item.ImageTags?.Thumb
     if (!tag) return this.backdropUrl(item, height)
-    return `${this.server}/Items/${item.Id}/Images/Thumb?fillHeight=${height}&quality=90&tag=${tag}`
+    return this.imageUrl(item.Id, 'Thumb', tag, height)
   }
 
   playbackInfo(itemId: string, stream?: StreamRequest): Promise<PlaybackInfo> {

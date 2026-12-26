@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 
+import { DownHint } from '@/ui/down-hint.tsx'
 import { glass } from '@/ui/glass.ts'
 
 import {
@@ -8,7 +9,6 @@ import {
   CARD_PADDING,
   CONTROLS_BOTTOM
 } from './controls-layout.ts'
-import { DownHint } from './down-hint.tsx'
 import { type Place, Slide } from './slide.tsx'
 
 interface Props {
@@ -21,7 +21,7 @@ function Card({ place, hasNext, children }: Props) {
   return (
     <Slide place={place}>
       <View style={styles.card}>{children}</View>
-      {hasNext && <DownHint opensNext />}
+      {hasNext && <DownHint height={CONTROLS_BOTTOM} opensNext />}
     </Slide>
   )
 }

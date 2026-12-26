@@ -6,6 +6,7 @@ import {
   type FocusGroup,
   type Places,
   focusedIn,
+  keptIn,
   move,
   settle
 } from '@/focus/moves.ts'
@@ -167,4 +168,67 @@ test('a row left without moving along it keeps its title when the list changes',
     children: [filmsNow('new', 'a', 'b'), home.children[1]!]
   }
   assert.equal(focusedIn(refreshed, go(refreshed, below, 'up'))?.item, 'a')
+})
+
+const seasons: FocusGroup = {
+  kind: 'row',
+  name: 'seasons',
+  children: ['s1', 's2', 's3'],
+  startsAt: 's2'
+}
+const series: FocusGroup = {
+  kind: 'column',
+  name: 'series',
+  children: ['play', seasons]
+}
+
+test('a row can say where focus enters it the first time', () => {
+  const entered = go(series, {}, 'down')
+  assert.equal(focusedIn(series, entered)?.item, 's2')
+  const returned = go(series, entered, 'right', 'up', 'down')
+  assert.equal(focusedIn(series, returned)?.item, 's3')
+})
+
+test('a row whose starting place is gone is entered at its first item', () => {
+  const gone: FocusGroup = { ...seasons, startsAt: 's9' }
+  assert.equal(focusedIn(gone, {})?.item, 's1')
+})
+
+test('a row keeps its chosen item while focus is elsewhere', () => {
+  assert.equal(keptIn(seasons, {}), 's2')
+  const left = go(series, {}, 'down', 'right', 'up')
+  assert.equal(focusedIn(series, left)?.item, 'play')
+  assert.equal(keptIn(seasons, left), 's3')
+  assert.equal(keptIn({ ...seasons, children: [] }, left), null)
+})
+
+test('a starting place not yet visited follows what the server says next', () => {
+  const pressed = settle(series, {})
+  assert.equal(keptIn({ ...seasons, startsAt: 's3' }, pressed), 's3')
+})
+
+test('moving down into stacked rows enters the one to start at', () => {
+  const stacked: FocusGroup = {
+    kind: 'column',
+    name: 'details',
+    children: [
+      'play',
+      {
+        kind: 'column',
+        name: 'seasons',
+        startsAt: 's2',
+        children: [
+          { kind: 'row', name: 's1', children: ['e1', 'e2'] },
+          { kind: 'row', name: 's2', children: ['f1', 'f2'], startsAt: 'f2' }
+        ]
+      }
+    ]
+  }
+  const entered = go(stacked, {}, 'down')
+  assert.equal(focusedIn(stacked, entered)?.item, 'f2')
+  assert.equal(focusedIn(stacked, go(stacked, entered, 'up'))?.item, 'e1')
+  assert.equal(
+    focusedIn(stacked, go(stacked, entered, 'up', 'up'))?.item,
+    'play'
+  )
 })

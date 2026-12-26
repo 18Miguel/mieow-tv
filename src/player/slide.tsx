@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Animated, StyleSheet } from 'react-native'
 
-import { PANEL_GLIDE_MS, useGlide } from './use-glide.ts'
+import { PANEL_GLIDE_MS, useGlide } from '@/ui/use-glide.ts'
 
 const HIDDEN_AT = { above: -60, below: 120 }
 

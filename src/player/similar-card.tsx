@@ -2,7 +2,7 @@ import { memo } from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import type { JellyfinClient } from '@/jellyfin/client.ts'
-import { progressOf } from '@/jellyfin/progress.ts'
+import { playedFractionOf } from '@/jellyfin/progress.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { useStrings } from '@/language/language-context.ts'
 import { PosterRow } from '@/ui/poster-row.tsx'
@@ -39,9 +39,9 @@ const SimilarCard = memo(function SimilarCard({
             id: title.Id,
             name: title.Name,
             uri: client.landscapeUrl(title, PICTURE.height),
-            progress: progressOf(title)
+            playedFraction: playedFractionOf(title)
           }))}
-          index={focusedIndex}
+          current={focused?.Id ?? null}
           isFocused={(id) => id === focused?.Id}
         />
       </View>

@@ -46,24 +46,24 @@ import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
 import { useBriefly } from '@/ui/use-briefly.ts'
 import { useLasting } from '@/ui/use-lasting.ts'
+import { useProblem } from '@/ui/use-problem.ts'
 
 const JUMP_BACK_SECONDS = -10
 const JUMP_FORWARD_SECONDS = 30
-const PROBLEM_SHOWN_MS = 6000
 const JUMP_SHOWN_MS = 1500
 const LOADING_SHOWN_AFTER_MS = 700
 
 interface Props {
   readonly client: JellyfinClient
   readonly item: MediaItem
-  readonly onPlay: (item: MediaItem) => void
+  readonly onChooseSimilar: (title: MediaItem) => void
   readonly onClose: () => void
 }
 
-function PlayerScreen({ client, item, onPlay, onClose }: Props) {
+function PlayerScreen({ client, item, onChooseSimilar, onClose }: Props) {
   const strings = useStrings()
   const formats = useFormats()
-  const [problem, showProblem] = useBriefly<string>(PROBLEM_SHOWN_MS)
+  const [problem, showProblem] = useProblem()
   const [jumped, showJumped] = useBriefly<number>(JUMP_SHOWN_MS)
   const playback = usePlayback(client, item, onClose, showProblem)
   const { player, plan, seconds, playing, loading, play, pause, jump } =
@@ -81,7 +81,7 @@ function PlayerScreen({ client, item, onPlay, onClose }: Props) {
     limit: CAST_SHOWN,
     pictureHeight: PORTRAIT_SIZE
   })
-  const similar = useSimilarTitles(client, item.Id)
+  const similar = useSimilarTitles(client, item.SeriesId ?? item.Id)
   const summary = useLayer(SUMMARY_LAYER)
   const [showsStats, setShowsStats] = useState(false)
   const duration = secondsFromTicks(item.RunTimeTicks)
@@ -224,7 +224,7 @@ function PlayerScreen({ client, item, onPlay, onClose }: Props) {
           cast={cast}
           similar={similar}
           onPlayFromBeginning={playFromBeginning}
-          onPlay={onPlay}
+          onChooseSimilar={onChooseSimilar}
         />
       )}
       {skip && !controls.areShown && <SkipButton kind={skip.kind} focused />}

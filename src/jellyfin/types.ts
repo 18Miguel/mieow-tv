@@ -20,6 +20,12 @@ interface MediaItem {
   readonly Overview?: string
   readonly ProductionYear?: number
   readonly RunTimeTicks?: number
+  readonly PremiereDate?: string
+  readonly LocationType?: string
+  readonly SeriesId?: string
+  readonly SeasonId?: string
+  readonly IndexNumber?: number
+  readonly ParentIndexNumber?: number
   readonly People?: readonly Person[]
   readonly BackdropImageTags?: readonly string[]
   readonly OfficialRating?: string

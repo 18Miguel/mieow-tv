@@ -1,26 +1,7 @@
+import type { Box } from '@/fit-picture.ts'
 import type { Size } from '@/size.ts'
 
 const BAR_OVERLAP = 8
-
-interface Box extends Size {
-  readonly left: number
-  readonly top: number
-}
-
-function fitPicture(picture: Size, screen: Size): Box {
-  const scale = Math.min(
-    screen.width / picture.width,
-    screen.height / picture.height
-  )
-  const width = picture.width * scale
-  const height = picture.height * scale
-  return {
-    left: (screen.width - width) / 2,
-    top: (screen.height - height) / 2,
-    width,
-    height
-  }
-}
 
 function barsAround(picture: Box, screen: Size): readonly Box[] {
   return [
@@ -55,4 +36,4 @@ function barsAtTheSides(picture: Box, screen: Size): readonly Box[] {
   ]
 }
 
-export { fitPicture, barsAround, type Box }
+export { barsAround }

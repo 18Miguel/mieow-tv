@@ -7,6 +7,7 @@ The package's own reference is `node_modules/@kromatv/react-native-tizen/docs/`.
 Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The app has one of its own, in `src/focus/`.
 
 - A screen describes what can be focused as nested groups (row, column, grid) and passes them to `useFocus`, which moves the highlight, remembers the last place in each group and answers OK. Group names are unique within a layer.
+- A row can say where focus enters it the first time (`startsAt`). `usePlaces` tells which of its items focus would return to, which is how a list opens already scrolled to it.
 - Leave out what cannot be focused now, such as hidden buttons. Its place is kept for when it returns.
 - A menu opens with `useLayer` and passes the same name to `useFocus` as `layer`. It holds focus until it closes.
 - `useScreenStack` is the only listener for Back: it closes the top layer, then the top screen, and lets the TV close the app when neither is left.
@@ -37,6 +38,11 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 - **`expo-image` sends no headers here**, so the address of a sheet carries the token, like a stream's.
 - **A new `source` hides the picture until it is decoded**, and `Image.prefetch` only downloads. So the next sheet is mounted ahead, invisible, and each sheet keeps its own `Image`.
 - A sheet of 10 by 10 pictures at 320 pixels wide takes about 23 MB once decoded. Keep no more than two, and prefer the 320-pixel ones.
+
+## Lists
+
+- **The series page is one column moved with `translateY`**, a season at a time, so the focus stays at one height. `season-scroll.ts` has the measures: a change to a row's or a button's height belongs there too. Only the seasons near the focus are drawn.
+- **Lists keep one screen ready on each side** (`windowSize` in `scrolling-row.tsx`). The default keeps ten, and a long series would decode every episode's picture.
 
 ## Pictures
 
