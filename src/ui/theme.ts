@@ -5,6 +5,9 @@ export const theme = {
   onAccent: '#000000',
   text: '#ffffff',
   dim: 'rgba(255, 255, 255, 0.65)',
+  glass: 'rgba(255, 255, 255, 0.16)',
+  glassEdge: 'rgba(255, 255, 255, 0.24)',
+  glassOverVideo: 'rgba(30, 26, 24, 0.9)',
   radius: 16,
   font: 'Inter'
 } as const

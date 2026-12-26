@@ -47,6 +47,10 @@ export function focusedIn(group: FocusGroup, places: Places): Focused | null {
   return { group: last.group.name, item: keyOf(last.child), index: last.index }
 }
 
+export function startingAt(group: string, item: string): Places {
+  return { [group]: { key: item, index: 0 } }
+}
+
 export function settle(group: FocusGroup, places: Places): Places {
   return pathToFocus(group, places).reduce(remember, places)
 }

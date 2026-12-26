@@ -1,10 +1,15 @@
 import { type VideoPlayer, createVideoPlayer } from 'expo-video'
 import { useEffect, useRef, useState } from 'react'
 
-import type { JellyfinClient } from '../jellyfin/client.ts'
-import { type PlaybackPlan, planPlayback } from '../jellyfin/playback.ts'
+import { type JellyfinClient, NO_SUBTITLES } from '../jellyfin/client.ts'
+import {
+  type PlaybackPlan,
+  type TrackChoice,
+  changeReopensStream,
+  planPlayback
+} from '../jellyfin/playback.ts'
 import { TICKS_PER_SECOND, secondsFromTicks } from '../jellyfin/time.ts'
-import type { MediaItem } from '../jellyfin/types.ts'
+import type { MediaItem, MediaStream } from '../jellyfin/types.ts'
 import { useStrings } from '../language/language-context.ts'
 import { problemText } from '../language/problem-text.ts'
 
@@ -15,18 +20,19 @@ export interface Playback {
   readonly plan: PlaybackPlan | null
   readonly seconds: number
   readonly playing: boolean
-  readonly message: string
-  readonly showMessage: (message: string) => void
+  readonly loading: boolean
   readonly play: () => void
   readonly pause: () => void
   readonly jump: (seconds: number) => void
-  readonly reopen: (audioIndex?: number, burnIndex?: number) => void
+  readonly chooseAudio: (index: number) => void
+  readonly chooseSubtitle: (subtitle: MediaStream | null) => void
 }
 
 export function usePlayback(
   client: JellyfinClient,
   item: Pick<MediaItem, 'Id' | 'UserData'>,
-  onEnd: () => void
+  onEnd: () => void,
+  onProblem: (problem: string) => void
 ): Playback {
   const strings = useStrings()
   const [player] = useState(() => {
@@ -37,12 +43,17 @@ export function usePlayback(
   const [plan, setPlan] = useState<PlaybackPlan | null>(null)
   const [seconds, setSeconds] = useState(0)
   const [playing, setPlaying] = useState(false)
-  const [message, setMessage] = useState(strings.loading)
+  const [loading, setLoading] = useState(true)
   const active = useRef<PlaybackPlan | null>(null)
   const resumeAt = useRef(0)
   const position = useRef(0)
   const request = useRef(0)
   const wantsToPlay = useRef(true)
+
+  const follow = (next: PlaybackPlan) => {
+    active.current = next
+    setPlan(next)
+  }
 
   const moveTo = (next: number) => {
     position.current = next
@@ -59,6 +70,7 @@ export function usePlayback(
         PlaySessionId: current.playSessionId,
         PlayMethod: current.method,
         AudioStreamIndex: current.audioIndex,
+        SubtitleStreamIndex: current.subtitle?.Index ?? NO_SUBTITLES,
         PositionTicks: Math.round(position.current * TICKS_PER_SECOND),
         IsPaused: !player.playing,
         CanSeek: true
@@ -68,21 +80,16 @@ export function usePlayback(
       )
   }
 
-  const open = async (
-    from: number,
-    audioIndex?: number,
-    burnIndex?: number
-  ) => {
+  const open = async (from: number, choice?: TrackChoice) => {
     const id = ++request.current
-    setMessage(strings.loading)
+    setLoading(true)
     try {
-      const next = await planPlayback(client, item.Id, audioIndex, burnIndex)
+      const next = await planPlayback(client, item.Id, choice)
       if (id !== request.current) return
       if (active.current) report('stop')
-      active.current = next
+      follow(next)
       resumeAt.current = from
       moveTo(from)
-      setPlan(next)
       console.log(
         `[player] ${next.method}, audio ${next.audioIndex ?? 'default'}`
       )
@@ -91,7 +98,9 @@ export function usePlayback(
       if (wantsToPlay.current) player.play()
       report('start')
     } catch (error) {
-      if (id === request.current) setMessage(problemText(error, strings))
+      if (id !== request.current) return
+      setLoading(false)
+      onProblem(problemText(error, strings))
     }
   }
 
@@ -114,6 +123,20 @@ export function usePlayback(
     moveTo(player.currentTime)
   }
 
+  const chooseAudio = (audioIndex: number) => {
+    const current = active.current
+    if (current) void open(position.current, { ...current, audioIndex })
+  }
+
+  const chooseSubtitle = (subtitle: MediaStream | null) => {
+    const current = active.current
+    if (!current) return
+    if (changeReopensStream(current.subtitle, subtitle))
+      return void open(position.current, { ...current, subtitle })
+    follow({ ...current, subtitle })
+    report('progress')
+  }
+
   useEffect(() => {
     const subscriptions = [
       player.addListener('sourceLoad', ({ availableAudioTracks }) => {
@@ -132,10 +155,11 @@ export function usePlayback(
         report('progress')
       }),
       player.addListener('statusChange', ({ status, error }) => {
-        if (status === 'readyToPlay') setMessage('')
-        if (status === 'loading') setMessage(strings.loading)
+        if (status === 'readyToPlay') setLoading(false)
+        if (status === 'loading') setLoading(true)
         if (status === 'error') {
-          setMessage(
+          setLoading(false)
+          onProblem(
             error
               ? strings.playbackFailedBecause(error.message)
               : strings.playbackFailed
@@ -160,12 +184,11 @@ export function usePlayback(
     plan,
     seconds,
     playing,
-    message,
-    showMessage: setMessage,
+    loading,
     play,
     pause,
     jump,
-    reopen: (audioIndex, burnIndex) =>
-      void open(position.current, audioIndex, burnIndex)
+    chooseAudio,
+    chooseSubtitle
   }
 }

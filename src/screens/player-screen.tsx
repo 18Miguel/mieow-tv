@@ -3,15 +3,20 @@ import { StyleSheet, View, useTVEventHandler } from 'react-native'
 import type { JellyfinClient } from '../jellyfin/client.ts'
 import { secondsFromTicks } from '../jellyfin/time.ts'
 import type { MediaItem } from '../jellyfin/types.ts'
+import { useStrings } from '../language/language-context.ts'
+import { ControlsShade } from '../player/controls-shade.tsx'
 import { CONTROLS_HEIGHT, Controls } from '../player/controls.tsx'
 import { Picture } from '../player/picture.tsx'
 import { type PlayerAction, playerActionFor } from '../player/player-keys.ts'
+import { OFF, audioOptions, subtitleOptions } from '../player/track-options.ts'
 import { useAwakeWhile } from '../player/use-awake-while.ts'
 import { useControls } from '../player/use-controls.ts'
 import { usePlayback } from '../player/use-playback.ts'
-import { useTracks } from '../player/use-tracks.ts'
+import { useSubtitleText } from '../player/use-subtitle-text.ts'
+import { Chip } from '../ui/chip.tsx'
 import { Text } from '../ui/text.tsx'
 import { theme } from '../ui/theme.ts'
+import { useNotice } from '../ui/use-notice.ts'
 
 const JUMP_BACK_SECONDS = -10
 const JUMP_FORWARD_SECONDS = 30
@@ -23,10 +28,18 @@ interface Props {
 }
 
 export function PlayerScreen({ client, item, onClose }: Props) {
-  const playback = usePlayback(client, item, onClose)
-  const { player, plan, seconds, playing, message, play, pause, jump } =
+  const strings = useStrings()
+  const notice = useNotice()
+  const playback = usePlayback(client, item, onClose, notice.show)
+  const { player, plan, seconds, playing, loading, play, pause, jump } =
     playback
-  const tracks = useTracks(client, item.Id, playback)
+  const subtitleText = useSubtitleText(
+    client,
+    item.Id,
+    plan,
+    seconds,
+    notice.show
+  )
   const controls = useControls(playing)
   useAwakeWhile(playing)
 
@@ -51,25 +64,50 @@ export function PlayerScreen({ client, item, onClose }: Props) {
     if (action) actions[action]()
   })
 
+  const audio = {
+    options: audioOptions(plan?.audio ?? [], strings),
+    current: plan?.audioIndex === undefined ? null : String(plan.audioIndex),
+    onChoose: (key: string) => playback.chooseAudio(Number(key))
+  }
+  const subtitles = {
+    options: subtitleOptions(plan?.subtitles ?? [], strings),
+    current: plan?.subtitle ? String(plan.subtitle.Index) : OFF,
+    onChoose: (key: string) =>
+      playback.chooseSubtitle(
+        plan?.subtitles.find(({ Index }) => String(Index) === key) ?? null
+      )
+  }
+
   return (
     <View style={styles.page}>
       <Picture player={player} sizeUntilLoaded={plan?.pictureSize ?? null} />
+      {controls.areShown && <ControlsShade />}
+      {subtitleText !== '' && (
+        <View style={[styles.subtitles, controls.areShown && styles.raised]}>
+          <Text style={styles.subtitle}>{subtitleText}</Text>
+        </View>
+      )}
       {controls.areShown && (
         <Controls
           title={item.Name}
           seconds={seconds}
           duration={secondsFromTicks(item.RunTimeTicks)}
+          audio={audio}
+          subtitles={subtitles}
           onTimeline={togglePlay}
-          onAudioTracks={tracks.nextAudio}
-          onSubtitles={tracks.nextSubtitle}
+          onLeave={controls.hide}
         />
       )}
-      {tracks.subtitleText !== '' && (
-        <View style={[styles.subtitles, controls.areShown && styles.raised]}>
-          <Text style={styles.subtitle}>{tracks.subtitleText}</Text>
+      {loading && (
+        <View style={styles.centre}>
+          <Chip text={strings.loading} />
         </View>
       )}
-      {message !== '' && <Text style={styles.message}>{message}</Text>}
+      {notice.text !== null && (
+        <View style={styles.notice}>
+          <Chip text={notice.text} />
+        </View>
+      )}
     </View>
   )
 }
@@ -93,11 +131,20 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: 'rgba(0, 0, 0, 0.55)'
   },
-  message: {
+  centre: {
     position: 'absolute',
-    top: 130,
-    left: 60,
-    color: theme.text,
-    fontSize: 28
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  notice: {
+    position: 'absolute',
+    top: 60,
+    right: 0,
+    left: 0,
+    alignItems: 'center'
   }
 })

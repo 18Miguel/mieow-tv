@@ -1,17 +1,29 @@
 import { useCallback } from 'react'
 
 import { useFocusState } from './focus-context.ts'
-import { closeLayer, isLayerOpen, openLayer } from './screen-stack.ts'
+import type { Places } from './moves.ts'
+import {
+  closeLayer,
+  focusedLayer,
+  isLayerOpen,
+  openLayer
+} from './screen-stack.ts'
 
 export function useLayer(name: string) {
   const { stack, changeStack } = useFocusState()
   const open = useCallback(
-    () => changeStack((current) => openLayer(current, name)),
+    (places?: Places) =>
+      changeStack((current) => openLayer(current, name, places)),
     [changeStack, name]
   )
   const close = useCallback(
     () => changeStack((current) => closeLayer(current, name)),
     [changeStack, name]
   )
-  return { isOpen: isLayerOpen(stack, name), open, close }
+  return {
+    isOpen: isLayerOpen(stack, name),
+    holdsFocus: focusedLayer(stack) === name,
+    open,
+    close
+  }
 }

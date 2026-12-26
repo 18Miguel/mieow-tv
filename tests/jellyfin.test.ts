@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 
 import { JellyfinClient, normalizeServer } from '../src/jellyfin/client.ts'
-import { planPlayback } from '../src/jellyfin/playback.ts'
+import { changeReopensStream, planPlayback } from '../src/jellyfin/playback.ts'
 import { parseCues, textAt } from '../src/jellyfin/subtitles.ts'
 import { formatTime } from '../src/jellyfin/time.ts'
 
@@ -73,38 +73,96 @@ test('Quick Connect waits until the code is approved', async () => {
   assert.ok(!calls[0]?.headers.Authorization?.includes('Token='))
 })
 
-test('direct play carries the token in the address and picks the track by position', async () => {
+const [, , portuguese, text] = streams
+const picture = { Index: 4, Type: 'Subtitle', IsTextSubtitleStream: false }
+const source = {
+  Id: 'm',
+  SupportsDirectPlay: true,
+  MediaStreams: [...streams, picture]
+}
+const converted = {
+  ...source,
+  SupportsDirectPlay: false,
+  TranscodingUrl: '/videos/i/master.m3u8?x=1'
+}
+
+test('playback starts with the tracks the server picked from the Jellyfin settings', async () => {
   const calls = answer({
-    PlaySessionId: 'p',
-    MediaSources: [{ Id: 'm', SupportsDirectPlay: true, MediaStreams: streams }]
+    MediaSources: [
+      { ...source, DefaultAudioStreamIndex: 2, DefaultSubtitleStreamIndex: 3 }
+    ]
   })
-  const plan = await planPlayback(client, 'i', 2)
+  const plan = await planPlayback(client, 'i')
+  assert.equal(plan.audioIndex, portuguese?.Index)
+  assert.equal(plan.audioTrackPosition, 1)
+  assert.deepEqual(plan.subtitle, text)
+  assert.ok(!('SubtitleStreamIndex' in calls[0]!.body!))
+  assert.ok(!('AudioStreamIndex' in calls[0]!.body!))
+})
+
+test('playback starts without subtitles when the server picks none', async () => {
+  answer({ MediaSources: [{ ...source, DefaultSubtitleStreamIndex: -1 }] })
+  assert.equal((await planPlayback(client, 'i')).subtitle, null)
+  answer({ MediaSources: [source] })
+  assert.equal((await planPlayback(client, 'i')).subtitle, null)
+})
+
+test('picture subtitles the server picked start already converted', async () => {
+  answer({ MediaSources: [{ ...converted, DefaultSubtitleStreamIndex: 4 }] })
+  const plan = await planPlayback(client, 'i')
+  assert.equal(plan.method, 'Transcode')
+  assert.deepEqual(plan.subtitle, picture)
+})
+
+test('direct play carries the token in the address and picks the track by position', async () => {
+  const calls = answer({ PlaySessionId: 'p', MediaSources: [source] })
+  const plan = await planPlayback(client, 'i', {
+    sourceId: 'm',
+    audioIndex: 2,
+    subtitle: text!
+  })
   const url = new URL(plan.url)
   assert.equal(plan.method, 'DirectPlay')
   assert.equal(url.pathname, '/Videos/i/stream')
   assert.equal(url.searchParams.get('ApiKey'), 'tok')
   assert.equal(url.searchParams.get('static'), 'true')
   assert.equal(plan.audioTrackPosition, 1)
+  assert.deepEqual(plan.subtitle, text)
   assert.equal(calls[0]?.body?.SubtitleStreamIndex, -1)
+})
+
+test('chosen tracks name their media source, or the server ignores them', async () => {
+  const calls = answer({ MediaSources: [source] })
+  await planPlayback(client, 'i', {
+    sourceId: 'm',
+    audioIndex: 2,
+    subtitle: null
+  })
+  assert.equal(calls[0]?.body?.MediaSourceId, 'm')
+  assert.equal(calls[0]?.body?.AudioStreamIndex, 2)
 })
 
 test('picture subtitles make the server convert', async () => {
   const calls = answer({
-    MediaSources: [
-      {
-        Id: 'm',
-        SupportsDirectPlay: true,
-        TranscodingUrl: '/videos/i/master.m3u8?x=1',
-        MediaStreams: streams
-      }
-    ]
+    MediaSources: [{ ...converted, SupportsDirectPlay: true }]
   })
-  const plan = await planPlayback(client, 'i', 1, 4)
+  const plan = await planPlayback(client, 'i', {
+    sourceId: 'm',
+    audioIndex: 1,
+    subtitle: picture
+  })
   assert.equal(plan.method, 'Transcode')
   assert.equal(plan.url, 'http://tv/videos/i/master.m3u8?x=1')
   assert.equal(plan.audioTrackPosition, null)
   assert.equal(calls[0]?.body?.EnableDirectPlay, false)
   assert.equal(calls[0]?.body?.SubtitleStreamIndex, 4)
+})
+
+test('only picture subtitles make a change reopen the stream', () => {
+  assert.equal(changeReopensStream(null, text!), false)
+  assert.equal(changeReopensStream(text!, null), false)
+  assert.equal(changeReopensStream(text!, picture), true)
+  assert.equal(changeReopensStream(picture, null), true)
 })
 
 test('the plan carries the size of the picture when the server knows it', async () => {

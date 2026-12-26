@@ -10,8 +10,15 @@ export interface PlaybackPlan {
   readonly audio: readonly MediaStream[]
   readonly subtitles: readonly MediaStream[]
   readonly audioIndex: number | undefined
+  readonly subtitle: MediaStream | null
   readonly audioTrackPosition: number | null
   readonly pictureSize: Size | null
+}
+
+export interface TrackChoice {
+  readonly sourceId: string
+  readonly audioIndex: number | undefined
+  readonly subtitle: MediaStream | null
 }
 
 export class CannotPlayError extends Error {
@@ -42,28 +49,57 @@ function pictureSize(source: MediaSource): Size | null {
     : null
 }
 
+function isPicture(subtitle: MediaStream | null): subtitle is MediaStream {
+  return subtitle !== null && !subtitle.IsTextSubtitleStream
+}
+
+export function changeReopensStream(
+  from: MediaStream | null,
+  to: MediaStream | null
+): boolean {
+  return isPicture(from) || isPicture(to)
+}
+
+function defaultSubtitle(source: MediaSource): MediaStream | null {
+  return (
+    ofType(source, 'Subtitle').find(
+      ({ Index }) => Index === source.DefaultSubtitleStreamIndex
+    ) ?? null
+  )
+}
+
+function streamTracks({ sourceId, audioIndex, subtitle }: TrackChoice) {
+  return {
+    sourceId,
+    audioIndex,
+    burnIndex: isPicture(subtitle) ? subtitle.Index : undefined
+  }
+}
+
 export async function planPlayback(
   client: JellyfinClient,
   itemId: string,
-  audioIndex?: number,
-  burnIndex?: number
+  choice?: TrackChoice
 ): Promise<PlaybackPlan> {
-  const info = await client.playbackInfo(itemId, audioIndex, burnIndex)
+  const info = await client.playbackInfo(itemId, choice && streamTracks(choice))
   const source = info.MediaSources?.[0]
   if (!source) throw new CannotPlayError(info.ErrorCode ?? null)
 
   const audio = ofType(source, 'Audio')
-  const chosen = audioIndex ?? source.DefaultAudioStreamIndex ?? audio[0]?.Index
+  const audioIndex =
+    choice?.audioIndex ?? source.DefaultAudioStreamIndex ?? audio[0]?.Index
+  const subtitle = choice ? choice.subtitle : defaultSubtitle(source)
   const shared = {
     sourceId: source.Id,
     playSessionId: info.PlaySessionId,
     audio,
     subtitles: ofType(source, 'Subtitle'),
-    audioIndex: chosen,
+    audioIndex,
+    subtitle,
     pictureSize: pictureSize(source)
   }
 
-  if (source.SupportsDirectPlay && burnIndex === undefined) {
+  if (source.SupportsDirectPlay && !isPicture(subtitle)) {
     const query = new URLSearchParams({
       static: 'true',
       mediaSourceId: source.Id,
@@ -71,7 +107,7 @@ export async function planPlayback(
       ApiKey: client.session?.token ?? ''
     })
     if (info.PlaySessionId) query.set('playSessionId', info.PlaySessionId)
-    const track = audio.findIndex((stream) => stream.Index === chosen)
+    const track = audio.findIndex((stream) => stream.Index === audioIndex)
     return {
       ...shared,
       method: 'DirectPlay',

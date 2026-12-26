@@ -1,0 +1,32 @@
+import Svg, { Path } from 'react-native-svg'
+
+const PATHS = {
+  audio: 'M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4',
+  subtitles:
+    'M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7l-4 4v-4H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM8 10.5h.01M12 10.5h.01M16 10.5h.01',
+  info: 'M12 3a9 9 0 0 1 0 18a9 9 0 0 1 0-18zM12 11.5v4.5M12 8h.01',
+  tick: 'M5 12.5l4.5 4.5L19 7.5'
+} as const
+
+export type IconName = keyof typeof PATHS
+
+interface Props {
+  readonly name: IconName
+  readonly size: number
+  readonly color: string
+}
+
+export function Icon({ name, size, color }: Props) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d={PATHS[name]}
+        fill="none"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  )
+}

@@ -31,6 +31,7 @@ export interface MediaSource {
   readonly SupportsDirectPlay?: boolean
   readonly TranscodingUrl?: string
   readonly DefaultAudioStreamIndex?: number
+  readonly DefaultSubtitleStreamIndex?: number
   readonly MediaStreams?: readonly MediaStream[]
 }
 

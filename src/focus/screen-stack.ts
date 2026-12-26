@@ -40,10 +40,11 @@ export function changeFrom<Screen>(
 
 export function openLayer<Screen>(
   stack: ScreenStack<Screen>,
-  name: string
+  name: string,
+  places: Places = {}
 ): ScreenStack<Screen> {
   if (isLayerOpen(stack, name)) return stack
-  return withLayers(stack, push(stack.top.layers, newLayer(name)))
+  return withLayers(stack, push(stack.top.layers, { name, places }))
 }
 
 export function isLayerOpen(
@@ -102,11 +103,10 @@ function openLayers(stack: ScreenStack<unknown>): readonly Layer[] {
 }
 
 function newScreen<Screen>(screen: Screen): OpenScreen<Screen> {
-  return { screen, layers: { below: [], top: newLayer(SCREEN_LAYER) } }
-}
-
-function newLayer(name: string): Layer {
-  return { name, places: {} }
+  return {
+    screen,
+    layers: { below: [], top: { name: SCREEN_LAYER, places: {} } }
+  }
 }
 
 function withLayers<Screen>(

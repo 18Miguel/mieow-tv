@@ -1,15 +1,18 @@
-import { StyleSheet, View } from 'react-native'
+import { StyleSheet, View, useTVEventHandler } from 'react-native'
 
-import type { FocusGroup } from '../focus/moves.ts'
+import { type FocusGroup, startingAt } from '../focus/moves.ts'
 import { useFocus } from '../focus/use-focus.ts'
+import { useLayer } from '../focus/use-layer.ts'
 import { useStrings } from '../language/language-context.ts'
 import { Button } from '../ui/button.tsx'
 import { Text } from '../ui/text.tsx'
 import { theme } from '../ui/theme.ts'
 import { Timeline } from './timeline.tsx'
+import { TrackMenu } from './track-menu.tsx'
+import type { Option } from './track-options.ts'
 import { CONTROLS_LAYER } from './use-controls.ts'
 
-export const CONTROLS_HEIGHT = 230
+export const CONTROLS_HEIGHT = 240
 
 const COLUMN = 'player-column'
 const BUTTON_ROW = 'player-buttons'
@@ -31,28 +34,38 @@ const GROUP: FocusGroup = {
   ]
 }
 
+export interface Tracks {
+  readonly options: readonly Option[]
+  readonly current: string | null
+  readonly onChoose: (key: string) => void
+}
+
 interface Props {
   readonly title: string
   readonly seconds: number
   readonly duration: number | null
+  readonly audio: Tracks
+  readonly subtitles: Tracks
   readonly onTimeline: () => void
-  readonly onAudioTracks: () => void
-  readonly onSubtitles: () => void
+  readonly onLeave: () => void
 }
 
 export function Controls({
   title,
   seconds,
   duration,
+  audio,
+  subtitles,
   onTimeline,
-  onAudioTracks,
-  onSubtitles
+  onLeave
 }: Props) {
   const strings = useStrings()
+  const audioMenu = useTrackMenu(AUDIO_TRACKS, audio)
+  const subtitlesMenu = useTrackMenu(SUBTITLES, subtitles)
   const presses: Readonly<Partial<Record<string, () => void>>> = {
     [TIMELINE]: onTimeline,
-    [AUDIO_TRACKS]: onAudioTracks,
-    [SUBTITLES]: onSubtitles
+    [AUDIO_TRACKS]: audioMenu.open,
+    [SUBTITLES]: subtitlesMenu.open
   }
   const { isFocused } = useFocus({
     group: GROUP,
@@ -60,13 +73,15 @@ export function Controls({
     onSelect: ({ item }) => presses[item]?.()
   })
 
+  useTVEventHandler(({ eventType }) => {
+    if (eventType === 'up' && isFocused(COLUMN, TIMELINE)) onLeave()
+  })
+
   return (
     <>
-      <View style={styles.top}>
-        <Text style={styles.title} numberOfLines={1}>
-          {title}
-        </Text>
-      </View>
+      <Text style={styles.title} numberOfLines={1}>
+        {title}
+      </Text>
       <View style={styles.bottom}>
         <Timeline
           seconds={seconds}
@@ -74,47 +89,69 @@ export function Controls({
           focused={isFocused(COLUMN, TIMELINE)}
         />
         <View style={styles.buttons}>
-          <Button
-            label={strings.audioTracks}
-            focused={isFocused(BUTTON_ROW, AUDIO_TRACKS)}
-          />
-          <Button
-            label={strings.subtitles}
-            focused={isFocused(BUTTON_ROW, SUBTITLES)}
-          />
+          <View>
+            {audioMenu.menu}
+            <Button
+              icon="audio"
+              label={strings.audioTracks}
+              focused={isFocused(BUTTON_ROW, AUDIO_TRACKS)}
+            />
+          </View>
+          <View>
+            {subtitlesMenu.menu}
+            <Button
+              icon="subtitles"
+              label={strings.subtitles}
+              focused={isFocused(BUTTON_ROW, SUBTITLES)}
+            />
+          </View>
           <View style={styles.space} />
-          <Button label={strings.info} focused={isFocused(BUTTON_ROW, INFO)} />
+          <Button icon="info" focused={isFocused(BUTTON_ROW, INFO)} />
         </View>
       </View>
     </>
   )
 }
 
+function useTrackMenu(name: string, { options, current, onChoose }: Tracks) {
+  const layer = useLayer(name)
+  const choose = (key: string) => {
+    layer.close()
+    if (key !== current) onChoose(key)
+  }
+  return {
+    open: () => {
+      if (options.length === 0) return
+      layer.open(current === null ? undefined : startingAt(name, current))
+    },
+    menu: layer.isOpen && (
+      <TrackMenu
+        layer={name}
+        options={options}
+        current={current}
+        onChoose={choose}
+      />
+    )
+  }
+}
+
 const styles = StyleSheet.create({
-  top: {
+  title: {
     position: 'absolute',
-    top: 0,
-    right: 0,
-    left: 0,
-    paddingTop: 60,
-    paddingHorizontal: 60,
-    paddingBottom: 100,
-    experimental_backgroundImage:
-      'linear-gradient(to bottom, rgba(0, 0, 0, 0.8) 40%, transparent)'
+    top: 60,
+    right: 80,
+    left: 80,
+    color: theme.text,
+    fontSize: 40,
+    fontWeight: '700'
   },
-  title: { color: theme.text, fontSize: 44, fontWeight: '700' },
   bottom: {
     position: 'absolute',
-    right: 0,
-    bottom: 0,
-    left: 0,
-    paddingTop: 100,
-    paddingHorizontal: 60,
-    paddingBottom: 60,
-    gap: 24,
-    experimental_backgroundImage:
-      'linear-gradient(to top, rgba(0, 0, 0, 0.8) 65%, transparent)'
+    right: 80,
+    bottom: 52,
+    left: 80,
+    gap: 16
   },
-  buttons: { flexDirection: 'row', gap: 20 },
+  buttons: { flexDirection: 'row', gap: 10, marginHorizontal: -7 },
   space: { flex: 1 }
 })

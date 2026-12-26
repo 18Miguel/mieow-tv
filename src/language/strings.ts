@@ -15,7 +15,8 @@ const english = {
 
   audioTracks: 'Audio Tracks',
   subtitles: 'Subtitles',
-  info: 'Info',
+  off: 'Off',
+  track: (index: number) => `Track ${index}`,
   playbackFailed: 'Playback failed.',
   playbackFailedBecause: (detail: string) => `Playback failed (${detail}).`,
   subtitlesFailed: 'Subtitles failed.',
@@ -47,7 +48,8 @@ const portuguese: Strings = {
 
   audioTracks: 'Faixas de áudio',
   subtitles: 'Legendas',
-  info: 'Informações',
+  off: 'Desligadas',
+  track: (index) => `Faixa ${index}`,
   playbackFailed: 'A reprodução falhou.',
   playbackFailedBecause: (detail) => `A reprodução falhou (${detail}).`,
   subtitlesFailed: 'As legendas falharam.',

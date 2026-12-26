@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { type FocusGroup, focusedIn, move } from '../src/focus/moves.ts'
+import {
+  type FocusGroup,
+  focusedIn,
+  move,
+  startingAt
+} from '../src/focus/moves.ts'
 import {
   SCREEN_LAYER,
   type ScreenStack,
@@ -84,6 +89,12 @@ test('a layer opened again starts from its first choice', () => {
     'menu'
   )
   assert.equal(focusedOn(again, 'menu'), 'a')
+})
+
+test('a menu can open at its current choice', () => {
+  const menu = openLayer(start, 'menu', startingAt('films', 'c'))
+  assert.equal(focusedOn(menu, 'menu'), 'c')
+  assert.equal(focusedOn(press(menu, 'menu'), 'menu'), 'c')
 })
 
 test('a menu stays open under its submenu, and closing it closes both', () => {

@@ -4,7 +4,7 @@ import { Text } from '../ui/text.tsx'
 import { theme } from '../ui/theme.ts'
 import { timelineTimes } from './timeline-times.ts'
 
-const KNOB = 24
+const MARKER = { width: 6, height: 28 }
 
 interface Props {
   readonly seconds: number
@@ -22,7 +22,7 @@ export function Timeline({ seconds, duration, focused }: Props) {
   return (
     <View style={styles.timeline}>
       <View style={styles.line}>
-        <View style={[styles.bar, focused && styles.focusedBar]}>
+        <View style={styles.bar}>
           <View
             style={[
               styles.played,
@@ -31,7 +31,7 @@ export function Timeline({ seconds, duration, focused }: Props) {
             ]}
           />
         </View>
-        {focused && <View style={[styles.knob, { left: playedWidth }]} />}
+        {focused && <View style={[styles.marker, { left: playedWidth }]} />}
       </View>
       <View style={styles.times}>
         <Text style={styles.time}>{elapsed}</Text>
@@ -43,24 +43,22 @@ export function Timeline({ seconds, duration, focused }: Props) {
 
 const styles = StyleSheet.create({
   timeline: { gap: 8 },
-  line: { height: KNOB, justifyContent: 'center' },
+  line: { height: MARKER.height, justifyContent: 'center' },
   bar: {
-    height: 8,
-    borderRadius: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.3)',
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: 'rgba(255, 255, 255, 0.35)',
     overflow: 'hidden'
   },
-  focusedBar: { height: 12 },
   played: { height: '100%', backgroundColor: theme.dim },
   focusedPlayed: { backgroundColor: theme.accent },
-  knob: {
+  marker: {
+    ...MARKER,
     position: 'absolute',
-    width: KNOB,
-    height: KNOB,
-    marginLeft: -KNOB / 2,
-    borderRadius: KNOB / 2,
-    backgroundColor: theme.accent
+    marginLeft: -MARKER.width / 2,
+    borderRadius: MARKER.width / 2,
+    backgroundColor: theme.text
   },
   times: { flexDirection: 'row', justifyContent: 'space-between' },
-  time: { color: theme.text, fontSize: 26 }
+  time: { color: theme.text, fontSize: 24 }
 })

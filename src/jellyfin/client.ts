@@ -3,7 +3,14 @@ import type { MediaItem, PlaybackInfo, QuickConnect, Session } from './types.ts'
 
 const VERSION = '0.1.0'
 const TIMEOUT_MS = 15_000
-const NO_SUBTITLES = -1
+const SUBTITLES_TIMEOUT_MS = 120_000
+export const NO_SUBTITLES = -1
+
+export interface StreamTracks {
+  readonly sourceId: string
+  readonly audioIndex: number | undefined
+  readonly burnIndex: number | undefined
+}
 
 export function normalizeServer(input: string): string {
   const trimmed = input.trim().replace(/\/+$/, '')
@@ -60,10 +67,11 @@ export class JellyfinClient {
   async #request(
     method: 'GET' | 'POST',
     path: string,
-    body?: unknown
+    body?: unknown,
+    timeoutMs = TIMEOUT_MS
   ): Promise<Response> {
     const abort = new AbortController()
-    const timer = setTimeout(() => abort.abort(), TIMEOUT_MS)
+    const timer = setTimeout(() => abort.abort(), timeoutMs)
     try {
       const response = await fetch(this.server + path, {
         method,
@@ -86,9 +94,12 @@ export class JellyfinClient {
   async #json<T>(
     method: 'GET' | 'POST',
     path: string,
-    body?: unknown
+    body?: unknown,
+    timeoutMs?: number
   ): Promise<T> {
-    return (await this.#request(method, path, body)).json() as Promise<T>
+    return (
+      await this.#request(method, path, body, timeoutMs)
+    ).json() as Promise<T>
   }
 
   #signedIn(): Session {
@@ -140,11 +151,7 @@ export class JellyfinClient {
     return `${this.server}/Items/${item.Id}/Images/Primary?fillHeight=${height}&quality=90&tag=${tag}`
   }
 
-  playbackInfo(
-    itemId: string,
-    audioIndex?: number,
-    burnIndex?: number
-  ): Promise<PlaybackInfo> {
+  playbackInfo(itemId: string, tracks?: StreamTracks): Promise<PlaybackInfo> {
     const { userId } = this.#signedIn()
     return this.#json(
       'POST',
@@ -153,12 +160,15 @@ export class JellyfinClient {
         UserId: userId,
         DeviceProfile: DEVICE_PROFILE,
         MaxStreamingBitrate: DEVICE_PROFILE.MaxStreamingBitrate,
-        EnableDirectPlay: burnIndex === undefined,
-        EnableDirectStream: burnIndex === undefined,
+        EnableDirectPlay: tracks?.burnIndex === undefined,
+        EnableDirectStream: tracks?.burnIndex === undefined,
         EnableTranscoding: true,
         AutoOpenLiveStream: true,
-        ...(audioIndex === undefined ? {} : { AudioStreamIndex: audioIndex }),
-        SubtitleStreamIndex: burnIndex ?? NO_SUBTITLES
+        ...(tracks && {
+          MediaSourceId: tracks.sourceId,
+          AudioStreamIndex: tracks.audioIndex,
+          SubtitleStreamIndex: tracks.burnIndex ?? NO_SUBTITLES
+        })
       }
     )
   }
@@ -170,7 +180,9 @@ export class JellyfinClient {
   ): Promise<unknown> {
     return this.#json(
       'GET',
-      `/Videos/${itemId}/${sourceId}/Subtitles/${index}/0/Stream.js`
+      `/Videos/${itemId}/${sourceId}/Subtitles/${index}/0/Stream.js`,
+      undefined,
+      SUBTITLES_TIMEOUT_MS
     )
   }
 
