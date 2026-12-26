@@ -13,6 +13,12 @@ const english = {
   noFilms: 'No films on this server yet.',
   filmsNotLoaded: 'Could not load your films.',
 
+  watchNow: 'Watch now',
+  resume: 'Resume',
+  timeLeft: (time: string) => `${time} left`,
+  addToFavourites: 'Add to Favourites',
+  removeFromFavourites: 'Remove from Favourites',
+
   audioTracks: 'Audio Tracks',
   subtitles: 'Subtitles',
   quality: 'Quality',
@@ -134,6 +140,12 @@ const portuguese: Strings = {
   latestFilms: 'Filmes mais recentes',
   noFilms: 'Ainda não há filmes neste servidor.',
   filmsNotLoaded: 'Não foi possível carregar os seus filmes.',
+
+  watchNow: 'Ver agora',
+  resume: 'Retomar',
+  timeLeft: (time) => `Restam ${time}`,
+  addToFavourites: 'Adicionar aos Favoritos',
+  removeFromFavourites: 'Remover dos Favoritos',
 
   audioTracks: 'Faixas de áudio',
   subtitles: 'Legendas',

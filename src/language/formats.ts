@@ -3,6 +3,7 @@ import type { Language } from './language.ts'
 interface Formats {
   readonly date: (date: Date) => string
   readonly number: (value: number) => string
+  readonly rating: (value: number) => string
   readonly duration: (seconds: number) => string
   readonly fileSize: (bytes: number) => string
   readonly bitrate: (bitsPerSecond: number) => string
@@ -16,6 +17,10 @@ function formatsFor(language: Language): Formats {
   })
   const numbers = new Intl.NumberFormat(language)
   const oneDecimal = new Intl.NumberFormat(language, {
+    maximumFractionDigits: 1
+  })
+  const ratings = new Intl.NumberFormat(language, {
+    minimumFractionDigits: 1,
     maximumFractionDigits: 1
   })
   const scaled = (value: number, large: string, small: string, limit: number) =>
@@ -34,6 +39,7 @@ function formatsFor(language: Language): Formats {
   return {
     date: (date) => dates.format(date),
     number: (value) => numbers.format(value),
+    rating: (value) => ratings.format(value),
     fileSize: (bytes) => scaled(bytes, 'GB', 'MB', 1_000_000_000),
     bitrate: (bitsPerSecond) =>
       scaled(bitsPerSecond, 'Mbps', 'kbps', 1_000_000),

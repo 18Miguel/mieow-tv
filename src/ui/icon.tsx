@@ -12,6 +12,7 @@ const PATHS = {
   play: 'M7 5l12 7-12 7z',
   skip: 'M6 5l9 7-9 7zM19 5v14',
   down: 'M6 9l6 6 6-6',
+  heart: 'M12 20.5l-7.5-7.5a5 5 0 0 1 7.5-6.6a5 5 0 0 1 7.5 6.6z',
   tick: 'M5 12.5l4.5 4.5L19 7.5'
 } as const
 
@@ -21,14 +22,15 @@ interface Props {
   readonly name: IconName
   readonly size: number
   readonly color: string
+  readonly filled?: boolean
 }
 
-function Icon({ name, size, color }: Props) {
+function Icon({ name, size, color, filled = false }: Props) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       <Path
         d={PATHS[name]}
-        fill="none"
+        fill={filled ? color : 'none'}
         stroke={color}
         strokeWidth={2}
         strokeLinecap="round"

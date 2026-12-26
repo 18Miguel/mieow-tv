@@ -7,6 +7,7 @@ import {
   move,
   settle
 } from './moves.ts'
+import { isPlayKey } from './presses.ts'
 import {
   SCREEN_LAYER,
   changePlaces,
@@ -28,19 +29,20 @@ interface Options {
   readonly group: FocusGroup
   readonly layer?: string
   readonly onSelect: (focused: Focused) => void
+  readonly onPlay?: (focused: Focused) => void
 }
 
-function useFocus({ group, layer = SCREEN_LAYER, onSelect }: Options) {
+function useFocus({ group, layer = SCREEN_LAYER, onSelect, onPlay }: Options) {
   const { stack, changeStack } = useFocusState()
   const holdsFocus = focusedLayer(stack) === layer
   const focused = focusedIn(group, placesIn(stack, layer))
 
-  const select = () => {
+  const press = (act: Options['onSelect']) => {
     if (!focused) return
     changeStack((current) =>
       changePlaces(current, layer, (places) => settle(group, places))
     )
-    onSelect(focused)
+    act(focused)
   }
 
   const moveTo = (direction: Direction) =>
@@ -50,7 +52,8 @@ function useFocus({ group, layer = SCREEN_LAYER, onSelect }: Options) {
 
   usePressHandler((key) => {
     if (!holdsFocus) return
-    if (key === 'select') select()
+    if (key === 'select') press(onSelect)
+    if (onPlay && isPlayKey(key)) press(onPlay)
     if (isDirection(key)) moveTo(key)
   })
 

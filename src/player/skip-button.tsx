@@ -15,7 +15,12 @@ function SkipButton({ kind, focused }: Props) {
   const strings = useStrings()
   return (
     <View style={styles.place}>
-      <Button alone icon="skip" label={strings.skip[kind]} focused={focused} />
+      <Button
+        look="alone"
+        icon="skip"
+        label={strings.skip[kind]}
+        focused={focused}
+      />
     </View>
   )
 }

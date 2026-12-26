@@ -2,8 +2,10 @@ import { Image } from 'expo-image'
 import { useEffect, useRef, useState } from 'react'
 import { FlatList, StyleSheet, View } from 'react-native'
 
+import type { Progress } from '@/jellyfin/progress.ts'
 import type { Size } from '@/size.ts'
 
+import { ProgressBar } from './progress-bar.tsx'
 import { Text } from './text.tsx'
 import { theme } from './theme.ts'
 
@@ -14,6 +16,7 @@ interface Poster {
   readonly id: string
   readonly name: string
   readonly uri: string | null
+  readonly progress: Progress | null
 }
 
 interface Props {
@@ -54,13 +57,18 @@ function PosterRow({ size, posters, index, isFocused }: Props) {
         index: at
       })}
       showsHorizontalScrollIndicator={false}
-      renderItem={({ item: { id, name, uri } }) => (
+      renderItem={({ item: { id, name, uri, progress } }) => (
         <View style={[styles.poster, size, isFocused(id) && styles.focused]}>
           <View style={styles.picture}>
             {uri ? (
               <Image source={{ uri }} style={styles.image} contentFit="cover" />
             ) : (
               <Text style={styles.fallback}>{name}</Text>
+            )}
+            {progress && (
+              <View style={styles.progress}>
+                <ProgressBar fraction={progress.fraction} />
+              </View>
             )}
           </View>
         </View>
@@ -84,6 +92,7 @@ const styles = StyleSheet.create({
   },
   focused: { borderColor: theme.accent },
   image: { flex: 1 },
+  progress: { position: 'absolute', right: 14, bottom: 14, left: 14 },
   fallback: { color: theme.text, fontSize: 24, padding: 16 }
 })
 

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native'
 
 import { useFocus } from '@/focus/use-focus.ts'
 import { type JellyfinClient, JellyfinError } from '@/jellyfin/client.ts'
+import { progressOf } from '@/jellyfin/progress.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { useStrings } from '@/language/language-context.ts'
 import { problemText } from '@/language/problem-text.ts'
@@ -15,11 +16,12 @@ const POSTER = { width: 240, height: 360 }
 
 interface Props {
   readonly client: JellyfinClient
+  readonly onOpen: (item: MediaItem) => void
   readonly onPlay: (item: MediaItem) => void
   readonly onSignedOut: () => void
 }
 
-function HomeScreen({ client, onPlay, onSignedOut }: Props) {
+function HomeScreen({ client, onOpen, onPlay, onSignedOut }: Props) {
   const strings = useStrings()
   const [films, setFilms] = useState<readonly MediaItem[]>([])
   const [message, setMessage] = useState(strings.loading)
@@ -51,7 +53,8 @@ function HomeScreen({ client, onPlay, onSignedOut }: Props) {
       name: LATEST_FILMS,
       children: films.map(({ Id }) => Id)
     },
-    onSelect: ({ index }) => onPlay(films[index]!)
+    onSelect: ({ index }) => onOpen(films[index]!),
+    onPlay: ({ index }) => onPlay(films[index]!)
   })
 
   const current = focused ? films[focused.index] : undefined
@@ -69,7 +72,8 @@ function HomeScreen({ client, onPlay, onSignedOut }: Props) {
             posters={films.map((film) => ({
               id: film.Id,
               name: film.Name,
-              uri: client.posterUrl(film, POSTER.height)
+              uri: client.posterUrl(film, POSTER.height),
+              progress: progressOf(film)
             }))}
             index={focused.index}
             isFocused={(id) => isFocused(LATEST_FILMS, id)}

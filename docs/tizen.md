@@ -27,6 +27,7 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 - **Jellyfin ignores a chosen audio or subtitle track unless the request names its media source** (`MediaSourceId`). A request without any choice returns the tracks the user's Jellyfin settings pick, so the first one sends none.
 - **What a converted stream really contains is known only from `/Sessions`**: the stream's address lists the codecs the server may choose from. The address does carry the server's reasons (`TranscodeReasons`), except for burned-in subtitles, where it can carry none, so the app adds that reason itself.
 - **Surfaces over the video share `src/ui/glass.ts`.** `glass` is for what sits on the dark shade behind the controls, and the shade grows to cover an open menu or card. `glassAlone` is the same look for what has no shade behind it: its colour is `glass` over the shade, worked out by hand.
+- **Blur belongs outside the player.** `expo-blur` blurs what the app drew under it, which never includes the video. `src/ui/glass-pill.tsx` has a `blurred` look for buttons over a picture, with `shaded` as its unblurred stand-in if moving between them stutters. The blur is made again only when something under it changes, so keep moving things from passing under a blurred button.
 - **A quality is a size and a bitrate limit in the device profile.** Jellyfin uses the same `Width` and `Height` conditions to refuse the original file, to size the conversion and to stop itself copying the video unchanged (checked in the 10.11 source).
 - **DTS, TrueHD and FLAC are transcoded**: the TV cannot decode them. `src/jellyfin/device-profile.ts` tells the server what the TV plays.
 - **Dolby Vision is not supported.** Files with an HDR10, HLG or SDR fallback are sent as they are. Jellyfin calls the ones without a fallback `DOVI` (profile 5, and AV1 profile 10.0), and only those are converted.
@@ -36,6 +37,14 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 - **`expo-image` sends no headers here**, so the address of a sheet carries the token, like a stream's.
 - **A new `source` hides the picture until it is decoded**, and `Image.prefetch` only downloads. So the next sheet is mounted ahead, invisible, and each sheet keeps its own `Image`.
 - A sheet of 10 by 10 pictures at 320 pixels wide takes about 23 MB once decoded. Keep no more than two, and prefer the 320-pixel ones.
+
+## Pictures
+
+- **`expo-image` has no `contentPosition` here**: `contain` always centres. To line a logo up with the text, `title-logo.tsx` gives it the size `onLoad` reports.
+
+## Saved progress
+
+- **The player reports where it stopped while the next screen is already loading.** So the Jellyfin client holds reads of films and progress until what it is saving has been answered, or a screen would show the old position.
 
 ## Resolution
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { heldKeyFrom, pressFrom } from '@/focus/presses.ts'
+import { heldKeyFrom, isPlayKey, pressFrom } from '@/focus/presses.ts'
 
 test('a short press is the key itself', () => {
   assert.equal(pressFrom({ eventType: 'right', eventKeyAction: 1 }), 'right')
@@ -30,4 +30,11 @@ test('a key is held from the start of a long press until its release', () => {
 
 test('a short press of any key means nothing is held any more', () => {
   assert.equal(heldKeyFrom({ eventType: 'left', eventKeyAction: 1 }), null)
+})
+
+test('the remote plays a title with Play or Play/Pause, and OK is not one of them', () => {
+  assert.equal(isPlayKey('playPause'), true)
+  assert.equal(isPlayKey('play'), true)
+  assert.equal(isPlayKey('select'), false)
+  assert.equal(isPlayKey('pause'), false)
 })

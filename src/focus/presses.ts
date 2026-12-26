@@ -4,6 +4,7 @@ interface KeyEvent {
 }
 
 const HOLD_STARTED = 0
+const PLAY_KEYS: readonly string[] = ['play', 'playPause']
 
 function pressFrom(event: KeyEvent): string | null {
   return longKey(event) === null ? event.eventType : heldKeyFrom(event)
@@ -18,4 +19,8 @@ function longKey({ eventType }: KeyEvent): string | null {
   return key === undefined ? null : key.charAt(0).toLowerCase() + key.slice(1)
 }
 
-export { pressFrom, heldKeyFrom }
+function isPlayKey(key: string): boolean {
+  return PLAY_KEYS.includes(key)
+}
+
+export { pressFrom, heldKeyFrom, isPlayKey }

@@ -15,6 +15,8 @@ const TIMEOUT_MS = 15_000
 const SUBTITLES_TIMEOUT_MS = 120_000
 const NO_SUBTITLES = -1
 
+type Method = 'GET' | 'POST' | 'DELETE'
+
 interface StreamRequest {
   readonly sourceId: string
   readonly audioIndex: number | undefined
@@ -63,6 +65,7 @@ class JellyfinClient {
   readonly server: string
   readonly deviceId: string
   readonly session: Session | null
+  private saved: Promise<void> = Promise.resolve()
 
   constructor(
     server: string,
@@ -75,7 +78,7 @@ class JellyfinClient {
   }
 
   private async request(
-    method: 'GET' | 'POST',
+    method: Method,
     path: string,
     body?: unknown,
     timeoutMs = TIMEOUT_MS
@@ -102,7 +105,7 @@ class JellyfinClient {
   }
 
   private async json<T>(
-    method: 'GET' | 'POST',
+    method: Method,
     path: string,
     body?: unknown,
     timeoutMs?: number
@@ -110,6 +113,17 @@ class JellyfinClient {
     return (
       await this.request(method, path, body, timeoutMs)
     ).json() as Promise<T>
+  }
+
+  private save(method: Method, path: string, body?: unknown): Promise<unknown> {
+    const saving = this.request(method, path, body)
+    this.saved = Promise.allSettled([this.saved, saving]).then(() => {})
+    return saving
+  }
+
+  private async readSaved<T>(path: string): Promise<T> {
+    await this.saved
+    return this.json('GET', path)
   }
 
   async serverVersion(): Promise<string | null> {
@@ -156,8 +170,7 @@ class JellyfinClient {
       sortOrder: 'Descending',
       limit: String(limit)
     })
-    const result = await this.json<{ Items?: MediaItem[] }>(
-      'GET',
+    const result = await this.readSaved<{ Items?: MediaItem[] }>(
       `/Items?${query.toString()}`
     )
     return result.Items ?? []
@@ -165,7 +178,15 @@ class JellyfinClient {
 
   item(itemId: string): Promise<MediaItem> {
     const { userId } = this.signedIn()
-    return this.json('GET', `/Items/${itemId}?userId=${userId}`)
+    return this.readSaved(`/Items/${itemId}?userId=${userId}`)
+  }
+
+  async setFavourite(itemId: string, isFavourite: boolean): Promise<void> {
+    const { userId } = this.signedIn()
+    await this.save(
+      isFavourite ? 'POST' : 'DELETE',
+      `/UserFavoriteItems/${itemId}?userId=${userId}`
+    )
   }
 
   async similarTitles(itemId: string, limit: number): Promise<MediaItem[]> {
@@ -214,6 +235,15 @@ class JellyfinClient {
   ): string | null {
     if (!PrimaryImageTag) return null
     return `${this.server}/Items/${Id}/Images/Primary?fillHeight=${height}&quality=90&tag=${PrimaryImageTag}`
+  }
+
+  logoUrl(
+    { Id, ImageTags }: Pick<MediaItem, 'Id' | 'ImageTags'>,
+    height: number
+  ): string | null {
+    const tag = ImageTags?.Logo
+    if (!tag) return null
+    return `${this.server}/Items/${Id}/Images/Logo?fillHeight=${height}&quality=90&tag=${tag}`
   }
 
   backdropUrl(
@@ -282,7 +312,7 @@ class JellyfinClient {
     body: Record<string, unknown>
   ): Promise<void> {
     const path = { start: '', progress: '/Progress', stop: '/Stopped' }[event]
-    await this.request('POST', `/Sessions/Playing${path}`, body)
+    await this.save('POST', `/Sessions/Playing${path}`, body)
   }
 }
 

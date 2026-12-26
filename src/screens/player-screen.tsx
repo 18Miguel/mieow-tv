@@ -41,6 +41,7 @@ import { useSkip } from '@/player/use-skip.ts'
 import { useSubtitleText } from '@/player/use-subtitle-text.ts'
 import { useTrickplay } from '@/player/use-trickplay.ts'
 import { Chip } from '@/ui/chip.tsx'
+import { Notice } from '@/ui/notice.tsx'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
 import { useBriefly } from '@/ui/use-briefly.ts'
@@ -235,11 +236,7 @@ function PlayerScreen({ client, item, onPlay, onClose }: Props) {
           <Chip text={strings.loading} />
         </View>
       )}
-      {problem !== null && (
-        <View style={styles.notice}>
-          <Chip text={problem} />
-        </View>
-      )}
+      {problem !== null && <Notice text={problem} />}
     </View>
   )
 }
@@ -270,13 +267,6 @@ const styles = StyleSheet.create({
     left: 0,
     alignItems: 'center',
     justifyContent: 'center'
-  },
-  notice: {
-    position: 'absolute',
-    top: 60,
-    right: 0,
-    left: 0,
-    alignItems: 'center'
   }
 })
 

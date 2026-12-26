@@ -22,10 +22,18 @@ interface MediaItem {
   readonly RunTimeTicks?: number
   readonly People?: readonly Person[]
   readonly BackdropImageTags?: readonly string[]
-  readonly ImageTags?: { readonly Primary?: string; readonly Thumb?: string }
+  readonly OfficialRating?: string
+  readonly CommunityRating?: number
+  readonly Genres?: readonly string[]
+  readonly ImageTags?: {
+    readonly Primary?: string
+    readonly Thumb?: string
+    readonly Logo?: string
+  }
   readonly UserData?: {
     readonly PlaybackPositionTicks?: number
     readonly Played?: boolean
+    readonly IsFavorite?: boolean
   }
   readonly Trickplay?: Readonly<
     Record<string, Readonly<Record<string, TrickplayInfo>>>

@@ -1,0 +1,24 @@
+import { secondsFromTicks } from './time.ts'
+import type { MediaItem } from './types.ts'
+
+interface Progress {
+  readonly fraction: number
+  readonly secondsLeft: number
+}
+
+function progressOf({
+  RunTimeTicks,
+  UserData
+}: Pick<MediaItem, 'RunTimeTicks' | 'UserData'>): Progress | null {
+  const duration = secondsFromTicks(RunTimeTicks)
+  const position = secondsFromTicks(UserData?.PlaybackPositionTicks)
+  if (duration === null || position === null) return null
+  const reached = Math.min(position, duration)
+  return { fraction: reached / duration, secondsLeft: duration - reached }
+}
+
+function canResume({ UserData }: Pick<MediaItem, 'UserData'>): boolean {
+  return secondsFromTicks(UserData?.PlaybackPositionTicks) !== null
+}
+
+export { canResume, progressOf, type Progress }
