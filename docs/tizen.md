@@ -41,7 +41,7 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 - **The app cannot follow the TV's accessibility settings**: the package leaves out the Voice Guide and answers every setting as off. So only what stands for something still loading loops, the paw track and the placeholders, with slow fades, and no text is under 24 points (tvOS asks for at least 23), counted before MiEOW Reading's scale.
 - **A quality is a size and a bitrate limit in the device profile.** Jellyfin uses the same `Width` and `Height` conditions to refuse the original file, to size the conversion and to stop itself copying the video unchanged (checked in the 10.11 source).
 - **The default quality is applied by a second request.** The size of a video is known only from the first answer, and a quality that is not below that size means the file as it is. So a video above the default is asked for again, with the tracks the first answer picked (`first-stream.ts`). When the server cannot convert it, it plays as it is.
-- **DTS, TrueHD and FLAC are transcoded**: the TV cannot decode them. `src/shared/jellyfin/device-profile.ts` tells the server what the TV plays.
+- **DTS, TrueHD and FLAC are transcoded.** Samsung rules out DTS on 2024 TVs and does not list TrueHD. It lists FLAC only as a music file, not in videos, where Jellyfin's own Tizen client avoids it because it plays with a delay. FLAC in a video is untried here. `src/shared/jellyfin/device-profile.ts` tells the server what the TV plays.
 - **Dolby Vision is not supported.** Files with an HDR10, HLG or SDR fallback are sent as they are. Jellyfin calls the ones without a fallback `DOVI` (profile 5, and AV1 profile 10.0), and only those are converted.
 
 ## Trickplay

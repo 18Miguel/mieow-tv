@@ -31,8 +31,8 @@ You can also [build it yourself](docs/installation.md#build-it-yourself).
 ## Limits
 
 - The interface is drawn at 1080p. Video plays at its own resolution.
-- Dolby Vision is not supported. Files with an HDR10, HLG or SDR fallback play in that instead.
-- DTS, TrueHD and FLAC audio is converted by the server, because the TV cannot decode it.
+- Dolby Vision is not supported. Files with an HDR10, HLG or SDR fallback play in that instead, and the server converts the rest.
+- DTS, TrueHD and FLAC audio in videos is converted by the server. The TV cannot decode DTS or TrueHD, and FLAC in a video is not on Samsung's supported list.
 - It is built on [`@kromatv/react-native-tizen`](https://github.com/kromatv/react-native-tv/tree/main/packages/react-native-tizen), which is still an alpha.
 
 ## Development
