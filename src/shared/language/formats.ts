@@ -1,4 +1,5 @@
 import type { Language } from './language.ts'
+import { STRINGS } from './strings.ts'
 
 interface Formats {
   readonly date: (date: Date) => string
@@ -12,19 +13,6 @@ interface Formats {
 interface Unit {
   readonly one: string
   readonly several: string
-}
-
-const TIME_UNITS: Readonly<
-  Record<Language, { readonly hour: Unit; readonly minute: Unit }>
-> = {
-  'en-GB': {
-    hour: { one: 'hr', several: 'hrs' },
-    minute: { one: 'min', several: 'mins' }
-  },
-  'pt-PT': {
-    hour: { one: 'h', several: 'h' },
-    minute: { one: 'min', several: 'min' }
-  }
 }
 
 function formatsFor(language: Language): Formats {
@@ -47,7 +35,7 @@ function formatsFor(language: Language): Formats {
       : `${numbers.format(Math.round((value / limit) * 1000))} ${small}`
   const inUnit = (value: number, { one, several }: Unit) =>
     `${numbers.format(value)}\u00a0${value === 1 ? one : several}`
-  const { hour, minute } = TIME_UNITS[language]
+  const { hour, minute } = STRINGS[language].timeUnits
 
   return {
     date: (date) => dates.format(date),
