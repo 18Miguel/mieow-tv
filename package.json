@@ -37,7 +37,7 @@
     "@babel/core": "^8.1.8",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
-    "babel-preset-expo": "~58.0.28",
+    "babel-preset-expo": "~59.0.4",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",
     "typescript": "^7.0.2"
