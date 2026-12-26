@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
     left: 160,
     alignItems: 'center'
   },
-  raised: { bottom: CONTROLS_HEIGHT + 20 },
+  raised: { bottom: CONTROLS_HEIGHT + 50 },
   subtitle: {
     color: theme.text,
     fontSize: 46,

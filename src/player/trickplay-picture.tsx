@@ -1,5 +1,5 @@
 import { Image } from 'expo-image'
-import { memo } from 'react'
+import { memo, useCallback, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import { type Trickplay, tileAt } from '@/jellyfin/trickplay.ts'
@@ -13,8 +13,15 @@ interface Props {
 }
 
 export function TrickplayPicture({ trickplay, scrub }: Props) {
+  const [failedUrls, setFailedUrls] = useState<readonly string[]>([])
+  const markFailed = useCallback(
+    (url: string) => setFailedUrls((failed) => [...failed, url]),
+    []
+  )
   const { tile, columns, rows, sheetUrls } = trickplay
   const { sheet: shown, column, row } = tileAt(trickplay, scrub.target)
+  if (failedUrls.includes(sheetUrls[shown]!)) return null
+
   const height = Math.round((PREVIEW_WIDTH * tile.height) / tile.width)
   const transform = [
     { translateX: -column * PREVIEW_WIDTH },
@@ -32,6 +39,7 @@ export function TrickplayPicture({ trickplay, scrub }: Props) {
             uri={sheetUrls[sheet]!}
             width={columns * PREVIEW_WIDTH}
             height={rows * height}
+            onFailed={markFailed}
           />
         </View>
       ))}
@@ -43,10 +51,23 @@ interface SheetProps {
   readonly uri: string
   readonly width: number
   readonly height: number
+  readonly onFailed: (uri: string) => void
 }
 
-const Sheet = memo(function Sheet({ uri, width, height }: SheetProps) {
-  return <Image source={{ uri }} style={{ width, height }} contentFit="fill" />
+const Sheet = memo(function Sheet({
+  uri,
+  width,
+  height,
+  onFailed
+}: SheetProps) {
+  return (
+    <Image
+      source={{ uri }}
+      style={{ width, height }}
+      contentFit="fill"
+      onError={() => onFailed(uri)}
+    />
+  )
 })
 
 const styles = StyleSheet.create({
