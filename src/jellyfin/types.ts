@@ -11,6 +11,7 @@ export interface MediaItem {
   readonly Overview?: string
   readonly ProductionYear?: number
   readonly RunTimeTicks?: number
+  readonly BackdropImageTags?: readonly string[]
   readonly ImageTags?: { readonly Primary?: string }
   readonly UserData?: { readonly PlaybackPositionTicks?: number }
   readonly Trickplay?: Readonly<
@@ -67,9 +68,13 @@ export interface PlaybackInfo {
 export interface TranscodingInfo {
   readonly VideoCodec?: string
   readonly AudioCodec?: string
+  readonly AudioChannels?: number
   readonly Width?: number
   readonly Height?: number
   readonly Bitrate?: number
+  readonly CompletionPercentage?: number
+  readonly Framerate?: number
+  readonly HardwareAccelerationType?: string
 }
 
 export interface QuickConnect {

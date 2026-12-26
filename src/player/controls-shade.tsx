@@ -1,10 +1,22 @@
 import { StyleSheet, View } from 'react-native'
 
-export function ControlsShade() {
+const FADE_HEIGHT = 140
+
+interface Props {
+  readonly controlsHeight: number
+}
+
+export function ControlsShade({ controlsHeight }: Props) {
   return (
     <>
       <View style={[styles.shade, styles.top]} />
-      <View style={[styles.shade, styles.bottom]} />
+      <View
+        style={[
+          styles.shade,
+          styles.bottom,
+          { height: controlsHeight + FADE_HEIGHT }
+        ]}
+      />
     </>
   )
 }
@@ -19,7 +31,6 @@ const styles = StyleSheet.create({
   },
   bottom: {
     bottom: 0,
-    height: 380,
     experimental_backgroundImage:
       'linear-gradient(to top, rgba(0, 0, 0, 0.8) 55%, transparent)'
   }

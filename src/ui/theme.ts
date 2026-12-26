@@ -9,6 +9,7 @@ export const theme = {
   glassEdge: 'rgba(255, 255, 255, 0.24)',
   glassOverVideo: 'rgba(30, 26, 24, 0.9)',
   menuOverVideo: 'rgba(46, 46, 46, 0.9)',
+  statsOverVideo: 'rgba(0, 0, 0, 0.6)',
   radius: 16,
   font: 'Inter'
 } as const

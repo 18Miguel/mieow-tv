@@ -36,6 +36,14 @@ _Avoid_: OSD, overlay
 The bar in the controls that shows the position in the video and is used to scrub.
 _Avoid_: Seekbar, progress bar
 
+**Stats**:
+The technical lines about the video and how it is being played, which stay over the picture until the viewer turns them off.
+_Avoid_: Info panel, debug info
+
+**Summary**:
+The card below the controls about the title being played, with a button to play it from the beginning.
+_Avoid_: Metadata, info card
+
 **Jump**:
 Moving playback by a fixed number of seconds at once.
 _Avoid_: Skip

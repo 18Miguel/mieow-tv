@@ -1,21 +1,33 @@
+import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
+import { useLayer } from '@/focus/use-layer.ts'
 import { usePressHandler } from '@/focus/use-press-handler.ts'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
 import { secondsFromTicks } from '@/jellyfin/time.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { useStrings } from '@/language/language-context.ts'
+import { badges } from '@/player/badges.ts'
 import { ControlsShade } from '@/player/controls-shade.tsx'
-import { CONTROLS_HEIGHT, Controls } from '@/player/controls.tsx'
-import { InfoPanel } from '@/player/info-panel.tsx'
+import {
+  CONTROLS_HEIGHT,
+  CONTROLS_WITH_SUMMARY_HEIGHT,
+  Controls
+} from '@/player/controls.tsx'
 import { JumpChip } from '@/player/jump-chip.tsx'
 import { addJump } from '@/player/jumps.ts'
 import { Picture } from '@/player/picture.tsx'
 import { type PlayerAction, playerActionFor } from '@/player/player-keys.ts'
+import { Stats } from '@/player/stats.tsx'
+import {
+  SUMMARY_LAYER,
+  SUMMARY_PICTURE,
+  SummaryCard
+} from '@/player/summary-card.tsx'
 import { OFF, audioOptions, subtitleOptions } from '@/player/track-options.ts'
 import { useAwakeWhile } from '@/player/use-awake-while.ts'
 import { useControls } from '@/player/use-controls.ts'
-import { useDescription } from '@/player/use-description.ts'
+import { useFullItem } from '@/player/use-full-item.ts'
 import { usePlayback } from '@/player/use-playback.ts'
 import { useSubtitleText } from '@/player/use-subtitle-text.ts'
 import { useTrickplay } from '@/player/use-trickplay.ts'
@@ -52,10 +64,15 @@ export function PlayerScreen({ client, item, onClose }: Props) {
     showProblem
   )
   const trickplay = useTrickplay(client, item.Id, plan?.sourceId)
-  const description = useDescription(client, item.Id)
+  const fullItem = useFullItem(client, item)
+  const summary = useLayer(SUMMARY_LAYER)
+  const [showsStats, setShowsStats] = useState(false)
   const duration = secondsFromTicks(item.RunTimeTicks)
   const isLoadingLong = useLasting(loading, LOADING_SHOWN_AFTER_MS)
   const controls = useControls(playing)
+  const controlsHeight = summary.isOpen
+    ? CONTROLS_WITH_SUMMARY_HEIGHT
+    : CONTROLS_HEIGHT
   useAwakeWhile(playing)
 
   const pauseAndShowControls = () => {
@@ -63,6 +80,12 @@ export function PlayerScreen({ client, item, onClose }: Props) {
     controls.show()
   }
   const togglePlay = () => (player.playing ? pauseAndShowControls() : play())
+
+  const playFromBeginning = () => {
+    playback.seekTo(0)
+    play()
+    controls.hide()
+  }
 
   const jumpBy = (by: number) => {
     jump(by)
@@ -103,11 +126,25 @@ export function PlayerScreen({ client, item, onClose }: Props) {
   return (
     <View style={styles.page}>
       <Picture player={player} sizeUntilLoaded={plan?.pictureSize ?? null} />
-      {controls.areShown && <ControlsShade />}
+      {controls.areShown && <ControlsShade controlsHeight={controlsHeight} />}
       {subtitleText !== '' && (
-        <View style={[styles.subtitles, controls.areShown && styles.raised]}>
+        <View
+          style={[
+            styles.subtitles,
+            controls.areShown && { bottom: controlsHeight + 50 }
+          ]}
+        >
           <Text style={styles.subtitle}>{subtitleText}</Text>
         </View>
+      )}
+      {showsStats && (
+        <Stats
+          client={client}
+          player={player}
+          plan={plan}
+          seconds={seconds}
+          duration={duration}
+        />
       )}
       {controls.areShown && (
         <Controls
@@ -117,18 +154,18 @@ export function PlayerScreen({ client, item, onClose }: Props) {
           audio={audio}
           subtitles={subtitles}
           trickplay={trickplay}
-          infoPanel={
-            <InfoPanel
-              client={client}
-              player={player}
-              plan={plan}
-              description={description}
-              seconds={seconds}
-              duration={duration}
+          summaryCard={
+            <SummaryCard
+              item={fullItem}
+              pictureUrl={client.backdropUrl(fullItem, SUMMARY_PICTURE.height)}
+              badges={plan ? badges(plan) : []}
+              onPlayFromBeginning={playFromBeginning}
+              onClose={summary.close}
             />
           }
           onTogglePlay={togglePlay}
           onSeek={playback.seekTo}
+          onToggleStats={() => setShowsStats((shown) => !shown)}
           onHide={controls.hide}
         />
       )}
@@ -158,7 +195,6 @@ const styles = StyleSheet.create({
     left: 160,
     alignItems: 'center'
   },
-  raised: { bottom: CONTROLS_HEIGHT + 50 },
   subtitle: {
     color: theme.text,
     fontSize: 46,

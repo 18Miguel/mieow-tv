@@ -1,0 +1,26 @@
+import { useEffect, useState } from 'react'
+
+import type { JellyfinClient } from '@/jellyfin/client.ts'
+import type { MediaItem } from '@/jellyfin/types.ts'
+
+export function useFullItem(
+  client: Pick<JellyfinClient, 'item'>,
+  listed: MediaItem
+): MediaItem {
+  const [item, setItem] = useState(listed)
+
+  useEffect(() => {
+    let wanted = true
+    client.item(listed.Id).then(
+      (full) => {
+        if (wanted) setItem(full)
+      },
+      (error: unknown) => console.warn('[player] no summary', error)
+    )
+    return () => {
+      wanted = false
+    }
+  }, [client, listed.Id])
+
+  return item
+}

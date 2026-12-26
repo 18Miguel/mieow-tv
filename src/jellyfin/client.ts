@@ -175,6 +175,15 @@ export class JellyfinClient {
     return `${this.server}/Items/${item.Id}/Images/Primary?fillHeight=${height}&quality=90&tag=${tag}`
   }
 
+  backdropUrl(
+    item: Pick<MediaItem, 'Id' | 'BackdropImageTags'>,
+    height: number
+  ): string | null {
+    const tag = item.BackdropImageTags?.[0]
+    if (!tag) return null
+    return `${this.server}/Items/${item.Id}/Images/Backdrop/0?fillHeight=${height}&quality=90&tag=${tag}`
+  }
+
   playbackInfo(itemId: string, tracks?: StreamTracks): Promise<PlaybackInfo> {
     const { userId } = this.signedIn()
     return this.json('POST', `/Items/${itemId}/PlaybackInfo?userId=${userId}`, {

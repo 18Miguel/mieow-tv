@@ -320,3 +320,16 @@ test('times are short under an hour', () => {
   assert.equal(formatTime(65), '1:05')
   assert.equal(formatTime(3725.9), '1:02:05')
 })
+
+test('a title without a backdrop has no backdrop address', () => {
+  const film = { Id: 'i', BackdropImageTags: ['t1', 't2'] }
+  assert.equal(
+    client.backdropUrl(film, 180),
+    'http://tv/Items/i/Images/Backdrop/0?fillHeight=180&quality=90&tag=t1'
+  )
+  assert.equal(
+    client.backdropUrl({ ...film, BackdropImageTags: [] }, 180),
+    null
+  )
+  assert.equal(client.backdropUrl({ Id: 'i' }, 180), null)
+})

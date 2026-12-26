@@ -3,16 +3,16 @@ import { test } from 'node:test'
 
 import { formatsFor } from '@/language/formats.ts'
 import { STRINGS } from '@/language/strings.ts'
-import { type InfoFacts, infoColumns } from '@/player/info-columns.ts'
+import { type StatsFacts, statsLines } from '@/player/stats-lines.ts'
 
-const nothingKnown: InfoFacts = {
+const nothingKnown: StatsFacts = {
   plan: null,
   sent: null,
   seconds: 0,
   duration: null,
   bufferedTo: null
 }
-const directPlay: NonNullable<InfoFacts['plan']> = {
+const directPlay: NonNullable<StatsFacts['plan']> = {
   method: 'DirectPlay',
   file: { container: 'mkv', bytes: 24_360_000_000, bitrate: 25_430_000 },
   video: {
@@ -44,68 +44,48 @@ const directPlay: NonNullable<InfoFacts['plan']> = {
   subtitle: { Index: 3, Type: 'Subtitle', Codec: 'subrip', Language: 'por' },
   conversionReasons: []
 }
-const converted: NonNullable<InfoFacts['plan']> = {
+const converted: NonNullable<StatsFacts['plan']> = {
   ...directPlay,
   method: 'Transcode',
   conversionReasons: ['AudioCodecNotSupported', 'SomethingNew']
 }
 
 function shown(
-  facts: Partial<InfoFacts>,
+  facts: Partial<StatsFacts>,
   language: 'en-GB' | 'pt-PT' = 'en-GB'
 ) {
-  const columns = infoColumns(
+  const lines = statsLines(
     { ...nothingKnown, ...facts },
     STRINGS[language],
     formatsFor(language)
   )
-  return Object.fromEntries(
-    columns
-      .flat()
-      .map(({ title, rows }) => [
-        title,
-        Object.fromEntries(rows.map(({ label, value }) => [label, value]))
-      ])
-  )
+  return Object.fromEntries(lines.map(({ label, value }) => [label, value]))
 }
 
-test('the file and its picture are described', () => {
+test('the file and its picture take one line each', () => {
   const { File, Video } = shown({ plan: directPlay })
-  assert.deepEqual(File, {
-    Container: 'MKV',
-    Size: '24.4 GB',
-    Bitrate: '25.4 Mbps'
-  })
-  assert.deepEqual(Video, {
-    Codec: 'HEVC, Main 10',
-    Resolution: '3840 × 1600',
-    'Frame rate': '23.976 fps',
-    'Bit depth': '10 bits',
-    HDR: 'Dolby Vision, HDR10',
-    Bitrate: '24 Mbps'
-  })
+  assert.equal(File, 'MKV · 24.4 GB · 25.4 Mbps')
+  assert.equal(
+    Video,
+    'HEVC Main 10 · 3840 × 1600 · 23.976 fps · 10 bits · Dolby Vision, HDR10 · 24 Mbps'
+  )
 })
 
 test('only the audio and subtitles being played are described', () => {
   const { Audio, Subtitles } = shown({ plan: directPlay })
-  assert.deepEqual(Audio, {
-    Codec: 'EAC3',
-    Channels: '5.1',
-    'Sample rate': '48 kHz',
-    Bitrate: '640 kbps',
-    Language: 'eng'
-  })
-  assert.deepEqual(Subtitles, { Codec: 'SUBRIP', Language: 'por' })
+  assert.equal(Audio, 'EAC3 · 5.1 · 48 kHz · 640 kbps · eng')
+  assert.equal(Subtitles, 'SUBRIP · por')
   assert.ok(
     !('Subtitles' in shown({ plan: { ...directPlay, subtitle: null } }))
   )
 })
 
 test('channels are counted when the server does not name their layout', () => {
-  const audio = [{ Index: 2, Type: 'Audio', Channels: 2 }]
-  assert.deepEqual(shown({ plan: { ...directPlay, audio } })['Audio'], {
-    Channels: '2'
-  })
+  const audio = [{ Index: 2, Type: 'Audio', Channels: 2, BitDepth: 24 }]
+  assert.equal(
+    shown({ plan: { ...directPlay, audio } })['Audio'],
+    '2 channels · 24 bits'
+  )
 })
 
 test('a file played as it is has a position and nothing about converting', () => {
@@ -115,36 +95,42 @@ test('a file played as it is has a position and nothing about converting', () =>
     duration: 6720,
     bufferedTo: 900
   })
-  assert.deepEqual(facts['Playback'], {
-    Method: 'Played as it is',
-    Position: '12:05 / 1:52:00',
-    'Buffered to': '15:00'
-  })
+  assert.equal(facts['Playback'], 'Played as it is')
+  assert.equal(facts['Position'], '12:05 / 1:52:00 · buffered to 15:00')
+  assert.ok(!('Reasons' in facts))
   assert.ok(!('Sent to the TV' in facts))
 })
 
-test('a converted video says why and what is being sent', () => {
+test('a converted video says why, what is being sent and how the work is going', () => {
   const facts = shown({
     plan: converted,
     sent: {
       VideoCodec: 'hevc',
-      AudioCodec: 'aac',
+      AudioCodec: 'ac3',
+      AudioChannels: 6,
       Width: 1920,
       Height: 800,
-      Bitrate: 8_000_000
+      Bitrate: 8_000_000,
+      CompletionPercentage: 75.94,
+      Framerate: 32,
+      HardwareAccelerationType: 'qsv'
     }
   })
-  assert.deepEqual(facts['Playback'], {
-    Method: 'Converted by the server',
-    Reasons: 'The audio codec is not supported\nSomethingNew',
-    Position: '0:00'
-  })
-  assert.deepEqual(facts['Sent to the TV'], {
-    Resolution: '1920 × 800',
-    'Video codec': 'HEVC',
-    'Audio codec': 'AAC',
-    Bitrate: '8 Mbps'
-  })
+  assert.equal(facts['Playback'], 'Converted by the server')
+  assert.equal(
+    facts['Reasons'],
+    'The audio codec is not supported · SomethingNew'
+  )
+  assert.equal(
+    facts['Sent to the TV'],
+    '1920 × 800 · HEVC · AC3 · 6 channels · 8 Mbps'
+  )
+  assert.equal(facts['Converting'], '75.9% done · 32 fps · QSV')
+})
+
+test('converting without the graphics chip does not name one', () => {
+  const sent = { Framerate: 32, HardwareAccelerationType: 'none' }
+  assert.equal(shown({ plan: converted, sent })['Converting'], '32 fps')
 })
 
 test('a value nobody gives is left out', () => {
@@ -156,18 +142,18 @@ test('a value nobody gives is left out', () => {
     subtitle: null
   }
   assert.deepEqual(shown({ plan: bare }), {
-    Playback: { Method: 'Played as it is', Position: '0:00' }
+    Playback: 'Played as it is',
+    Position: '0:00'
   })
-  assert.deepEqual(shown({}), { Playback: { Position: '0:00' } })
+  assert.deepEqual(shown({}), { Position: '0:00' })
 })
 
 test('a buffer behind the position is not a buffer', () => {
-  const { Playback } = shown({ seconds: 100, bufferedTo: 72 })
-  assert.deepEqual(Playback, { Position: '1:40' })
+  assert.equal(shown({ seconds: 100, bufferedTo: 72 })['Position'], '1:40')
 })
 
-test('the panel follows the language', () => {
+test('the stats follow the language', () => {
   const facts = shown({ plan: directPlay }, 'pt-PT')
-  assert.equal(facts['Ficheiro']?.['Tamanho'], '24,4 GB')
-  assert.equal(facts['Reprodução']?.['Método'], 'Reproduzido tal como está')
+  assert.equal(facts['Ficheiro'], 'MKV · 24,4 GB · 25,4 Mbps')
+  assert.equal(facts['Reprodução'], 'Reproduzido tal como está')
 })
