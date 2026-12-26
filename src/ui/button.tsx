@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native'
 
-import { glass } from './glass.ts'
+import { glass, glassAlone } from './glass.ts'
 import { Icon, type IconName } from './icon.tsx'
 import { Text } from './text.tsx'
 import { theme } from './theme.ts'
@@ -9,14 +9,16 @@ interface Props {
   readonly icon: IconName
   readonly label?: string
   readonly focused: boolean
+  readonly alone?: boolean
 }
 
-function Button({ icon, label, focused }: Props) {
+function Button({ icon, label, focused, alone = false }: Props) {
   return (
     <View style={[styles.ring, focused && styles.focusedRing]}>
       <View
         style={[
           styles.button,
+          alone && styles.alone,
           label === undefined && styles.round,
           focused && styles.focused
         ]}
@@ -56,6 +58,7 @@ const styles = StyleSheet.create({
     borderRadius: 34,
     ...glass
   },
+  alone: glassAlone,
   round: { width: 68, justifyContent: 'center', paddingHorizontal: 0 },
   focused: { backgroundColor: theme.accent },
   label: { color: theme.text, fontSize: 26, fontWeight: '600' },

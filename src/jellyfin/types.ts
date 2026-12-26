@@ -16,6 +16,7 @@ interface Person {
 interface MediaItem {
   readonly Id: string
   readonly Name: string
+  readonly Type?: string
   readonly Overview?: string
   readonly ProductionYear?: number
   readonly RunTimeTicks?: number
@@ -38,6 +39,12 @@ interface TrickplayInfo {
   readonly TileHeight: number
   readonly ThumbnailCount: number
   readonly Interval: number
+}
+
+interface MediaSegment {
+  readonly Type: string
+  readonly StartTicks: number
+  readonly EndTicks: number
 }
 
 interface MediaStream {
@@ -110,6 +117,7 @@ export type {
   MediaItem,
   Person,
   TrickplayInfo,
+  MediaSegment,
   MediaStream,
   MediaSource,
   PlaybackInfo,

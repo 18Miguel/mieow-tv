@@ -1,4 +1,6 @@
 const CONTROLS_LAYER = 'player-controls'
+const CONTROLS_COLUMN = 'player-column'
+const TIMELINE = 'timeline'
 const AUDIO_TRACKS = 'audio-tracks'
 const SUBTITLES = 'subtitles'
 const QUALITY = 'quality'
@@ -35,6 +37,7 @@ export {
   CARD_HEIGHT,
   CARD_PADDING,
   CONTROLS_BOTTOM,
+  CONTROLS_COLUMN,
   CONTROLS_GAP,
   CONTROLS_HEIGHT,
   CONTROLS_LAYER,
@@ -45,6 +48,7 @@ export {
   SUBTITLES,
   SUMMARY_LAYER,
   TALLEST_CONTROLS,
+  TIMELINE,
   heightWithMenu,
   menuRows,
   type MenuName

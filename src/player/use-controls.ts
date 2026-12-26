@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
+import { startingAt } from '@/focus/moves.ts'
 import { useLayer } from '@/focus/use-layer.ts'
 
-import { CONTROLS_LAYER } from './controls-layout.ts'
+import { CONTROLS_COLUMN, CONTROLS_LAYER, TIMELINE } from './controls-layout.ts'
 
 const HIDE_AFTER_MS = 5000
 
@@ -10,7 +11,12 @@ function useControls(playing: boolean) {
   const { isOpen, holdsFocus, open, close } = useLayer(CONTROLS_LAYER)
   const [lastKeyAt, setLastKeyAt] = useState(() => Date.now())
 
-  useEffect(() => open(), [open])
+  const show = useCallback(
+    () => open(startingAt(CONTROLS_COLUMN, TIMELINE)),
+    [open]
+  )
+
+  useEffect(() => show(), [show])
 
   useEffect(() => {
     if (!holdsFocus || !playing) return
@@ -20,7 +26,7 @@ function useControls(playing: boolean) {
 
   return {
     areShown: isOpen,
-    show: open,
+    show,
     hide: close,
     keepShown: () => setLastKeyAt(Date.now())
   }

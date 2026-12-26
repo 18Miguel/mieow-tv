@@ -3,8 +3,8 @@ import { test } from 'node:test'
 
 import { playerActionFor } from '@/player/player-keys.ts'
 
-const HIDDEN = false
-const SHOWN = true
+const HIDDEN = { controlsShown: false, skipShown: false }
+const SHOWN = { controlsShown: true, skipShown: false }
 
 test('with the controls hidden, Left and Right jump and OK pauses and shows them', () => {
   assert.equal(playerActionFor('left', HIDDEN), 'jumpBack')
@@ -15,6 +15,20 @@ test('with the controls hidden, Left and Right jump and OK pauses and shows them
 test('with the controls hidden, Up and Down show them without pausing', () => {
   assert.equal(playerActionFor('up', HIDDEN), 'showControls')
   assert.equal(playerActionFor('down', HIDDEN), 'showControls')
+})
+
+test('with the controls hidden, OK presses the skip button while it is there', () => {
+  const withSkip = { controlsShown: false, skipShown: true }
+  assert.equal(playerActionFor('select', withSkip), 'skipSegment')
+  assert.equal(playerActionFor('left', withSkip), 'jumpBack')
+  assert.equal(playerActionFor('playPause', withSkip), 'togglePlay')
+})
+
+test('with the controls shown, OK is left to the focused control even while a segment can be skipped', () => {
+  assert.equal(
+    playerActionFor('select', { controlsShown: true, skipShown: true }),
+    null
+  )
 })
 
 test('with the controls shown, the arrows and OK are left to the focused control', () => {

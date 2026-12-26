@@ -19,6 +19,13 @@ const english = {
   original: 'Original',
   off: 'Off',
   track: (index: number) => `Track ${index}`,
+  skip: {
+    intro: 'Skip intro',
+    recap: 'Skip recap',
+    preview: 'Skip preview',
+    credits: 'Skip credits',
+    adverts: 'Skip adverts'
+  },
   playbackFailed: 'Playback failed.',
   playbackFailedBecause: (detail: string) => `Playback failed (${detail}).`,
   subtitlesFailed: 'Subtitles failed.',
@@ -134,6 +141,13 @@ const portuguese: Strings = {
   original: 'Original',
   off: 'Desligadas',
   track: (index) => `Faixa ${index}`,
+  skip: {
+    intro: 'Saltar introdução',
+    recap: 'Saltar resumo',
+    preview: 'Saltar antevisão',
+    credits: 'Saltar créditos',
+    adverts: 'Saltar anúncios'
+  },
   playbackFailed: 'A reprodução falhou.',
   playbackFailedBecause: (detail) => `A reprodução falhou (${detail}).`,
   subtitlesFailed: 'As legendas falharam.',

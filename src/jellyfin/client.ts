@@ -2,6 +2,7 @@ import { deviceProfile } from './device-profile.ts'
 import type { Quality } from './quality.ts'
 import type {
   MediaItem,
+  MediaSegment,
   Person,
   PlaybackInfo,
   QuickConnect,
@@ -177,6 +178,15 @@ class JellyfinClient {
       ...Items.filter(({ UserData }) => !UserData?.Played),
       ...Items.filter(({ UserData }) => UserData?.Played)
     ]
+  }
+
+  async mediaSegments(itemId: string): Promise<readonly MediaSegment[]> {
+    this.signedIn()
+    const { Items = [] } = await this.json<{ Items?: MediaSegment[] }>(
+      'GET',
+      `/MediaSegments/${itemId}`
+    )
+    return Items
   }
 
   trickplaySheetUrl(

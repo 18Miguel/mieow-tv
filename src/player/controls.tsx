@@ -13,30 +13,33 @@ import { theme } from '@/ui/theme.ts'
 import {
   AUDIO_TRACKS,
   CONTROLS_BOTTOM,
+  CONTROLS_COLUMN,
   CONTROLS_GAP,
   CONTROLS_LAYER,
   type MenuName,
   QUALITY,
   SUBTITLES,
-  SUMMARY_LAYER
+  SUMMARY_LAYER,
+  TIMELINE
 } from './controls-layout.ts'
 import { DownHint } from './down-hint.tsx'
 import { OptionMenu } from './option-menu.tsx'
 import type { Option } from './option.ts'
+import { SkipButton } from './skip-button.tsx'
 import { Slide } from './slide.tsx'
 import { Timeline } from './timeline.tsx'
 import { useScrub } from './use-scrub.ts'
+import type { Skip } from './use-skip.ts'
 
-const COLUMN = 'player-column'
 const BUTTON_ROW = 'player-buttons'
-const TIMELINE = 'timeline'
+const SKIP = 'skip'
 const INFO = 'info'
 
 const BUTTONS = [AUDIO_TRACKS, SUBTITLES, QUALITY, INFO]
 
-const GROUP: FocusGroup = {
+const WITHOUT_SKIP: FocusGroup = {
   kind: 'column',
-  name: COLUMN,
+  name: CONTROLS_COLUMN,
   children: [
     TIMELINE,
     {
@@ -45,6 +48,11 @@ const GROUP: FocusGroup = {
       children: BUTTONS
     }
   ]
+}
+
+const WITH_SKIP: FocusGroup = {
+  ...WITHOUT_SKIP,
+  children: [SKIP, ...WITHOUT_SKIP.children]
 }
 
 interface Choices {
@@ -59,6 +67,7 @@ interface Props {
   readonly duration: number | null
   readonly choices: Readonly<Record<MenuName, Choices>>
   readonly trickplay: Trickplay | null
+  readonly skip: Skip | null
   readonly onTogglePlay: () => void
   readonly onSeek: (seconds: number) => void
   readonly onToggleStats: () => void
@@ -71,6 +80,7 @@ function Controls({
   duration,
   choices,
   trickplay,
+  skip,
   onTogglePlay,
   onSeek,
   onToggleStats,
@@ -86,18 +96,21 @@ function Controls({
     { ...qualityMenu, icon: 'quality', label: strings.quality }
   ] as const
   const summary = useLayer(SUMMARY_LAYER)
-  const presses: Readonly<Partial<Record<string, () => void>>> = {
+  const presses: Readonly<Partial<Record<string, (() => void) | undefined>>> = {
+    [SKIP]: skip?.press,
     [TIMELINE]: onTogglePlay,
     ...Object.fromEntries(menus.map(({ name, open }) => [name, open])),
     [INFO]: onToggleStats
   }
   const { isFocused, moveTo } = useFocus({
-    group: GROUP,
+    group: skip ? WITH_SKIP : WITHOUT_SKIP,
     layer: CONTROLS_LAYER,
     onSelect: ({ item }) => presses[item]?.()
   })
 
-  const isTimelineFocused = isFocused(COLUMN, TIMELINE)
+  const isTimelineFocused = isFocused(CONTROLS_COLUMN, TIMELINE)
+  const isSkipFocused = isFocused(CONTROLS_COLUMN, SKIP)
+  const isTopFocused = skip ? isSkipFocused : isTimelineFocused
   const isButtonFocused = BUTTONS.some((name) => isFocused(BUTTON_ROW, name))
   const { scrub, cancel } = useScrub({
     seconds,
@@ -112,7 +125,7 @@ function Controls({
   }
 
   usePressHandler((key) => {
-    if (key === 'up' && (isTimelineFocused || scrub)) onHide()
+    if (key === 'up' && (isTopFocused || scrub)) onHide()
     if (key === 'down' && scrub) leaveScrubDownwards()
     if (key === 'down' && isButtonFocused) summary.open()
   })
@@ -122,6 +135,9 @@ function Controls({
       <Text style={styles.title} numberOfLines={1}>
         {title}
       </Text>
+      {skip && !scrub && (
+        <SkipButton kind={skip.kind} focused={isSkipFocused} />
+      )}
       <View style={styles.bottom}>
         <Timeline
           seconds={seconds}

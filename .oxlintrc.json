@@ -12,7 +12,8 @@
     "react/react-in-jsx-scope": "off",
     "react/refs": "off",
     "react/set-state-in-effect": "off",
-    "unicorn/no-array-reverse": "off"
+    "unicorn/no-array-reverse": "off",
+    "unicorn/no-array-sort": "off"
   },
   "overrides": [
     {

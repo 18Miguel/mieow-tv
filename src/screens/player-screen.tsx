@@ -27,6 +27,7 @@ import {
   qualityKey,
   qualityOptions
 } from '@/player/quality-options.ts'
+import { SkipButton } from '@/player/skip-button.tsx'
 import { Stats } from '@/player/stats.tsx'
 import { SummaryCards } from '@/player/summary-cards.tsx'
 import { OFF, audioOptions, subtitleOptions } from '@/player/track-options.ts'
@@ -36,6 +37,7 @@ import { useFullItem } from '@/player/use-full-item.ts'
 import { useOpenPanel } from '@/player/use-open-panel.ts'
 import { usePlayback } from '@/player/use-playback.ts'
 import { useSimilarTitles } from '@/player/use-similar-titles.ts'
+import { useSkip } from '@/player/use-skip.ts'
 import { useSubtitleText } from '@/player/use-subtitle-text.ts'
 import { useTrickplay } from '@/player/use-trickplay.ts'
 import { Chip } from '@/ui/chip.tsx'
@@ -84,6 +86,14 @@ function PlayerScreen({ client, item, onPlay, onClose }: Props) {
   const duration = secondsFromTicks(item.RunTimeTicks)
   const isLoadingLong = useLasting(loading, LOADING_SHOWN_AFTER_MS)
   const controls = useControls(playing)
+  const { skip, forgetSkipped } = useSkip({
+    client,
+    item,
+    seconds,
+    duration,
+    controlsShown: controls.areShown,
+    onSeek: playback.seekTo
+  })
   useAwakeWhile(playing)
 
   const pauseAndShowControls = () => {
@@ -92,13 +102,19 @@ function PlayerScreen({ client, item, onPlay, onClose }: Props) {
   }
   const togglePlay = () => (player.playing ? pauseAndShowControls() : play())
 
+  const seekTo = (target: number) => {
+    forgetSkipped()
+    playback.seekTo(target)
+  }
+
   const playFromBeginning = () => {
-    playback.seekTo(0)
+    seekTo(0)
     play()
     controls.hide()
   }
 
   const jumpBy = (by: number) => {
+    forgetSkipped()
     jump(by)
     showJumped((total) => addJump(total, by))
   }
@@ -111,12 +127,16 @@ function PlayerScreen({ client, item, onPlay, onClose }: Props) {
     pauseAndShowControls,
     showControls: controls.show,
     jumpBack,
-    jumpForward
+    jumpForward,
+    skipSegment: () => skip?.press()
   }
 
   usePressHandler((key) => {
     controls.keepShown()
-    const action = playerActionFor(key, controls.areShown)
+    const action = playerActionFor(key, {
+      controlsShown: controls.areShown,
+      skipShown: skip !== null
+    })
     if (action) actions[action]()
   })
 
@@ -188,8 +208,9 @@ function PlayerScreen({ client, item, onPlay, onClose }: Props) {
           duration={duration}
           choices={choices}
           trickplay={trickplay}
+          skip={skip}
           onTogglePlay={togglePlay}
-          onSeek={playback.seekTo}
+          onSeek={seekTo}
           onToggleStats={() => setShowsStats((shown) => !shown)}
           onHide={controls.hide}
         />
@@ -205,6 +226,7 @@ function PlayerScreen({ client, item, onPlay, onClose }: Props) {
           onPlay={onPlay}
         />
       )}
+      {skip && !controls.areShown && <SkipButton kind={skip.kind} focused />}
       {jumped !== null && !controls.areShown && (
         <JumpChip total={jumped} seconds={seconds} />
       )}
