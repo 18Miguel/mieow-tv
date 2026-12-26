@@ -1,8 +1,39 @@
 # MiEOW TV
 
-A native Jellyfin client for Samsung TVs, in TypeScript and React Native, on the
-alpha package `@kromatv/react-native-tizen`. So far it has
-Quick Connect sign-in, rows of films and series, their details, and a player.
+A native [Jellyfin](https://jellyfin.org) client for Samsung TVs, in TypeScript and React Native.
+
+It is a personal project, made for one TV and tested only there: a 2024 Samsung S93D with Tizen 9. You can build it for yours, but other models may not work.
+
+## What it does
+
+- **Browse**: Home with what to continue and what is new, film and series libraries to sort and filter, search, and details with cast and similar titles.
+- **Watch**: audio, subtitle and quality choices, preview pictures while scrubbing, buttons to skip intros and credits, and the next episode after a countdown.
+- **Discover**: see what is trending and request films or seasons through Seerr.
+- **Read easily**: a font based on OpenDyslexic, three subtitle sizes, and the app in English or Portuguese.
+
+## What it needs
+
+- A Samsung TV with Tizen 6.0 or newer
+- A Jellyfin server with Quick Connect, the only way to sign in
+- A computer to build and sign the app, since there is no ready-made package
+
+Discover, skip buttons and preview pictures need more on the server. Without it, the app leaves them out and the rest works as usual. [The server guide](docs/server.md) covers each one.
+
+## Install it
+
+1. [Set up the server](docs/server.md)
+2. [Build the app and install it on the TV](docs/installation.md)
+
+## Limits
+
+- The interface is drawn at 1080p. Video plays at its own resolution.
+- Dolby Vision is not supported. Files with an HDR10, HLG or SDR fallback play in that instead.
+- DTS, TrueHD and FLAC audio is converted by the server, because the TV cannot decode it.
+- It is built on [`@kromatv/react-native-tizen`](https://github.com/kromatv/react-native-tv/tree/main/packages/react-native-tizen), which is still an alpha.
+
+## Development
+
+You need Node.js and pnpm.
 
 | Command | Does | Runs on |
 |---|---|---|
@@ -17,11 +48,47 @@ Quick Connect sign-in, rows of films and series, their details, and a player.
 | `pnpm run package` | Builds the `.tpk` | Linux or macOS |
 | `pnpm tizen` | Builds, installs and starts it on the TV | Linux or macOS |
 
-To build it and put it on the TV, see [docs/tv-build.md](docs/tv-build.md).
-
 `src/` has four layers, and each imports only from those below it. [ADR 0004](docs/adr/0004-light-feature-sliced-design.md) says why.
 
 - `src/app/`: the root, navigation, and what stays on screen while Home loads
 - `src/screens/`: one folder per feature, with its screens, hooks and rules
 - `src/widgets/`: what several screens share: titles, the nav bar, search parts
 - `src/shared/`: buttons and text, focus, language, settings, and the Jellyfin and Seerr servers
+
+[The coding standards](CODING_STANDARDS.md), [the glossary](GLOSSARY.md), [notes on the TV](docs/tizen.md) and [past decisions](docs/adr/) explain the rest.
+
+Bug reports and pull requests are welcome, but this is a spare-time project, so there is no promise of support or a reply.
+
+## Built with
+
+MiEOW TV stands on other people's work. These are the main projects, and none of them is part of this one.
+
+**In the app**
+
+| Project | Used for | Licence |
+|---|---|---|
+| [`@kromatv/react-native-tizen`](https://github.com/kromatv/react-native-tv/tree/main/packages/react-native-tizen) | Running React Native on Samsung TVs, and building and installing the app | MIT |
+| [React Native tvOS](https://github.com/react-native-tvos/react-native-tvos) | The TV version of [React Native](https://github.com/facebook/react-native) | MIT |
+| [Expo](https://github.com/expo/expo) | Video, pictures, fonts, files and blur | MIT |
+| [react-native-svg](https://github.com/software-mansion/react-native-svg) | Icons and the logo | MIT |
+| [Inter](https://github.com/rsms/inter) | The standard font | OFL 1.1 |
+| [OpenDyslexic](https://opendyslexic.org) by Abbie Gonzalez | The font MiEOW Reading is modified from | OFL 1.1 |
+
+**On the server**
+
+These run on your server, not in the app. MiEOW TV only talks to them and contains none of their code.
+
+| Project | Used for |
+|---|---|
+| [Jellyfin](https://github.com/jellyfin/jellyfin) | The media server itself |
+| [Litefin plugin](https://github.com/MoazSalem/litefin-plugin) by MoazSalem | Reaching Seerr with the Jellyfin sign-in |
+| [Seerr](https://github.com/seerr-team/seerr) | Discover and requests |
+| [Intro Skipper](https://github.com/intro-skipper/intro-skipper) | Marking intros and credits to skip |
+
+[package.json](package.json) lists every package, including the development tools.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The fonts keep their own, the SIL Open Font License: [Inter](assets/fonts/inter-licence.txt) and [MiEOW Reading](assets/fonts/mieow-reading-licence.txt), which is based on OpenDyslexic.
+
+MiEOW TV is not affiliated with or endorsed by Jellyfin, Samsung, Seerr or the plugins it works with.

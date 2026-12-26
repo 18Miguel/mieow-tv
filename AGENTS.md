@@ -10,7 +10,7 @@ A native Jellyfin client for one Samsung TV (2024, Tizen 9), in TypeScript on Re
 
 - Writing or reviewing code: [CODING_STANDARDS.md](CODING_STANDARDS.md)
 - Touching playback, focus, remote keys, native modules or dependency versions: [docs/tizen.md](docs/tizen.md)
-- Building the `.tpk`, installing it, certificates, or a new machine: [docs/tv-build.md](docs/tv-build.md)
+- Building the `.tpk`, installing it, certificates, or a new machine: [docs/installation.md](docs/installation.md). The user types certificate passwords, in their own terminal.
 - Naming anything: [GLOSSARY.md](GLOSSARY.md)
 - Questioning a past choice: [docs/adr/](docs/adr/)
 
@@ -25,7 +25,7 @@ Work runs on the `mattpocock-skills` plugin. The user types the skills marked *;
 
 ### Issue tracker
 
-Markdown files under `.scratch/`. See `docs/agents/issue-tracker.md`.
+Markdown files under `.scratch/`, which Git ignores: tickets stay out of the public repository. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
