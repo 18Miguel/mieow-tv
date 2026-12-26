@@ -1,6 +1,7 @@
 import { createVideoPlayer } from 'expo-video';
 import { useEffect, useRef, useState } from 'react';
-import { BackHandler, StyleSheet, Text, View, useTVEventHandler } from 'react-native';
+import { StyleSheet, Text, View, useTVEventHandler } from 'react-native';
+import { useFocus } from '../focus/use-focus.ts';
 import type { JellyfinClient } from '../jellyfin/client.ts';
 import { type PlaybackPlan, planPlayback } from '../jellyfin/playback.ts';
 import { type Cue, parseCues, textAt } from '../jellyfin/subtitles.ts';
@@ -12,7 +13,7 @@ import { theme } from '../ui/theme.ts';
 
 const HIDE_AFTER_MS = 5000;
 const REPORT_EVERY_MS = 10_000;
-const CONTROLS = ['play', 'audio', 'subtitles'] as const;
+const BUTTON_ROW = 'player-buttons';
 
 interface Props {
   readonly client: JellyfinClient;
@@ -38,7 +39,6 @@ export function PlayerScreen({ client, item, onClose }: Props) {
   const [message, setMessage] = useState('Loading…');
   const [subtitle, setSubtitle] = useState<MediaStream | undefined>();
   const [cues, setCues] = useState<readonly Cue[]>([]);
-  const [control, setControl] = useState(0);
   const [touched, setTouched] = useState(() => Date.now());
   const [visible, setVisible] = useState(true);
   const active = useRef<PlaybackPlan | null>(null);
@@ -121,14 +121,6 @@ export function PlayerScreen({ client, item, onClose }: Props) {
   }, []);
 
   useEffect(() => {
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      onClose();
-      return true;
-    });
-    return () => back.remove();
-  }, []);
-
-  useEffect(() => {
     setVisible(true);
     const timer = setTimeout(() => setVisible(false), HIDE_AFTER_MS);
     return () => clearTimeout(timer);
@@ -175,25 +167,23 @@ export function PlayerScreen({ client, item, onClose }: Props) {
     if (eventType === 'playPause') return toggle();
     if (eventType === 'fastForward') return player.seekBy(30);
     if (eventType === 'rewind') return player.seekBy(-10);
-    if (!visible) return jumpWithHiddenControls(eventType);
-    if (eventType === 'right') setControl((index) => Math.min(CONTROLS.length - 1, index + 1));
-    if (eventType === 'left') setControl((index) => Math.max(0, index - 1));
-    if (eventType !== 'select') return;
-    const chosen = CONTROLS[control];
-    if (chosen === 'play') toggle();
-    if (chosen === 'audio') nextAudio();
-    if (chosen === 'subtitles') void nextSubtitle();
+    if (!visible) jumpWithHiddenControls(eventType);
   });
 
   const duration = (item.RunTimeTicks ?? 0) / TICKS_PER_SECOND;
   const progress = duration > 0 ? Math.min(1, time / duration) : 0;
   const line = textAt(cues, time);
   const audio = plan?.audio.find((stream) => stream.Index === plan.audioIndex);
-  const labels = {
-    play: playing ? 'Pause' : 'Play',
-    audio: `Audio: ${name(audio)}`,
-    subtitles: `Subtitles: ${name(subtitle)}`,
-  };
+  const buttons = [
+    { key: 'play', label: playing ? 'Pause' : 'Play', press: toggle },
+    { key: 'audio', label: `Audio: ${name(audio)}`, press: nextAudio },
+    { key: 'subtitles', label: `Subtitles: ${name(subtitle)}`, press: nextSubtitle },
+  ];
+
+  const { isFocused } = useFocus({
+    group: { kind: 'row', name: BUTTON_ROW, children: visible ? buttons.map(({ key }) => key) : [] },
+    onSelect: ({ index }) => void buttons[index]!.press(),
+  });
 
   return (
     <View style={styles.page}>
@@ -214,8 +204,8 @@ export function PlayerScreen({ client, item, onClose }: Props) {
             {`${formatTime(time)} / ${formatTime(duration)}   ${plan?.method ?? ''}`}
           </Text>
           <View style={styles.buttons}>
-            {CONTROLS.map((key, index) => (
-              <Button key={key} label={labels[key]} focused={index === control} />
+            {buttons.map(({ key, label }) => (
+              <Button key={key} label={label} focused={isFocused(BUTTON_ROW, key)} />
             ))}
           </View>
         </View>

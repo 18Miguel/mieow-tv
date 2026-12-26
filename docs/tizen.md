@@ -4,7 +4,13 @@ The package's own reference is `node_modules/@kromatv/react-native-tizen/docs/`.
 
 ## Focus
 
-Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. Each screen keeps its focused index in state and moves it from `useTVEventHandler`.
+Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The app has one of its own, in `src/focus/`.
+
+- A screen describes what can be focused as nested groups (row, column, grid) and passes them to `useFocus`, which moves the highlight, remembers the last place in each group and answers OK. Group names are unique within a layer.
+- Leave out what cannot be focused now, such as hidden buttons. Its place is kept for when it returns.
+- A menu opens with `useLayer` and passes the same name to `useFocus` as `layer`. It holds focus until it closes.
+- `useScreenStack` is the only listener for Back: it closes the top layer, then the top screen, and lets the TV close the app when neither is left.
+- `useTVEventHandler` is for keys that do not move focus, such as Play/Pause. It hears every key, even under an open layer.
 
 ## Playback
 

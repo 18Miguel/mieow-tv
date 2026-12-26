@@ -1,13 +1,12 @@
-import { Image } from 'expo-image';
-import { useEffect, useRef, useState } from 'react';
-import { FlatList, StyleSheet, Text, View, useTVEventHandler } from 'react-native';
+import { useEffect, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { useFocus } from '../focus/use-focus.ts';
 import { type JellyfinClient, JellyfinError } from '../jellyfin/client.ts';
 import type { MediaItem } from '../jellyfin/types.ts';
+import { POSTER, PosterRow } from '../ui/poster-row.tsx';
 import { theme } from '../ui/theme.ts';
 
-const POSTER = { width: 240, height: 360 };
-const GAP = 28;
-const STEP = POSTER.width + GAP;
+const LATEST_FILMS = 'latest-films';
 
 interface Props {
   readonly client: JellyfinClient;
@@ -16,17 +15,15 @@ interface Props {
 }
 
 export function HomeScreen({ client, onPlay, onSignedOut }: Props) {
-  const [items, setItems] = useState<readonly MediaItem[] | null>(null);
+  const [films, setFilms] = useState<readonly MediaItem[]>([]);
   const [message, setMessage] = useState('Loading…');
-  const [focused, setFocused] = useState(0);
-  const list = useRef<FlatList<MediaItem>>(null);
 
   useEffect(() => {
     let active = true;
     client.latestMovies().then(
       (movies) => {
         if (!active) return;
-        setItems(movies);
+        setFilms(movies);
         setMessage(movies.length === 0 ? 'No films on this server yet.' : '');
       },
       (error: unknown) => {
@@ -40,44 +37,30 @@ export function HomeScreen({ client, onPlay, onSignedOut }: Props) {
     };
   }, [client]);
 
-  useTVEventHandler(({ eventType }) => {
-    if (!items || items.length === 0) return;
-    if (eventType === 'select') return onPlay(items[focused]!);
-    const step = eventType === 'right' ? 1 : eventType === 'left' ? -1 : 0;
-    const next = Math.min(items.length - 1, Math.max(0, focused + step));
-    if (next === focused) return;
-    setFocused(next);
-    list.current?.scrollToOffset({ offset: Math.max(0, (next - 1) * STEP), animated: true });
+  const { focused, isFocused } = useFocus({
+    group: { kind: 'row', name: LATEST_FILMS, children: films.map(({ Id }) => Id) },
+    onSelect: ({ index }) => onPlay(films[index]!),
   });
 
-  const current = items?.[focused];
+  const current = focused ? films[focused.index] : undefined;
   return (
     <View style={styles.page}>
       <Text style={styles.title}>{current?.Name ?? 'MiEOW TV'}</Text>
       <Text style={styles.detail}>{message || String(current?.ProductionYear ?? '')}</Text>
       <Text style={styles.heading}>Latest films</Text>
-      <FlatList
-        ref={list}
-        horizontal
-        data={items ?? []}
-        extraData={focused}
-        keyExtractor={(item) => item.Id}
-        getItemLayout={(_, index) => ({ length: STEP, offset: STEP * index, index })}
-        showsHorizontalScrollIndicator={false}
-        style={styles.row}
-        renderItem={({ item, index }) => {
-          const uri = client.posterUrl(item, POSTER.height);
-          return (
-            <View style={[styles.poster, index === focused && styles.focused]}>
-              {uri ? (
-                <Image source={{ uri }} style={styles.image} contentFit="cover" />
-              ) : (
-                <Text style={styles.fallback}>{item.Name}</Text>
-              )}
-            </View>
-          );
-        }}
-      />
+      <View style={styles.row}>
+        {focused && (
+          <PosterRow
+            posters={films.map((film) => ({
+              id: film.Id,
+              name: film.Name,
+              uri: client.posterUrl(film, POSTER.height),
+            }))}
+            index={focused.index}
+            isFocused={(id) => isFocused(LATEST_FILMS, id)}
+          />
+        )}
+      </View>
     </View>
   );
 }
@@ -87,17 +70,5 @@ const styles = StyleSheet.create({
   title: { color: theme.text, fontSize: 64, fontWeight: '700' },
   detail: { color: theme.dim, fontSize: 28, marginBottom: 80 },
   heading: { color: theme.text, fontSize: 32, marginBottom: 20 },
-  row: { height: POSTER.height + 12, flexGrow: 0 },
-  poster: {
-    ...POSTER,
-    marginRight: GAP,
-    borderRadius: theme.radius,
-    borderWidth: 5,
-    borderColor: 'transparent',
-    backgroundColor: theme.surface,
-    overflow: 'hidden',
-  },
-  focused: { borderColor: theme.accent },
-  image: { flex: 1 },
-  fallback: { color: theme.text, fontSize: 24, padding: 16 },
+  row: { height: POSTER.height + 12 },
 });
