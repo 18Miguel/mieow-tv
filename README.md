@@ -2,7 +2,7 @@
 
 A native [Jellyfin](https://jellyfin.org) client for Samsung TVs, in TypeScript and React Native.
 
-It is a personal project, made for one TV and tested only there: a 2024 Samsung S93D with Tizen 9. You can build it for yours, but other models may not work.
+It is a personal project, made for one TV and tested only there: a 2024 Samsung S93D with Tizen 9. You can install it on yours, but other models may not work.
 
 [See what it looks like](docs/screenshots.md).
 
@@ -17,14 +17,16 @@ It is a personal project, made for one TV and tested only there: a 2024 Samsung 
 
 - A Samsung TV with Tizen 6.0 or newer
 - A Jellyfin server with Quick Connect, the only way to sign in
-- A computer to build and sign the app, since there is no ready-made package
+- A Samsung account, and a computer or phone to install the app from
 
 Discover, skip buttons and preview pictures need more on the server. Without it, the app leaves them out and the rest works as usual. [The server guide](docs/server.md) covers each one.
 
 ## Install it
 
 1. [Set up the server](docs/server.md)
-2. [Build the app and install it on the TV](docs/installation.md)
+2. [Install the app on the TV](docs/installation.md#install-the-ready-made-package), with the ready-made package and Apps2Samsung
+
+You can also [build it yourself](docs/installation.md#build-it-yourself).
 
 ## Limits
 
@@ -45,6 +47,7 @@ You need Node.js and pnpm.
 | `pnpm format` | Formats the code with Oxfmt | anything |
 | `pnpm format:check` | Checks the format without changing files | anything |
 | `pnpm bundle` | Bundles the JavaScript to `dist/` | anything |
+| `pnpm run licences FILE` | Writes the licences of what the app contains to a file | anything |
 | `pnpm icon` | Draws `assets/icon.png` again from the shapes in `src/shared/ui/brand-shapes.ts` | anything |
 | `pnpm run doctor` | Lists what the native build still needs | anything |
 | `pnpm run package` | Builds the `.tpk` | Linux or macOS |
@@ -63,7 +66,7 @@ Bug reports and pull requests are welcome, but this is a spare-time project, so 
 
 ## Built with
 
-MiEOW TV stands on other people's work. These are the main projects, and none of them is part of this one.
+MiEOW TV stands on other people's work. These are the main projects, and none of them is part of this one. Each release has a `licences.txt` with the licences of the libraries and fonts in the app.
 
 **In the app**
 
@@ -87,10 +90,14 @@ These run on your server, not in the app. MiEOW TV only talks to them and contai
 | [Seerr](https://github.com/seerr-team/seerr) | Discover and requests |
 | [Intro Skipper](https://github.com/intro-skipper/intro-skipper) | Marking intros and credits to skip |
 
+**To install it**
+
+[Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) signs the ready-made package and puts it on the TV. It is a separate program under the GPL 3.0, and none of its code is in the app.
+
 [package.json](package.json) lists every package, including the development tools.
 
 ## Licence
 
 The code is under the [MIT licence](LICENSE). The fonts keep their own, the SIL Open Font License: [Inter](assets/fonts/inter-licence.txt) and [MiEOW Reading](assets/fonts/mieow-reading-licence.txt), which is based on OpenDyslexic. The pictures are [not under the MIT licence](docs/screenshots.md#credits) either.
 
-MiEOW TV is not affiliated with or endorsed by Jellyfin, Samsung, Seerr or the plugins it works with.
+MiEOW TV is not affiliated with or endorsed by Jellyfin, Samsung, Seerr, Apps2Samsung or the plugins it works with.
