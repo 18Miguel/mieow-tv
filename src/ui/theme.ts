@@ -6,10 +6,8 @@ const theme = {
   text: '#ffffff',
   dim: 'rgba(255, 255, 255, 0.65)',
   glass: 'rgba(255, 255, 255, 0.16)',
+  glassAlone: 'rgba(49, 49, 49, 0.83)',
   glassEdge: 'rgba(255, 255, 255, 0.24)',
-  glassOverVideo: 'rgba(30, 26, 24, 0.9)',
-  menuOverVideo: 'rgba(46, 46, 46, 0.9)',
-  statsOverVideo: 'rgba(0, 0, 0, 0.6)',
   radius: 16,
   font: 'Inter'
 } as const

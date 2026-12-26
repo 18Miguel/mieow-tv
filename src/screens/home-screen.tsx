@@ -6,11 +6,12 @@ import { type JellyfinClient, JellyfinError } from '@/jellyfin/client.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { useStrings } from '@/language/language-context.ts'
 import { problemText } from '@/language/problem-text.ts'
-import { POSTER, PosterRow } from '@/ui/poster-row.tsx'
+import { PosterRow } from '@/ui/poster-row.tsx'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
 
 const LATEST_FILMS = 'latest-films'
+const POSTER = { width: 240, height: 360 }
 
 interface Props {
   readonly client: JellyfinClient
@@ -64,6 +65,7 @@ function HomeScreen({ client, onPlay, onSignedOut }: Props) {
       <View style={styles.row}>
         {focused && (
           <PosterRow
+            size={POSTER}
             posters={films.map((film) => ({
               id: film.Id,
               name: film.Name,

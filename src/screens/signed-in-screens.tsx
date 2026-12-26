@@ -16,7 +16,7 @@ interface Props {
 }
 
 function SignedInScreens({ client, onSignedOut }: Props) {
-  const { screen, depth, focusState, openScreen, closeScreen } =
+  const { screen, depth, focusState, openScreen, replaceScreen, closeScreen } =
     useScreenStack<Screen>({
       kind: 'home'
     })
@@ -25,9 +25,10 @@ function SignedInScreens({ client, onSignedOut }: Props) {
     <FocusProvider value={focusState}>
       {screen.kind === 'player' ? (
         <PlayerScreen
-          key={depth}
+          key={`${depth} ${screen.item.Id}`}
           client={client}
           item={screen.item}
+          onPlay={(item) => replaceScreen({ kind: 'player', item })}
           onClose={closeScreen}
         />
       ) : (

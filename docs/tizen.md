@@ -26,6 +26,7 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 - **Text subtitles are drawn by the app** from Jellyfin's JSON cues, because the player reads few formats. ASS loses its styling. Picture subtitles (PGS) are burned in by the server, so choosing one reopens the stream as a transcode. Ask for subtitle -1 when none should be burned in: otherwise the server may pick one.
 - **Jellyfin ignores a chosen audio or subtitle track unless the request names its media source** (`MediaSourceId`). A request without any choice returns the tracks the user's Jellyfin settings pick, so the first one sends none.
 - **What a converted stream really contains is known only from `/Sessions`**: the stream's address lists the codecs the server may choose from. The address does carry the server's reasons (`TranscodeReasons`), except for burned-in subtitles, where it can carry none, so the app adds that reason itself.
+- **Surfaces over the video share `src/ui/glass.ts`.** `glass` is for what sits on the dark shade behind the controls, and the shade grows to cover an open menu or card. `glassAlone` is the same look for what has no shade behind it: its colour is `glass` over the shade, worked out by hand.
 - **DTS, TrueHD and FLAC are transcoded**: the TV cannot decode them. `src/jellyfin/device-profile.ts` tells the server what the TV plays.
 - **Dolby Vision is not supported.** Files with an HDR10, HLG or SDR fallback are sent as they are. Jellyfin calls the ones without a fallback `DOVI` (profile 5, and AV1 profile 10.0), and only those are converted.
 
@@ -34,6 +35,15 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 - **`expo-image` sends no headers here**, so the address of a sheet carries the token, like a stream's.
 - **A new `source` hides the picture until it is decoded**, and `Image.prefetch` only downloads. So the next sheet is mounted ahead, invisible, and each sheet keeps its own `Image`.
 - A sheet of 10 by 10 pictures at 320 pixels wide takes about 23 MB once decoded. Keep no more than two, and prefer the 320-pixel ones.
+
+## Resolution
+
+- **The interface is 1920 by 1080, and the TV scales it to the panel. Video is not scaled with it**: it has a hardware plane of its own, which Samsung lists at 3840 by 2160. So a video view's size in the app says nothing about the video's resolution.
+- **The S93D gives apps no 4K screen.** Samsung lists 1920 by 1080 for apps on all models. `resolution: "4k"` in `app.json` was tried: the package enlarges the window only when the TV's window manager reports a 3840 by 2160 screen, and it did not. The package's authors also tried a larger window and a 4K buffer on a 2024 Frame, and both were brought down to 1080p (`docs/reference/tizen-tv-platform.md`, section 7).
+
+## Similar titles
+
+- **Jellyfin picks similar titles at random** among those sharing a genre or tag, so the player asks once per title. For an episode it returns nothing: ask with the series' id.
 
 ## Language and font
 

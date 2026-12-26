@@ -1,13 +1,14 @@
 import { DEVICE_PROFILE } from './device-profile.ts'
 import type {
   MediaItem,
+  Person,
   PlaybackInfo,
   QuickConnect,
   Session,
   TranscodingInfo
 } from './types.ts'
 
-const VERSION = '0.1.0'
+const APP_VERSION = '0.1.0'
 const TIMEOUT_MS = 15_000
 const SUBTITLES_TIMEOUT_MS = 120_000
 const NO_SUBTITLES = -1
@@ -28,7 +29,7 @@ function authorization(deviceId: string, token?: string): string {
     'Client="MiEOW TV"',
     'Device="Samsung TV"',
     `DeviceId="${deviceId}"`,
-    `Version="${VERSION}"`
+    `Version="${APP_VERSION}"`
   ]
   if (token) fields.push(`Token="${token}"`)
   return `MediaBrowser ${fields.join(', ')}`
@@ -108,6 +109,14 @@ class JellyfinClient {
     ).json() as Promise<T>
   }
 
+  async serverVersion(): Promise<string | null> {
+    const info = await this.json<{ readonly Version?: string }>(
+      'GET',
+      '/System/Info/Public'
+    )
+    return info.Version ?? null
+  }
+
   private signedIn(): Session {
     if (this.session === null) throw new Error('Not signed in')
     return this.session
@@ -156,6 +165,18 @@ class JellyfinClient {
     return this.json('GET', `/Items/${itemId}?userId=${userId}`)
   }
 
+  async similarTitles(itemId: string, limit: number): Promise<MediaItem[]> {
+    const { userId } = this.signedIn()
+    const { Items = [] } = await this.json<{ Items?: MediaItem[] }>(
+      'GET',
+      `/Items/${itemId}/Similar?userId=${userId}&limit=${limit}`
+    )
+    return [
+      ...Items.filter(({ UserData }) => !UserData?.Played),
+      ...Items.filter(({ UserData }) => UserData?.Played)
+    ]
+  }
+
   trickplaySheetUrl(
     itemId: string,
     sourceId: string,
@@ -175,6 +196,14 @@ class JellyfinClient {
     return `${this.server}/Items/${item.Id}/Images/Primary?fillHeight=${height}&quality=90&tag=${tag}`
   }
 
+  portraitUrl(
+    { Id, PrimaryImageTag }: Pick<Person, 'Id' | 'PrimaryImageTag'>,
+    height: number
+  ): string | null {
+    if (!PrimaryImageTag) return null
+    return `${this.server}/Items/${Id}/Images/Primary?fillHeight=${height}&quality=90&tag=${PrimaryImageTag}`
+  }
+
   backdropUrl(
     item: Pick<MediaItem, 'Id' | 'BackdropImageTags'>,
     height: number
@@ -182,6 +211,15 @@ class JellyfinClient {
     const tag = item.BackdropImageTags?.[0]
     if (!tag) return null
     return `${this.server}/Items/${item.Id}/Images/Backdrop/0?fillHeight=${height}&quality=90&tag=${tag}`
+  }
+
+  landscapeUrl(
+    item: Pick<MediaItem, 'Id' | 'ImageTags' | 'BackdropImageTags'>,
+    height: number
+  ): string | null {
+    const tag = item.ImageTags?.Thumb
+    if (!tag) return this.backdropUrl(item, height)
+    return `${this.server}/Items/${item.Id}/Images/Thumb?fillHeight=${height}&quality=90&tag=${tag}`
   }
 
   playbackInfo(itemId: string, tracks?: StreamTracks): Promise<PlaybackInfo> {
@@ -236,6 +274,7 @@ class JellyfinClient {
 }
 
 export {
+  APP_VERSION,
   NO_SUBTITLES,
   normalizeServer,
   JellyfinError,

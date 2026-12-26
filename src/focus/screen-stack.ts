@@ -30,6 +30,13 @@ function openScreen<Screen>(
   return push(stack, newScreen(screen))
 }
 
+function replaceScreen<Screen>(
+  { below }: ScreenStack<Screen>,
+  screen: Screen
+): ScreenStack<Screen> {
+  return { below, top: newScreen(screen) }
+}
+
 function changeFrom<Screen>(
   stack: ScreenStack<Screen>,
   screen: Screen,
@@ -126,6 +133,7 @@ export {
   SCREEN_LAYER,
   startAt,
   openScreen,
+  replaceScreen,
   changeFrom,
   openLayer,
   isLayerOpen,

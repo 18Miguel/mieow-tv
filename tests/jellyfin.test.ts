@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 
+import { castOf } from '@/jellyfin/cast.ts'
 import { JellyfinClient, normalizeServer } from '@/jellyfin/client.ts'
 import { changeReopensStream, planPlayback } from '@/jellyfin/playback.ts'
 import { parseCues, textAt } from '@/jellyfin/subtitles.ts'
@@ -332,4 +333,74 @@ test('a title without a backdrop has no backdrop address', () => {
     null
   )
   assert.equal(client.backdropUrl({ Id: 'i' }, 180), null)
+})
+
+test('the server says its version', async () => {
+  const calls = answer({ Version: '10.11.5', LocalAddress: 'http://secret' })
+  assert.equal(await client.serverVersion(), '10.11.5')
+  assert.equal(calls[0]?.url, 'http://tv/System/Info/Public')
+})
+
+test('the cast is the first actors, with a picture when there is one', () => {
+  const People = [
+    { Id: 'd', Name: 'A Director', Type: 'Director' },
+    { Id: 'a', Name: 'One', Role: 'Hero', Type: 'Actor', PrimaryImageTag: 't' },
+    { Id: 'b', Name: 'Two', Type: 'GuestStar' },
+    { Id: 'c', Name: 'Three', Type: 'Actor' }
+  ]
+  assert.deepEqual(
+    castOf(client, { People }, { limit: 2, pictureHeight: 64 }),
+    [
+      {
+        id: 'a',
+        name: 'One',
+        role: 'Hero',
+        pictureUrl:
+          'http://tv/Items/a/Images/Primary?fillHeight=64&quality=90&tag=t'
+      },
+      { id: 'b', name: 'Two', role: null, pictureUrl: null }
+    ]
+  )
+  assert.deepEqual(castOf(client, {}, { limit: 2, pictureHeight: 64 }), [])
+})
+
+test('films like this one come with the unwatched ones first', async () => {
+  const calls = answer({
+    Items: [
+      { Id: 'seen', Name: 'Seen', UserData: { Played: true } },
+      { Id: 'new', Name: 'New', UserData: { Played: false } },
+      { Id: 'unknown', Name: 'Unknown' }
+    ]
+  })
+  const films = await client.similarTitles('i1', 20)
+  assert.deepEqual(
+    films.map(({ Id }) => Id),
+    ['new', 'unknown', 'seen']
+  )
+  assert.equal(calls[0]?.url, 'http://tv/Items/i1/Similar?userId=u1&limit=20')
+})
+
+test('a title with nothing like it has no similar titles', async () => {
+  answer({})
+  assert.deepEqual(await client.similarTitles('i1', 20), [])
+})
+
+test('landscape art is the one with the title on it, or else the backdrop', () => {
+  const film = {
+    Id: 'i',
+    ImageTags: { Primary: 'p', Thumb: 'th' },
+    BackdropImageTags: ['b']
+  }
+  assert.equal(
+    client.landscapeUrl(film, 225),
+    'http://tv/Items/i/Images/Thumb?fillHeight=225&quality=90&tag=th'
+  )
+  assert.equal(
+    client.landscapeUrl({ ...film, ImageTags: { Primary: 'p' } }, 225),
+    'http://tv/Items/i/Images/Backdrop/0?fillHeight=225&quality=90&tag=b'
+  )
+  assert.equal(
+    client.landscapeUrl({ Id: 'i', ImageTags: { Primary: 'p' } }, 225),
+    null
+  )
 })

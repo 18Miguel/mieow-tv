@@ -3,32 +3,29 @@ import { StyleSheet, View } from 'react-native'
 
 import { useLayer } from '@/focus/use-layer.ts'
 import { usePressHandler } from '@/focus/use-press-handler.ts'
+import { castOf } from '@/jellyfin/cast.ts'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
 import { secondsFromTicks } from '@/jellyfin/time.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { useStrings } from '@/language/language-context.ts'
 import { badges } from '@/player/badges.ts'
+import { CAST_SHOWN, PORTRAIT_SIZE } from '@/player/cast-card.tsx'
+import { SUMMARY_LAYER } from '@/player/controls-layout.ts'
 import { ControlsShade } from '@/player/controls-shade.tsx'
-import {
-  CONTROLS_HEIGHT,
-  CONTROLS_WITH_SUMMARY_HEIGHT,
-  Controls
-} from '@/player/controls.tsx'
+import { Controls } from '@/player/controls.tsx'
 import { JumpChip } from '@/player/jump-chip.tsx'
 import { addJump } from '@/player/jumps.ts'
 import { Picture } from '@/player/picture.tsx'
 import { type PlayerAction, playerActionFor } from '@/player/player-keys.ts'
 import { Stats } from '@/player/stats.tsx'
-import {
-  SUMMARY_LAYER,
-  SUMMARY_PICTURE,
-  SummaryCard
-} from '@/player/summary-card.tsx'
+import { SummaryCards } from '@/player/summary-cards.tsx'
 import { OFF, audioOptions, subtitleOptions } from '@/player/track-options.ts'
 import { useAwakeWhile } from '@/player/use-awake-while.ts'
 import { useControls } from '@/player/use-controls.ts'
 import { useFullItem } from '@/player/use-full-item.ts'
+import { useOpenPanel } from '@/player/use-open-panel.ts'
 import { usePlayback } from '@/player/use-playback.ts'
+import { useSimilarTitles } from '@/player/use-similar-titles.ts'
 import { useSubtitleText } from '@/player/use-subtitle-text.ts'
 import { useTrickplay } from '@/player/use-trickplay.ts'
 import { Chip } from '@/ui/chip.tsx'
@@ -46,10 +43,11 @@ const LOADING_SHOWN_AFTER_MS = 700
 interface Props {
   readonly client: JellyfinClient
   readonly item: MediaItem
+  readonly onPlay: (item: MediaItem) => void
   readonly onClose: () => void
 }
 
-function PlayerScreen({ client, item, onClose }: Props) {
+function PlayerScreen({ client, item, onPlay, onClose }: Props) {
   const strings = useStrings()
   const [problem, showProblem] = useBriefly<string>(PROBLEM_SHOWN_MS)
   const [jumped, showJumped] = useBriefly<number>(JUMP_SHOWN_MS)
@@ -65,14 +63,16 @@ function PlayerScreen({ client, item, onClose }: Props) {
   )
   const trickplay = useTrickplay(client, item.Id, plan?.sourceId)
   const fullItem = useFullItem(client, item)
+  const cast = castOf(client, fullItem, {
+    limit: CAST_SHOWN,
+    pictureHeight: PORTRAIT_SIZE
+  })
+  const similar = useSimilarTitles(client, item.Id)
   const summary = useLayer(SUMMARY_LAYER)
   const [showsStats, setShowsStats] = useState(false)
   const duration = secondsFromTicks(item.RunTimeTicks)
   const isLoadingLong = useLasting(loading, LOADING_SHOWN_AFTER_MS)
   const controls = useControls(playing)
-  const controlsHeight = summary.isOpen
-    ? CONTROLS_WITH_SUMMARY_HEIGHT
-    : CONTROLS_HEIGHT
   useAwakeWhile(playing)
 
   const pauseAndShowControls = () => {
@@ -123,10 +123,30 @@ function PlayerScreen({ client, item, onClose }: Props) {
       )
   }
 
+  const { isOpen: isPanelOpen, controlsHeight } = useOpenPanel({
+    audioOptions: audio.options.length,
+    subtitleOptions: subtitles.options.length
+  })
+
   return (
     <View style={styles.page}>
       <Picture player={player} sizeUntilLoaded={plan?.pictureSize ?? null} />
-      {controls.areShown && <ControlsShade controlsHeight={controlsHeight} />}
+      {controls.areShown && (
+        <ControlsShade
+          controlsHeight={controlsHeight}
+          showsTitle={!summary.isOpen}
+        />
+      )}
+      {showsStats && (
+        <Stats
+          client={client}
+          player={player}
+          plan={plan}
+          seconds={seconds}
+          duration={duration}
+          visible={!isPanelOpen}
+        />
+      )}
       {subtitleText !== '' && (
         <View
           style={[
@@ -137,15 +157,6 @@ function PlayerScreen({ client, item, onClose }: Props) {
           <Text style={styles.subtitle}>{subtitleText}</Text>
         </View>
       )}
-      {showsStats && (
-        <Stats
-          client={client}
-          player={player}
-          plan={plan}
-          seconds={seconds}
-          duration={duration}
-        />
-      )}
       {controls.areShown && (
         <Controls
           title={item.Name}
@@ -154,19 +165,21 @@ function PlayerScreen({ client, item, onClose }: Props) {
           audio={audio}
           subtitles={subtitles}
           trickplay={trickplay}
-          summaryCard={
-            <SummaryCard
-              item={fullItem}
-              pictureUrl={client.backdropUrl(fullItem, SUMMARY_PICTURE.height)}
-              badges={plan ? badges(plan) : []}
-              onPlayFromBeginning={playFromBeginning}
-              onClose={summary.close}
-            />
-          }
           onTogglePlay={togglePlay}
           onSeek={playback.seekTo}
           onToggleStats={() => setShowsStats((shown) => !shown)}
           onHide={controls.hide}
+        />
+      )}
+      {controls.areShown && (
+        <SummaryCards
+          client={client}
+          item={fullItem}
+          badges={plan ? badges(plan) : []}
+          cast={cast}
+          similar={similar}
+          onPlayFromBeginning={playFromBeginning}
+          onPlay={onPlay}
         />
       )}
       {jumped !== null && !controls.areShown && (

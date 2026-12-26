@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import { type FocusGroup, startingAt } from '@/focus/moves.ts'
@@ -11,23 +10,24 @@ import { Button } from '@/ui/button.tsx'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
 
-import { SUMMARY_HEIGHT, SUMMARY_LAYER } from './summary-card.tsx'
+import {
+  AUDIO_TRACKS,
+  CONTROLS_BOTTOM,
+  CONTROLS_GAP,
+  CONTROLS_LAYER,
+  SUBTITLES,
+  SUMMARY_LAYER
+} from './controls-layout.ts'
+import { DownHint } from './down-hint.tsx'
+import { Slide } from './slide.tsx'
 import { Timeline } from './timeline.tsx'
 import { TrackMenu } from './track-menu.tsx'
 import type { Option } from './track-options.ts'
-import { CONTROLS_LAYER } from './use-controls.ts'
 import { useScrub } from './use-scrub.ts'
-
-const GAP = 16
-
-const CONTROLS_HEIGHT = 240
-const CONTROLS_WITH_SUMMARY_HEIGHT = CONTROLS_HEIGHT + GAP + SUMMARY_HEIGHT
 
 const COLUMN = 'player-column'
 const BUTTON_ROW = 'player-buttons'
 const TIMELINE = 'timeline'
-const AUDIO_TRACKS = 'audio-tracks'
-const SUBTITLES = 'subtitles'
 const INFO = 'info'
 
 const BUTTONS = [AUDIO_TRACKS, SUBTITLES, INFO]
@@ -58,7 +58,6 @@ interface Props {
   readonly audio: Tracks
   readonly subtitles: Tracks
   readonly trickplay: Trickplay | null
-  readonly summaryCard: ReactNode
   readonly onTogglePlay: () => void
   readonly onSeek: (seconds: number) => void
   readonly onToggleStats: () => void
@@ -72,7 +71,6 @@ function Controls({
   audio,
   subtitles,
   trickplay,
-  summaryCard,
   onTogglePlay,
   onSeek,
   onToggleStats,
@@ -115,7 +113,7 @@ function Controls({
   })
 
   return (
-    <>
+    <Slide place={summary.isOpen ? 'above' : 'shown'}>
       <Text style={styles.title} numberOfLines={1}>
         {title}
       </Text>
@@ -147,9 +145,9 @@ function Controls({
           <View style={styles.space} />
           <Button icon="info" focused={isFocused(BUTTON_ROW, INFO)} />
         </View>
-        {summary.isOpen && summaryCard}
       </View>
-    </>
+      <DownHint opensNext={isButtonFocused} />
+    </Slide>
   )
 }
 
@@ -188,12 +186,12 @@ const styles = StyleSheet.create({
   bottom: {
     position: 'absolute',
     right: 80,
-    bottom: 52,
+    bottom: CONTROLS_BOTTOM,
     left: 80,
-    gap: GAP
+    gap: CONTROLS_GAP
   },
   buttons: { flexDirection: 'row', gap: 10, marginHorizontal: -7 },
   space: { flex: 1 }
 })
 
-export { CONTROLS_HEIGHT, CONTROLS_WITH_SUMMARY_HEIGHT, Controls, type Tracks }
+export { Controls, type Tracks }

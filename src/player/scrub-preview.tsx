@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 6,
     borderRadius: 22,
-    backgroundColor: theme.glassOverVideo
+    backgroundColor: theme.glassAlone
   },
   timeText: { color: theme.text, fontSize: 28, fontWeight: '700' }
 })

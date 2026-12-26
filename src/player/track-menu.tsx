@@ -2,14 +2,13 @@ import { useEffect, useRef } from 'react'
 import { FlatList, StyleSheet, View } from 'react-native'
 
 import { useFocus } from '@/focus/use-focus.ts'
+import { glass } from '@/ui/glass.ts'
 import { Icon } from '@/ui/icon.tsx'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
 
+import { MENU_PADDING, MENU_ROW_HEIGHT, menuRows } from './controls-layout.ts'
 import type { Option } from './track-options.ts'
-
-const ROW_HEIGHT = 72
-const ROWS_SHOWN = 6
 
 interface Props {
   readonly layer: string
@@ -29,7 +28,7 @@ function TrackMenu({ layer, options, current, onChoose }: Props) {
     layer,
     onSelect: ({ item }) => onChoose(item)
   })
-  const rows = Math.min(options.length, ROWS_SHOWN)
+  const rows = menuRows(options.length)
   const firstRow = Math.max(
     0,
     Math.min((focused?.index ?? 0) - 2, options.length - rows)
@@ -38,7 +37,7 @@ function TrackMenu({ layer, options, current, onChoose }: Props) {
 
   useEffect(() => {
     list.current?.scrollToOffset({
-      offset: firstRow * ROW_HEIGHT,
+      offset: firstRow * MENU_ROW_HEIGHT,
       animated: false
     })
   }, [firstRow])
@@ -47,14 +46,14 @@ function TrackMenu({ layer, options, current, onChoose }: Props) {
     <View style={styles.menu}>
       <FlatList
         ref={list}
-        style={{ height: rows * ROW_HEIGHT }}
+        style={{ height: rows * MENU_ROW_HEIGHT }}
         data={options}
         extraData={isFocused}
         initialScrollIndex={openedAt}
         keyExtractor={({ key }) => key}
         getItemLayout={(_, index) => ({
-          length: ROW_HEIGHT,
-          offset: ROW_HEIGHT * index,
+          length: MENU_ROW_HEIGHT,
+          offset: MENU_ROW_HEIGHT * index,
           index
         })}
         showsVerticalScrollIndicator={false}
@@ -83,14 +82,12 @@ const styles = StyleSheet.create({
     bottom: '100%',
     width: 680,
     marginBottom: 12,
-    padding: 12,
+    padding: MENU_PADDING,
     borderRadius: 32,
-    borderWidth: 1,
-    borderColor: theme.glassEdge,
-    backgroundColor: theme.menuOverVideo
+    ...glass
   },
   row: {
-    height: ROW_HEIGHT,
+    height: MENU_ROW_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 16,

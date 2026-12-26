@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   picture: {
     width: PREVIEW_WIDTH,
     borderRadius: theme.radius,
-    backgroundColor: theme.glassOverVideo,
+    backgroundColor: theme.glassAlone,
     overflow: 'hidden'
   },
   sheet: { position: 'absolute', top: 0, left: 0 },

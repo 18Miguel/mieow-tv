@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 
 import { useLayer } from '@/focus/use-layer.ts'
 
-const CONTROLS_LAYER = 'player-controls'
+import { CONTROLS_LAYER } from './controls-layout.ts'
+
 const HIDE_AFTER_MS = 5000
 
 function useControls(playing: boolean) {
@@ -25,4 +26,4 @@ function useControls(playing: boolean) {
   }
 }
 
-export { CONTROLS_LAYER, useControls }
+export { useControls }

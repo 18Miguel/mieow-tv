@@ -7,6 +7,7 @@ import {
   closeScreen,
   goBack,
   openScreen,
+  replaceScreen,
   startAt
 } from './screen-stack.ts'
 
@@ -33,6 +34,8 @@ function useScreenStack<Screen>(first: Screen) {
     focusState: { stack, changeStack },
     openScreen: (next: Screen) =>
       changeFromHere((current) => openScreen(current, next)),
+    replaceScreen: (next: Screen) =>
+      changeFromHere((current) => replaceScreen(current, next)),
     closeScreen: () =>
       changeFromHere((current) => closeScreen(current) ?? current)
   }

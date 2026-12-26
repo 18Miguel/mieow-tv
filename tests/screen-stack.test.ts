@@ -15,6 +15,7 @@ import {
   openLayer,
   openScreen,
   placesIn,
+  replaceScreen,
   startAt
 } from '@/focus/screen-stack.ts'
 
@@ -121,4 +122,17 @@ test('pressing OK twice before the new screen shows opens it once', () => {
   const twice = changeFrom(changeFrom(start, 'home', open), 'home', open)
   assert.equal(twice.top.screen, 'player')
   assert.equal(goBack(twice)?.top.screen, 'home')
+})
+
+test('a film chosen from the player takes its place, and Back goes Home', () => {
+  const player = openLayer(
+    openScreen(press(start, SCREEN_LAYER), 'player'),
+    'cards'
+  )
+  const next = replaceScreen(player, 'next player')
+  assert.equal(next.top.screen, 'next player')
+  assert.equal(isLayerOpen(next, 'cards'), false)
+  const back = goBack(next)!
+  assert.equal(back.top.screen, 'home')
+  assert.equal(focusedOn(back), 'b')
 })

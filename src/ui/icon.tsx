@@ -8,6 +8,7 @@ const PATHS = {
   back: 'M12 6l-6 6 6 6M19 6l-6 6 6 6',
   forward: 'M12 6l6 6-6 6M5 6l6 6-6 6',
   play: 'M7 5l12 7-12 7z',
+  down: 'M6 9l6 6 6-6',
   tick: 'M5 12.5l4.5 4.5L19 7.5'
 } as const
 

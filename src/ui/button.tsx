@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native'
 
+import { glass } from './glass.ts'
 import { Icon, type IconName } from './icon.tsx'
 import { Text } from './text.tsx'
 import { theme } from './theme.ts'
@@ -53,9 +54,7 @@ const styles = StyleSheet.create({
     gap: 14,
     paddingHorizontal: 30,
     borderRadius: 34,
-    borderWidth: 1,
-    borderColor: theme.glassEdge,
-    backgroundColor: theme.glass
+    ...glass
   },
   round: { width: 68, justifyContent: 'center', paddingHorizontal: 0 },
   focused: { backgroundColor: theme.accent },

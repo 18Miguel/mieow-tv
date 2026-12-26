@@ -1,10 +1,10 @@
-import { useEvent } from 'expo'
 import { type VideoPlayer, VideoView } from 'expo-video'
 import { StyleSheet, View, useWindowDimensions } from 'react-native'
 
 import type { Size } from '@/size.ts'
 
 import { barsAround, fitPicture } from './fit-picture.ts'
+import { useVideoTrack } from './use-video-track.ts'
 
 interface Props {
   readonly player: VideoPlayer
@@ -13,9 +13,7 @@ interface Props {
 
 function Picture({ player, sizeUntilLoaded }: Props) {
   const screen = useWindowDimensions()
-  const { videoTrack } = useEvent(player, 'videoTrackChange', {
-    videoTrack: player.videoTrack
-  })
+  const videoTrack = useVideoTrack(player)
   const size = videoTrack?.size ?? sizeUntilLoaded ?? screen
   const box = fitPicture(size, screen)
 

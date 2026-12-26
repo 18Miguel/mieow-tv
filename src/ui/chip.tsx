@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native'
 
+import { glassAlone } from './glass.ts'
 import { Icon, type IconName } from './icon.tsx'
 import { Text } from './text.tsx'
 import { theme } from './theme.ts'
@@ -27,9 +28,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 36,
     paddingVertical: 18,
     borderRadius: 40,
-    borderWidth: 1,
-    borderColor: theme.glassEdge,
-    backgroundColor: theme.glassOverVideo
+    ...glassAlone
   },
   text: { flexShrink: 1, color: theme.text, fontSize: 26, textAlign: 'center' }
 })

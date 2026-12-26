@@ -2,12 +2,13 @@ import { Image } from 'expo-image'
 import { useEffect, useRef, useState } from 'react'
 import { FlatList, StyleSheet, View } from 'react-native'
 
+import type { Size } from '@/size.ts'
+
 import { Text } from './text.tsx'
 import { theme } from './theme.ts'
 
-const POSTER = { width: 240, height: 360 }
 const GAP = 28
-const STEP = POSTER.width + GAP
+const RING = 5
 
 interface Poster {
   readonly id: string
@@ -16,26 +17,28 @@ interface Poster {
 }
 
 interface Props {
+  readonly size: Size
   readonly posters: readonly Poster[]
-  readonly index: number
+  readonly index: number | null
   readonly isFocused: (id: string) => boolean
 }
 
 const firstVisible = (index: number) => Math.max(0, index - 1)
 
-function PosterRow({ posters, index, isFocused }: Props) {
+function PosterRow({ size, posters, index, isFocused }: Props) {
+  const step = size.width + GAP
   const list = useRef<FlatList<Poster>>(null)
-  const [firstIndex] = useState(() => firstVisible(index))
-  const scrolledTo = useRef(index)
+  const [firstIndex] = useState(() => firstVisible(index ?? 0))
+  const scrolledTo = useRef(index ?? 0)
 
   useEffect(() => {
-    if (scrolledTo.current === index) return
+    if (index === null || scrolledTo.current === index) return
     scrolledTo.current = index
     list.current?.scrollToOffset({
-      offset: firstVisible(index) * STEP,
+      offset: firstVisible(index) * step,
       animated: true
     })
-  }, [index])
+  }, [index, step])
 
   return (
     <FlatList
@@ -46,18 +49,20 @@ function PosterRow({ posters, index, isFocused }: Props) {
       initialScrollIndex={firstIndex}
       keyExtractor={({ id }) => id}
       getItemLayout={(_, at) => ({
-        length: STEP,
-        offset: STEP * at,
+        length: step,
+        offset: step * at,
         index: at
       })}
       showsHorizontalScrollIndicator={false}
       renderItem={({ item: { id, name, uri } }) => (
-        <View style={[styles.poster, isFocused(id) && styles.focused]}>
-          {uri ? (
-            <Image source={{ uri }} style={styles.image} contentFit="cover" />
-          ) : (
-            <Text style={styles.fallback}>{name}</Text>
-          )}
+        <View style={[styles.poster, size, isFocused(id) && styles.focused]}>
+          <View style={styles.picture}>
+            {uri ? (
+              <Image source={{ uri }} style={styles.image} contentFit="cover" />
+            ) : (
+              <Text style={styles.fallback}>{name}</Text>
+            )}
+          </View>
         </View>
       )}
     />
@@ -66,11 +71,14 @@ function PosterRow({ posters, index, isFocused }: Props) {
 
 const styles = StyleSheet.create({
   poster: {
-    ...POSTER,
     marginRight: GAP,
+    borderRadius: theme.radius + RING,
+    borderWidth: RING,
+    borderColor: 'transparent'
+  },
+  picture: {
+    flex: 1,
     borderRadius: theme.radius,
-    borderWidth: 5,
-    borderColor: 'transparent',
     backgroundColor: theme.surface,
     overflow: 'hidden'
   },
@@ -79,4 +87,4 @@ const styles = StyleSheet.create({
   fallback: { color: theme.text, fontSize: 24, padding: 16 }
 })
 
-export { POSTER, PosterRow, type Poster }
+export { PosterRow, type Poster }

@@ -1,52 +1,27 @@
 import { Image } from 'expo-image'
 import { StyleSheet, View } from 'react-native'
 
-import { useFocus } from '@/focus/use-focus.ts'
-import { usePressHandler } from '@/focus/use-press-handler.ts'
+import type { JellyfinClient } from '@/jellyfin/client.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { useStrings } from '@/language/language-context.ts'
 import { Button } from '@/ui/button.tsx'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
 
-const SUMMARY_LAYER = 'player-summary'
-const SUMMARY_HEIGHT = 250
-const SUMMARY_PICTURE = { width: 284, height: 160 }
-
-const PLAY_FROM_BEGINNING = 'play-from-beginning'
+const PICTURE = { width: 400, height: 225 }
 
 interface Props {
-  readonly item: Pick<MediaItem, 'Name' | 'ProductionYear' | 'Overview'>
-  readonly pictureUrl: string | null
+  readonly client: Pick<JellyfinClient, 'backdropUrl'>
+  readonly item: MediaItem
   readonly badges: readonly string[]
-  readonly onPlayFromBeginning: () => void
-  readonly onClose: () => void
+  readonly isButtonFocused: boolean
 }
 
-function SummaryCard({
-  item,
-  pictureUrl,
-  badges,
-  onPlayFromBeginning,
-  onClose
-}: Props) {
+function SummaryCard({ client, item, badges, isButtonFocused }: Props) {
   const strings = useStrings()
-  const { isFocused } = useFocus({
-    group: {
-      kind: 'row',
-      name: SUMMARY_LAYER,
-      children: [PLAY_FROM_BEGINNING]
-    },
-    layer: SUMMARY_LAYER,
-    onSelect: onPlayFromBeginning
-  })
-
-  usePressHandler((key) => {
-    if (key === 'up') onClose()
-  })
-
+  const pictureUrl = client.backdropUrl(item, PICTURE.height)
   return (
-    <View style={styles.card}>
+    <View style={styles.summary}>
       <View style={styles.side}>
         <View style={styles.picture}>
           {pictureUrl !== null && (
@@ -72,34 +47,26 @@ function SummaryCard({
         {item.ProductionYear !== undefined && (
           <Text style={styles.year}>{item.ProductionYear}</Text>
         )}
-        <Text style={styles.overview} numberOfLines={3}>
+        <Text style={styles.overview} numberOfLines={5}>
           {item.Overview}
         </Text>
       </View>
-      <Button
-        icon="play"
-        label={strings.playFromBeginning}
-        focused={isFocused(SUMMARY_LAYER, PLAY_FROM_BEGINNING)}
-      />
+      <View style={styles.button}>
+        <Button
+          icon="play"
+          label={strings.playFromBeginning}
+          focused={isButtonFocused}
+        />
+      </View>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  card: {
-    height: SUMMARY_HEIGHT,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 28,
-    paddingHorizontal: 24,
-    borderRadius: 32,
-    borderWidth: 1,
-    borderColor: theme.glassEdge,
-    backgroundColor: theme.menuOverVideo
-  },
-  side: { gap: 10 },
+  summary: { flex: 1, flexDirection: 'row', gap: 28 },
+  side: { gap: 13 },
   picture: {
-    ...SUMMARY_PICTURE,
+    ...PICTURE,
     borderRadius: theme.radius,
     backgroundColor: theme.surface,
     overflow: 'hidden'
@@ -113,10 +80,11 @@ const styles = StyleSheet.create({
     backgroundColor: theme.surface
   },
   badgeText: { color: theme.text, fontSize: 18, fontWeight: '600' },
-  texts: { flex: 1, gap: 4 },
+  texts: { flex: 1, justifyContent: 'center', gap: 4 },
   name: { color: theme.text, fontSize: 36, fontWeight: '700' },
   year: { color: theme.dim, fontSize: 24 },
-  overview: { color: theme.dim, fontSize: 24, lineHeight: 32 }
+  overview: { color: theme.dim, fontSize: 24, lineHeight: 32 },
+  button: { alignSelf: 'center' }
 })
 
-export { SUMMARY_LAYER, SUMMARY_HEIGHT, SUMMARY_PICTURE, SummaryCard }
+export { SummaryCard }

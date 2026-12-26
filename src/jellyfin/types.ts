@@ -5,15 +5,27 @@ interface Session {
   readonly userName: string
 }
 
+interface Person {
+  readonly Id: string
+  readonly Name: string
+  readonly Role?: string
+  readonly Type?: string
+  readonly PrimaryImageTag?: string
+}
+
 interface MediaItem {
   readonly Id: string
   readonly Name: string
   readonly Overview?: string
   readonly ProductionYear?: number
   readonly RunTimeTicks?: number
+  readonly People?: readonly Person[]
   readonly BackdropImageTags?: readonly string[]
-  readonly ImageTags?: { readonly Primary?: string }
-  readonly UserData?: { readonly PlaybackPositionTicks?: number }
+  readonly ImageTags?: { readonly Primary?: string; readonly Thumb?: string }
+  readonly UserData?: {
+    readonly PlaybackPositionTicks?: number
+    readonly Played?: boolean
+  }
   readonly Trickplay?: Readonly<
     Record<string, Readonly<Record<string, TrickplayInfo>>>
   >
@@ -38,6 +50,13 @@ interface MediaStream {
   readonly Width?: number
   readonly Height?: number
   readonly Profile?: string
+  readonly Level?: number
+  readonly AspectRatio?: string
+  readonly PixelFormat?: string
+  readonly ColorPrimaries?: string
+  readonly ColorTransfer?: string
+  readonly ColorSpace?: string
+  readonly RefFrames?: number
   readonly BitRate?: number
   readonly BitDepth?: number
   readonly ReferenceFrameRate?: number
@@ -66,6 +85,9 @@ interface PlaybackInfo {
 }
 
 interface TranscodingInfo {
+  readonly Container?: string
+  readonly IsVideoDirect?: boolean
+  readonly IsAudioDirect?: boolean
   readonly VideoCodec?: string
   readonly AudioCodec?: string
   readonly AudioChannels?: number
@@ -86,6 +108,7 @@ interface QuickConnect {
 export type {
   Session,
   MediaItem,
+  Person,
   TrickplayInfo,
   MediaStream,
   MediaSource,
