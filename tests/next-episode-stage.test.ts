@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { leavesAtEnd, nextStage } from '@/player/next-episode-stage.ts'
+import { STRINGS } from '@/language/strings.ts'
+import {
+  leavesAtEnd,
+  nextEpisodeLabel,
+  nextStage
+} from '@/player/next-episode-stage.ts'
 
 const near = { isNear: true, controlsShown: false, isOpen: true }
 
@@ -50,4 +55,23 @@ test('the end returns to Details after cancelling, or when nothing follows', () 
   assert.equal(leavesAtEnd('waiting', false), true)
   assert.equal(leavesAtEnd('waiting', true), false)
   assert.equal(leavesAtEnd('counting', true), false)
+})
+
+test('the offer counts down only when the next episode plays by itself', () => {
+  const label = (options: Partial<Parameters<typeof nextEpisodeLabel>[0]>) =>
+    nextEpisodeLabel(
+      {
+        stage: 'counting',
+        controlsShown: false,
+        playsNext: true,
+        secondsLeft: 7,
+        ...options
+      },
+      STRINGS['en-GB']
+    )
+  assert.equal(label({}), 'Next episode in 7')
+  assert.equal(label({ playsNext: false }), 'Next episode')
+  assert.equal(label({ controlsShown: true }), 'Next episode')
+  assert.equal(label({ stage: 'cancelled' }), null)
+  assert.equal(label({ stage: 'cancelled', playsNext: false }), null)
 })

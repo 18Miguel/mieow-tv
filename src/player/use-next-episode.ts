@@ -6,7 +6,12 @@ import { useStrings } from '@/language/language-context.ts'
 
 import { closingCredits, isNearEnd } from './closing-credits.ts'
 import { NEXT_EPISODE_LAYER } from './controls-layout.ts'
-import { type Stage, leavesAtEnd, nextStage } from './next-episode-stage.ts'
+import {
+  type Stage,
+  leavesAtEnd,
+  nextEpisodeLabel,
+  nextStage
+} from './next-episode-stage.ts'
 import type { Offer } from './offer-button.tsx'
 import { useCountdown } from './use-countdown.ts'
 
@@ -14,6 +19,7 @@ const COUNTDOWN_SECONDS = 10
 
 interface Options {
   readonly hasNext: boolean
+  readonly playsNext: boolean
   readonly segments: readonly Segment[]
   readonly seconds: number
   readonly duration: number | null
@@ -27,6 +33,7 @@ interface Options {
 
 function useNextEpisode({
   hasNext,
+  playsNext,
   segments,
   seconds,
   duration,
@@ -45,7 +52,11 @@ function useNextEpisode({
     isNearEnd(closingCredits(segments, duration), { seconds, hasEnded })
   const { secondsLeft, restart } = useCountdown(
     COUNTDOWN_SECONDS,
-    stage === 'counting' && isOpen && !controlsShown && (playing || hasEnded),
+    playsNext &&
+      stage === 'counting' &&
+      isOpen &&
+      !controlsShown &&
+      (playing || hasEnded),
     onPlayNext
   )
 
@@ -70,9 +81,11 @@ function useNextEpisode({
   }, [hasEnded, hasNext, stage, controlsShown])
 
   if (!isNear) return null
-  if (controlsShown) return { label: strings.nextEpisode, press: onPlayNext }
-  if (stage !== 'counting') return null
-  return { label: strings.nextEpisodeIn(secondsLeft), press: onPlayNext }
+  const label = nextEpisodeLabel(
+    { stage, controlsShown, playsNext, secondsLeft },
+    strings
+  )
+  return label === null ? null : { label, press: onPlayNext }
 }
 
 export { useNextEpisode }

@@ -186,6 +186,12 @@ class JellyfinClient {
     }
   }
 
+  async signOut(): Promise<void> {
+    this.signedIn()
+    await this.savesSettled
+    await this.request('POST', '/Sessions/Logout')
+  }
+
   private async items(
     path: string,
     query: Readonly<Record<string, string>>

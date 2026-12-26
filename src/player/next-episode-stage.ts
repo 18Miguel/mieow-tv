@@ -1,3 +1,5 @@
+import type { Strings } from '@/language/strings.ts'
+
 type Stage = 'waiting' | 'counting' | 'cancelled'
 
 interface Situation {
@@ -20,4 +22,20 @@ function leavesAtEnd(stage: Stage, hasNext: boolean): boolean {
   return !hasNext || stage === 'cancelled'
 }
 
-export { leavesAtEnd, nextStage, type Stage }
+interface OfferState {
+  readonly stage: Stage
+  readonly controlsShown: boolean
+  readonly playsNext: boolean
+  readonly secondsLeft: number
+}
+
+function nextEpisodeLabel(
+  { stage, controlsShown, playsNext, secondsLeft }: OfferState,
+  { nextEpisode, nextEpisodeIn }: Pick<Strings, 'nextEpisode' | 'nextEpisodeIn'>
+): string | null {
+  if (controlsShown) return nextEpisode
+  if (stage !== 'counting') return null
+  return playsNext ? nextEpisodeIn(secondsLeft) : nextEpisode
+}
+
+export { leavesAtEnd, nextEpisodeLabel, nextStage, type Stage }

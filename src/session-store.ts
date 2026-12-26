@@ -1,13 +1,12 @@
-import { File, Paths } from 'expo-file-system'
-
 import type { Session } from './jellyfin/types.ts'
+import { readStored, writeStored } from './stored-file.ts'
+
+const SESSION = 'session'
 
 interface Stored {
   readonly deviceId: string
   readonly session: Session | null
 }
-
-const file = () => new File(Paths.document, 'session.json')
 
 function newDeviceId(): string {
   return Array.from({ length: 32 }, () =>
@@ -16,22 +15,15 @@ function newDeviceId(): string {
 }
 
 function loadStored(): Stored {
-  try {
-    if (file().exists) return JSON.parse(file().textSync()) as Stored
-  } catch (error) {
-    console.warn('[session] unreadable, starting again', error)
-  }
+  const stored = readStored(SESSION) as Stored | null
+  if (stored) return stored
   const fresh: Stored = { deviceId: newDeviceId(), session: null }
   saveStored(fresh)
   return fresh
 }
 
 function saveStored(stored: Stored): void {
-  try {
-    file().write(JSON.stringify(stored))
-  } catch (error) {
-    console.warn('[session] could not be saved', error)
-  }
+  writeStored(SESSION, stored)
 }
 
 export { loadStored, saveStored }

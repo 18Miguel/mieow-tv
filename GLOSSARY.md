@@ -84,6 +84,10 @@ _Avoid_: Prompt, suggestion
 The highest resolution the viewer accepts, named by resolution. "Original" means the file as it is.
 _Avoid_: Bitrate, bandwidth
 
+**Default quality**:
+The quality every video starts in. One chosen in the player counts only for that video.
+_Avoid_: Preferred quality, quality preset
+
 **Version**:
 One of several files of the same film on the Jellyfin server, such as a longer cut or another resolution. The viewer can choose which one plays.
 _Avoid_: Source, edition

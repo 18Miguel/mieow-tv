@@ -448,3 +448,16 @@ test('landscape art is the one with the title on it, or else the backdrop', () =
     null
   )
 })
+
+test('signing out ends the session on the server once progress is saved', async () => {
+  const calls = answer({}, {})
+  const signedIn = new JellyfinClient('http://tv', 'dev1', session)
+  const saving = signedIn.report('stop', {})
+  await signedIn.signOut()
+  await saving
+  assert.deepEqual(
+    calls.map(({ url }) => url),
+    ['http://tv/Sessions/Playing/Stopped', 'http://tv/Sessions/Logout']
+  )
+  assert.match(calls[1]!.headers['Authorization']!, /Token="tok"/)
+})

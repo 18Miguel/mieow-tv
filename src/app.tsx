@@ -10,11 +10,15 @@ import { tvLanguage } from './language/language.ts'
 import { SignInScreen } from './screens/sign-in-screen.tsx'
 import { SignedInScreens } from './screens/signed-in-screens.tsx'
 import { loadStored, saveStored } from './session-store.ts'
+import { languageIn } from './settings/settings.ts'
+import { useSettings } from './settings/use-settings.ts'
+import { endSession } from './sign-out.ts'
 import { theme } from './ui/theme.ts'
 
 function App() {
   const [fontLoaded, fontError] = useFonts({ [theme.font]: inter })
-  const [language] = useState(tvLanguage)
+  const [languageOfTv] = useState(tvLanguage)
+  const { settings, changeSettings } = useSettings()
   const [{ deviceId, session }, setStored] = useState(loadStored)
   const client = useMemo(
     () =>
@@ -33,12 +37,19 @@ function App() {
   return (
     <View style={styles.root}>
       {fontSettled && (
-        <LanguageProvider value={language}>
-          {client === null ? (
+        <LanguageProvider value={languageIn(settings, languageOfTv)}>
+          {client === null || session === null ? (
             <SignInScreen deviceId={deviceId} onSignedIn={setSession} />
           ) : (
             <SignedInScreens
               client={client}
+              account={session}
+              settings={settings}
+              onChangeSettings={changeSettings}
+              onSignOut={() => {
+                endSession(client)
+                setSession(null)
+              }}
               onSignedOut={() => setSession(null)}
             />
           )}

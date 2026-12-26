@@ -2,7 +2,6 @@ import { type VideoPlayer, createVideoPlayer } from 'expo-video'
 import { useEffect, useRef, useState } from 'react'
 
 import { type JellyfinClient, NO_SUBTITLES } from '@/jellyfin/client.ts'
-import { type UsedTracks, planKeepingTracks } from '@/jellyfin/kept-tracks.ts'
 import {
   type PlaybackPlan,
   type StreamChoice,
@@ -14,6 +13,7 @@ import type { MediaItem, MediaStream } from '@/jellyfin/types.ts'
 import { useStrings } from '@/language/language-context.ts'
 import { problemText } from '@/language/problem-text.ts'
 
+import { type FirstStreamOptions, planFirstStream } from './first-stream.ts'
 import { jumpTarget, settleDelay } from './jumps.ts'
 import { type StreamChange, chooseStream } from './stream-choice.ts'
 
@@ -39,12 +39,10 @@ interface Playback {
 function usePlayback(
   client: JellyfinClient,
   item: Pick<MediaItem, 'Id' | 'UserData'>,
-  versionId: string | undefined,
-  tracksToKeep: UsedTracks | undefined,
+  firstStream: FirstStreamOptions,
   onProblem: (problem: string) => void
 ): Playback {
   const strings = useStrings()
-  const version = versionId === undefined ? undefined : { sourceId: versionId }
   const [player] = useState(() => {
     const created = createVideoPlayer(null)
     created.timeUpdateEventInterval = 0.25
@@ -99,11 +97,6 @@ function usePlayback(
       )
   }
 
-  const firstPlan = () =>
-    tracksToKeep
-      ? planKeepingTracks(client, item.Id, tracksToKeep)
-      : planPlayback(client, item.Id, version)
-
   const open = async (from: number, choice?: StreamChoice) => {
     const id = ++request.current
     opening.current = choice ?? null
@@ -112,7 +105,7 @@ function usePlayback(
     try {
       const next = await (choice
         ? planPlayback(client, item.Id, choice)
-        : firstPlan())
+        : planFirstStream(client, item.Id, firstStream))
       if (id !== request.current) return
       opening.current = null
       if (active.current) report('stop')

@@ -1,5 +1,4 @@
-import type { JellyfinClient } from './client.ts'
-import { type PlaybackPlan, planPlayback } from './playback.ts'
+import type { PlaybackPlan } from './playback.ts'
 import type { MediaStream } from './types.ts'
 
 interface UsedTracks {
@@ -18,26 +17,6 @@ function usedTracks({
     audio: audio.find(({ Index }) => Index === audioIndex) ?? null,
     subtitle
   }
-}
-
-async function planKeepingTracks(
-  client: JellyfinClient,
-  itemId: string,
-  used: UsedTracks
-): Promise<PlaybackPlan> {
-  const plan = await planPlayback(client, itemId)
-  const picked = usedTracks(plan)
-  const kept = keptTracks(plan, picked, used)
-  const isAsPicked =
-    kept.audio?.Index === picked.audio?.Index &&
-    kept.subtitle?.Index === picked.subtitle?.Index
-  if (isAsPicked) return plan
-  return planPlayback(client, itemId, {
-    sourceId: plan.sourceId,
-    audioIndex: kept.audio?.Index,
-    subtitle: kept.subtitle,
-    quality: plan.quality
-  })
 }
 
 function keptTracks(
@@ -69,4 +48,4 @@ function closestTrack(
   )
 }
 
-export { planKeepingTracks, usedTracks, type UsedTracks }
+export { keptTracks, usedTracks, type UsedTracks }

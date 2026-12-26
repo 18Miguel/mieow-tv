@@ -1,8 +1,8 @@
 import { type StreamChoice, changeReopensStream } from '@/jellyfin/playback.ts'
 
-type StreamChange = Partial<
-  Pick<StreamChoice, 'audioIndex' | 'subtitle' | 'quality'>
->
+type ChosenTracks = Pick<StreamChoice, 'audioIndex' | 'subtitle' | 'quality'>
+
+type StreamChange = Partial<ChosenTracks>
 
 interface ChosenStream {
   readonly choice: StreamChoice
@@ -10,7 +10,7 @@ interface ChosenStream {
   readonly showsSubtitleAtOnce: boolean
 }
 
-function isSameStream(one: StreamChoice, other: StreamChoice): boolean {
+function isSameStream(one: ChosenTracks, other: ChosenTracks): boolean {
   return (
     one.audioIndex === other.audioIndex &&
     one.subtitle?.Index === other.subtitle?.Index &&
@@ -38,4 +38,4 @@ function chooseStream(
   }
 }
 
-export { chooseStream, type StreamChange }
+export { chooseStream, isSameStream, type StreamChange }

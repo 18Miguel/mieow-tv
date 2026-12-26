@@ -44,10 +44,10 @@ import { useSimilarTitles } from '@/player/use-similar-titles.ts'
 import { useSkip } from '@/player/use-skip.ts'
 import { useSubtitleText } from '@/player/use-subtitle-text.ts'
 import { useTrickplay } from '@/player/use-trickplay.ts'
+import type { Settings } from '@/settings/settings.ts'
 import { Chip } from '@/ui/chip.tsx'
 import { Notice } from '@/ui/notice.tsx'
-import { Text } from '@/ui/text.tsx'
-import { theme } from '@/ui/theme.ts'
+import { Subtitle } from '@/ui/subtitle.tsx'
 import { useBriefly } from '@/ui/use-briefly.ts'
 import { useLasting } from '@/ui/use-lasting.ts'
 import { useProblem } from '@/ui/use-problem.ts'
@@ -62,6 +62,10 @@ interface Props {
   readonly item: MediaItem
   readonly versionId: string | undefined
   readonly tracksToKeep: UsedTracks | undefined
+  readonly settings: Pick<
+    Settings,
+    'defaultQuality' | 'playsNext' | 'subtitleSize'
+  >
   readonly onChooseSimilar: (title: MediaItem) => void
   readonly onPlayNext: (episode: MediaItem, tracks: UsedTracks) => void
   readonly onClose: () => void
@@ -72,6 +76,7 @@ function PlayerScreen({
   item,
   versionId,
   tracksToKeep,
+  settings: { defaultQuality, playsNext, subtitleSize },
   onChooseSimilar,
   onPlayNext,
   onClose
@@ -83,8 +88,7 @@ function PlayerScreen({
   const playback = usePlayback(
     client,
     item,
-    versionId,
-    tracksToKeep,
+    { versionId, tracksToKeep, defaultQuality: qualityFor(defaultQuality) },
     showProblem
   )
   const { player, plan, seconds, playing, loading, hasEnded } = playback
@@ -126,6 +130,7 @@ function PlayerScreen({
   }
   const nextEpisode = useNextEpisode({
     hasNext: next !== null,
+    playsNext,
     segments,
     seconds,
     duration,
@@ -242,7 +247,7 @@ function PlayerScreen({
             controls.areShown && { bottom: controlsHeight + 50 }
           ]}
         >
-          <Text style={styles.subtitle}>{subtitleText}</Text>
+          <Subtitle text={subtitleText} size={subtitleSize} />
         </View>
       )}
       {controls.areShown && (
@@ -294,15 +299,6 @@ const styles = StyleSheet.create({
     bottom: 70,
     left: 160,
     alignItems: 'center'
-  },
-  subtitle: {
-    color: theme.text,
-    fontSize: 46,
-    textAlign: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 8,
-    borderRadius: 8,
-    backgroundColor: 'rgba(0, 0, 0, 0.55)'
   },
   centre: {
     position: 'absolute',

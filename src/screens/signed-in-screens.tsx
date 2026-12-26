@@ -10,10 +10,11 @@ import type { JellyfinClient } from '@/jellyfin/client.ts'
 import type { UsedTracks } from '@/jellyfin/kept-tracks.ts'
 import { isSeries, seriesOf } from '@/jellyfin/series.ts'
 import { rememberSimilar } from '@/jellyfin/similar.ts'
-import type { MediaItem } from '@/jellyfin/types.ts'
+import type { MediaItem, Session } from '@/jellyfin/types.ts'
 import { NOTHING_READ } from '@/library/library-state.ts'
 import type { MainScreen } from '@/main/main-screens.ts'
 import { NOTHING_SEARCHED } from '@/search/search-state.ts'
+import type { Settings } from '@/settings/settings.ts'
 
 import { FilmDetailsScreen } from './film-details-screen.tsx'
 import { HomeScreen } from './home-screen.tsx'
@@ -44,10 +45,21 @@ const detailsOf = (title: MediaItem): Screen => ({
 
 interface Props {
   readonly client: JellyfinClient
+  readonly account: Pick<Session, 'userName' | 'server'>
+  readonly settings: Settings
+  readonly onChangeSettings: (settings: Settings) => void
+  readonly onSignOut: () => void
   readonly onSignedOut: () => void
 }
 
-function SignedInScreens({ client, onSignedOut }: Props) {
+function SignedInScreens({
+  client,
+  account,
+  settings,
+  onChangeSettings,
+  onSignOut,
+  onSignedOut
+}: Props) {
   const {
     screen,
     depth,
@@ -99,7 +111,13 @@ function SignedInScreens({ client, onSignedOut }: Props) {
         )
       case 'settings':
         return (
-          <SettingsScreen navigation={navigation} onSignOut={onSignedOut} />
+          <SettingsScreen
+            navigation={navigation}
+            account={account}
+            settings={settings}
+            onChange={onChangeSettings}
+            onSignOut={onSignOut}
+          />
         )
       case 'library':
         return (
@@ -182,6 +200,7 @@ function SignedInScreens({ client, onSignedOut }: Props) {
               )
             }
             tracksToKeep={screen.tracksToKeep}
+            settings={settings}
             onPlayNext={(item, tracksToKeep) =>
               replaceScreen({ kind: 'player', item, tracksToKeep })
             }

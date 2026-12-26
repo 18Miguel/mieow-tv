@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+
+import { STRINGS } from '@/language/strings.ts'
+import { settingRows } from '@/settings/setting-rows.ts'
+import {
+  DEFAULT_SETTINGS,
+  type Settings,
+  languageIn,
+  settingsFrom
+} from '@/settings/settings.ts'
+
+const english = STRINGS['en-GB']
+
+const row = (name: string, settings: Settings = DEFAULT_SETTINGS) =>
+  settingRows(settings, english).find((each) => each.name === name)!
+
+const labels = (name: string) => row(name).options.map(({ label }) => label)
+
+test('the app follows the TV until the viewer chooses a language', () => {
+  assert.equal(languageIn(DEFAULT_SETTINGS, 'pt-PT'), 'pt-PT')
+  const chosen = row('language').choose('en-GB')
+  assert.equal(languageIn(chosen, 'pt-PT'), 'en-GB')
+  assert.equal(
+    languageIn(row('language', chosen).choose('tv'), 'pt-PT'),
+    'pt-PT'
+  )
+})
+
+test('each language is offered in its own name', () => {
+  assert.deepEqual(labels('language'), [
+    'TV’s language',
+    'English (GB)',
+    'Português (Portugal)'
+  ])
+})
+
+test('subtitles come in three sizes', () => {
+  assert.deepEqual(labels('subtitle-size'), ['Small', 'Medium', 'Large'])
+  assert.equal(row('subtitle-size').choose('large').subtitleSize, 'large')
+})
+
+test('the default quality has the names the player uses', () => {
+  assert.deepEqual(labels('default-quality'), [
+    'Original',
+    '4K',
+    '1080p',
+    '720p',
+    '480p'
+  ])
+  assert.equal(row('default-quality').current, 'original')
+  const chosen = row('default-quality').choose('720p')
+  assert.equal(row('default-quality', chosen).current, '720p')
+})
+
+test('playing the next episode by itself can be turned off and on', () => {
+  assert.equal(row('plays-next').current, 'on')
+  const off = row('plays-next').choose('off')
+  assert.equal(off.playsNext, false)
+  assert.equal(row('plays-next', off).choose('on').playsNext, true)
+})
+
+test('choosing one setting leaves the others as they were', () => {
+  const chosen = row('subtitle-size').choose('small')
+  assert.deepEqual(row('plays-next', chosen).choose('off'), {
+    ...DEFAULT_SETTINGS,
+    subtitleSize: 'small',
+    playsNext: false
+  })
+})
+
+test('saved choices come back after a restart', () => {
+  const chosen: Settings = {
+    language: 'pt-PT',
+    subtitleSize: 'large',
+    defaultQuality: '1080p',
+    playsNext: false
+  }
+  assert.deepEqual(settingsFrom(JSON.parse(JSON.stringify(chosen))), chosen)
+})
+
+test('an update that adds a setting keeps the choices already made', () => {
+  assert.deepEqual(settingsFrom({ language: 'pt-PT' }), {
+    ...DEFAULT_SETTINGS,
+    language: 'pt-PT'
+  })
+})
+
+test('a saved choice the app no longer knows goes back to the default', () => {
+  assert.deepEqual(
+    settingsFrom({
+      language: 'fr-FR',
+      subtitleSize: 'huge',
+      defaultQuality: '360p',
+      playsNext: 'yes'
+    }),
+    DEFAULT_SETTINGS
+  )
+  assert.deepEqual(settingsFrom(null), DEFAULT_SETTINGS)
+})

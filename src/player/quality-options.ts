@@ -32,6 +32,14 @@ function qualitiesBelow(pictureSize: Size): readonly Quality[] {
   return QUALITIES.filter((quality) => resolutionLines(quality) < lines)
 }
 
+function startingQuality(
+  preferred: Quality | null,
+  pictureSize: Size | null
+): Quality | null {
+  if (!preferred || !pictureSize) return null
+  return qualitiesBelow(pictureSize).includes(preferred) ? preferred : null
+}
+
 function withBitrate(
   name: string,
   bitrate: number | undefined,
@@ -48,4 +56,4 @@ function qualityFor(key: string): Quality | null {
   return QUALITIES.find((quality) => qualityKey(quality) === key) ?? null
 }
 
-export { qualityFor, qualityKey, qualityOptions }
+export { qualityFor, qualityKey, qualityOptions, startingQuality }

@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 
 import { JellyfinClient } from '@/jellyfin/client.ts'
-import { type UsedTracks, planKeepingTracks } from '@/jellyfin/kept-tracks.ts'
+import type { UsedTracks } from '@/jellyfin/kept-tracks.ts'
 import type { MediaStream } from '@/jellyfin/types.ts'
+import { planFirstStream } from '@/player/first-stream.ts'
 
 const realFetch = globalThis.fetch
 afterEach(() => {
@@ -57,7 +58,11 @@ async function planAfter(used: UsedTracks) {
     requests.push(JSON.parse(init.body as string))
     return new Response(JSON.stringify({ MediaSources: [source] }))
   }) as typeof fetch
-  const plan = await planKeepingTracks(client, 'next', used)
+  const plan = await planFirstStream(client, 'next', {
+    versionId: undefined,
+    tracksToKeep: used,
+    defaultQuality: null
+  })
   return {
     requests,
     audioIndex: plan.audioIndex,
