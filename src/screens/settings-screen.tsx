@@ -6,6 +6,7 @@ import { useStrings } from '@/language/language-context.ts'
 import { MainFrame } from '@/main/main-frame.tsx'
 import { NAV_BAR_BOTTOM } from '@/main/nav-bar.tsx'
 import type { MainNavigation } from '@/main/use-main-focus.ts'
+import { AboutApp } from '@/settings/about-app.tsx'
 import { SettingLine } from '@/settings/setting-line.tsx'
 import { SettingList } from '@/settings/setting-list.tsx'
 import { SettingPanel } from '@/settings/setting-panel.tsx'
@@ -119,6 +120,7 @@ function SettingsScreen({
             )}
           </View>
         </View>
+        <AboutApp />
       </MainFrame>
       {isAsking && (
         <Question
