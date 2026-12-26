@@ -4,13 +4,16 @@ import { type FontName, isFontName } from '@/ui/font.ts'
 
 const TV_LANGUAGE = 'tv'
 const SUBTITLE_SIZES = ['small', 'medium', 'large'] as const
+const SUBTITLE_DRAWERS = ['app', 'tv'] as const
 
 type SubtitleSize = (typeof SUBTITLE_SIZES)[number]
+type SubtitleDrawer = (typeof SUBTITLE_DRAWERS)[number]
 
 interface Settings {
   readonly language: Language | typeof TV_LANGUAGE
   readonly font: FontName
   readonly subtitleSize: SubtitleSize
+  readonly subtitlesDrawnBy: SubtitleDrawer
   readonly defaultQuality: string
   readonly playsNext: boolean
 }
@@ -23,6 +26,7 @@ const DEFAULT_SETTINGS: Settings = {
   language: TV_LANGUAGE,
   font: 'inter',
   subtitleSize: 'medium',
+  subtitlesDrawnBy: 'app',
   defaultQuality: qualityKey(null),
   playsNext: true
 }
@@ -32,6 +36,8 @@ const CHECKS: Checks = {
   font: isFontName,
   subtitleSize: (value): value is SubtitleSize =>
     SUBTITLE_SIZES.some((size) => size === value),
+  subtitlesDrawnBy: (value): value is SubtitleDrawer =>
+    SUBTITLE_DRAWERS.some((drawer) => drawer === value),
   defaultQuality: (value): value is string =>
     typeof value === 'string' && qualityKey(qualityFor(value)) === value,
   playsNext: (value) => typeof value === 'boolean'
@@ -54,6 +60,7 @@ function languageIn(
 
 export {
   DEFAULT_SETTINGS,
+  SUBTITLE_DRAWERS,
   SUBTITLE_SIZES,
   TV_LANGUAGE,
   languageIn,

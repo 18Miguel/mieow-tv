@@ -46,6 +46,13 @@ test('subtitles come in three sizes', () => {
   assert.equal(row('subtitle-size').choose('large').subtitleSize, 'large')
 })
 
+test('the app draws subtitles until the viewer chooses the TV', () => {
+  assert.deepEqual(labels('subtitles-drawn-by'), ['MiEOW TV', 'The TV'])
+  assert.equal(row('subtitles-drawn-by').current, 'app')
+  const chosen = row('subtitles-drawn-by').choose('tv')
+  assert.equal(chosen.subtitlesDrawnBy, 'tv')
+})
+
 test('the default quality has the names the player uses', () => {
   assert.deepEqual(labels('default-quality'), [
     'Original',
@@ -70,7 +77,13 @@ test('pressing OK on automatic play switches it, and other settings open their c
   assert.equal(row('plays-next').switched?.playsNext, false)
   const off = row('plays-next').choose('off')
   assert.equal(row('plays-next', off).switched?.playsNext, true)
-  for (const name of ['language', 'font', 'subtitle-size', 'default-quality'])
+  for (const name of [
+    'language',
+    'font',
+    'subtitle-size',
+    'subtitles-drawn-by',
+    'default-quality'
+  ])
     assert.equal(row(name).switched, null)
 })
 
@@ -78,7 +91,7 @@ test('each row shows the choice in use', () => {
   const chosen = row('subtitle-size').choose('large')
   assert.deepEqual(
     settingRows(chosen, english).map(({ value }) => value),
-    ['TV’s language', 'Inter', 'Large', 'Original', 'On']
+    ['TV’s language', 'Inter', 'Large', 'MiEOW TV', 'Original', 'On']
   )
 })
 
@@ -90,7 +103,10 @@ test('settings are listed as the look of the app, then playback', () => {
     ]),
     [
       ['General', ['language', 'font']],
-      ['Playback', ['subtitle-size', 'default-quality', 'plays-next']]
+      [
+        'Playback',
+        ['subtitle-size', 'subtitles-drawn-by', 'default-quality', 'plays-next']
+      ]
     ]
   )
 })
@@ -109,6 +125,7 @@ test('saved choices come back after a restart', () => {
     language: 'pt-PT',
     font: 'opendyslexic',
     subtitleSize: 'large',
+    subtitlesDrawnBy: 'tv',
     defaultQuality: '1080p',
     playsNext: false
   }
@@ -128,6 +145,7 @@ test('a saved choice the app no longer knows goes back to the default', () => {
       language: 'fr-FR',
       font: 'comic-sans',
       subtitleSize: 'huge',
+      subtitlesDrawnBy: 'radio',
       defaultQuality: '360p',
       playsNext: 'yes'
     }),

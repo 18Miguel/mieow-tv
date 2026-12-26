@@ -77,6 +77,7 @@ interface MediaStream {
   readonly DisplayTitle?: string
   readonly Language?: string
   readonly IsTextSubtitleStream?: boolean
+  readonly IsExternal?: boolean
   readonly Width?: number
   readonly Height?: number
   readonly Profile?: string

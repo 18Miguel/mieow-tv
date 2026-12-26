@@ -64,7 +64,7 @@ interface Props {
   readonly tracksToKeep: UsedTracks | undefined
   readonly settings: Pick<
     Settings,
-    'defaultQuality' | 'playsNext' | 'subtitleSize'
+    'defaultQuality' | 'playsNext' | 'subtitleSize' | 'subtitlesDrawnBy'
   >
   readonly onChooseSimilar: (title: MediaItem) => void
   readonly onPlayNext: (episode: MediaItem, tracks: UsedTracks) => void
@@ -76,7 +76,7 @@ function PlayerScreen({
   item,
   versionId,
   tracksToKeep,
-  settings: { defaultQuality, playsNext, subtitleSize },
+  settings: { defaultQuality, playsNext, subtitleSize, subtitlesDrawnBy },
   onChooseSimilar,
   onPlayNext,
   onClose
@@ -89,10 +89,11 @@ function PlayerScreen({
     client,
     item,
     { versionId, tracksToKeep, defaultQuality: qualityFor(defaultQuality) },
+    subtitlesDrawnBy === 'tv',
     showProblem
   )
   const { player, plan, seconds, playing, loading, hasEnded } = playback
-  const { play, pause, jump } = playback
+  const { play, pause, jump, tvDrawsSubtitle } = playback
   const subtitleText = useSubtitleText(
     client,
     item.Id,
@@ -240,7 +241,7 @@ function PlayerScreen({
           visible={!isPanelOpen}
         />
       )}
-      {subtitleText !== '' && (
+      {subtitleText !== '' && !tvDrawsSubtitle && (
         <View
           style={[
             styles.subtitles,

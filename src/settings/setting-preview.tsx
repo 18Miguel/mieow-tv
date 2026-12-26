@@ -33,6 +33,9 @@ function SettingPreview({ name, settings: { font, subtitleSize } }: Props) {
         <Subtitle text={strings.subtitleSample} size={subtitleSize} />
       </View>
     ),
+    'subtitles-drawn-by': (
+      <Icon name="subtitles" size={ICON_SIZE} color={theme.text} />
+    ),
     'default-quality': (
       <Icon name="quality" size={ICON_SIZE} color={theme.text} />
     ),

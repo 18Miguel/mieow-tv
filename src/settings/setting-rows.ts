@@ -6,7 +6,12 @@ import { resolutionName } from '@/player/resolution.ts'
 import { FONTS, FONT_NAMES } from '@/ui/font.ts'
 import type { Option } from '@/ui/option.ts'
 
-import { SUBTITLE_SIZES, type Settings, TV_LANGUAGE } from './settings.ts'
+import {
+  SUBTITLE_DRAWERS,
+  SUBTITLE_SIZES,
+  type Settings,
+  TV_LANGUAGE
+} from './settings.ts'
 
 const ON = 'on'
 const OFF = 'off'
@@ -15,6 +20,7 @@ type SettingName =
   | 'language'
   | 'font'
   | 'subtitle-size'
+  | 'subtitles-drawn-by'
   | 'default-quality'
   | 'plays-next'
 
@@ -74,6 +80,14 @@ function settingGroups(
     'subtitleSize',
     SUBTITLE_SIZES.map((size) => named(size, strings.subtitleSizes[size]))
   )
+  const subtitlesDrawnBy = row(
+    'subtitles-drawn-by',
+    strings.subtitlesDrawnBy,
+    'subtitlesDrawnBy',
+    SUBTITLE_DRAWERS.map((drawer) =>
+      named(drawer, strings.subtitleDrawers[drawer])
+    )
+  )
   const defaultQuality = row(
     'default-quality',
     strings.defaultQuality,
@@ -97,7 +111,7 @@ function settingGroups(
     { label: strings.generalSettings, rows: [language, font] },
     {
       label: strings.playbackSettings,
-      rows: [subtitleSize, defaultQuality, playsNext]
+      rows: [subtitleSize, subtitlesDrawnBy, defaultQuality, playsNext]
     }
   ]
 }

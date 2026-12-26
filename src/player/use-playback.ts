@@ -16,6 +16,7 @@ import { problemText } from '@/language/problem-text.ts'
 import { type FirstStreamOptions, planFirstStream } from './first-stream.ts'
 import { jumpTarget, settleDelay } from './jumps.ts'
 import { type StreamChange, chooseStream } from './stream-choice.ts'
+import { drawSubtitleOnTv } from './tv-subtitle.ts'
 
 const REPORT_EVERY_MS = 10_000
 
@@ -26,6 +27,7 @@ interface Playback {
   readonly playing: boolean
   readonly loading: boolean
   readonly hasEnded: boolean
+  readonly tvDrawsSubtitle: boolean
   readonly play: () => void
   readonly pause: () => void
   readonly jump: (by: number) => void
@@ -40,6 +42,7 @@ function usePlayback(
   client: JellyfinClient,
   item: Pick<MediaItem, 'Id' | 'UserData'>,
   firstStream: FirstStreamOptions,
+  prefersTvSubtitles: boolean,
   onProblem: (problem: string) => void
 ): Playback {
   const strings = useStrings()
@@ -53,6 +56,7 @@ function usePlayback(
   const [playing, setPlaying] = useState(false)
   const [loading, setLoading] = useState(true)
   const [hasEnded, setHasEnded] = useState(false)
+  const [tvDrawsSubtitle, setTvDrawsSubtitle] = useState(false)
   const active = useRef<PlaybackPlan | null>(null)
   const opening = useRef<StreamChoice | null>(null)
   const resumeAt = useRef(0)
@@ -169,8 +173,10 @@ function usePlayback(
     if (!current) return
     const chosen = chooseStream(current, opening.current, change)
     if (!chosen) return
-    if (chosen.showsSubtitleAtOnce)
+    if (chosen.showsSubtitleAtOnce) {
       follow({ ...current, subtitle: chosen.choice.subtitle })
+      if (prefersTvSubtitles) drawSubtitleOnTv(player, active.current)
+    }
     if (chosen.reopens) void open(position.current, chosen.choice)
     else report('progress')
   }
@@ -189,9 +195,14 @@ function usePlayback(
         const track = wanted == null ? undefined : availableAudioTracks[wanted]
         if (track && track.id !== player.audioTrack?.id)
           player.audioTrack = track
+        setTvDrawsSubtitle(false)
+        if (prefersTvSubtitles) drawSubtitleOnTv(player, active.current)
         if (resumeAt.current > 0) player.currentTime = resumeAt.current
         resumeAt.current = 0
       }),
+      player.addListener('subtitleTrackChange', ({ subtitleTrack }) =>
+        setTvDrawsSubtitle(subtitleTrack != null)
+      ),
       player.addListener('timeUpdate', ({ currentTime }) => {
         const isSettled = resumeAt.current === 0 && settling.current === null
         if (isSettled) moveTo(currentTime)
@@ -236,6 +247,7 @@ function usePlayback(
     playing,
     loading,
     hasEnded,
+    tvDrawsSubtitle,
     play,
     pause,
     jump,

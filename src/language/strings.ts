@@ -22,6 +22,8 @@ const english = {
     language: 'The language of the app.',
     font: 'MiEOW Reading is based on OpenDyslexic. Its heavier, more distinct letters are easier to read for some people.',
     'subtitle-size': 'How large subtitles are on films and episodes.',
+    'subtitles-drawn-by':
+      'The TV draws them in its own style, without your font and size. MiEOW TV still draws the ones the TV cannot.',
     'default-quality':
       'The highest quality a video starts in. You can still change it while watching.',
     'plays-next': 'When an episode ends, the next one starts by itself.'
@@ -33,6 +35,8 @@ const english = {
   font: 'Font',
   subtitleSize: 'Subtitle size',
   subtitleSizes: { small: 'Small', medium: 'Medium', large: 'Large' },
+  subtitlesDrawnBy: 'Subtitles drawn by',
+  subtitleDrawers: { app: 'MiEOW TV', tv: 'The TV' },
   subtitleSample: 'This is how subtitles will look.',
   defaultQuality: 'Default quality',
   playNextAutomatically: 'Play next episode automatically',
@@ -222,6 +226,8 @@ const portuguese: Strings = {
     language: 'O idioma da aplicação.',
     font: 'A MiEOW Reading baseia-se na OpenDyslexic. As letras, mais pesadas e distintas, são mais fáceis de ler para algumas pessoas.',
     'subtitle-size': 'O tamanho das legendas nos filmes e episódios.',
+    'subtitles-drawn-by':
+      'A TV desenha-as no seu próprio estilo, sem o seu tipo de letra e tamanho. A MiEOW TV continua a desenhar as que a TV não consegue.',
     'default-quality':
       'A qualidade máxima com que um vídeo começa. Pode mudá-la enquanto vê.',
     'plays-next': 'Quando um episódio termina, o seguinte começa sozinho.'
@@ -233,6 +239,8 @@ const portuguese: Strings = {
   font: 'Tipo de letra',
   subtitleSize: 'Tamanho das legendas',
   subtitleSizes: { small: 'Pequeno', medium: 'Médio', large: 'Grande' },
+  subtitlesDrawnBy: 'Legendas desenhadas por',
+  subtitleDrawers: { app: 'MiEOW TV', tv: 'TV' },
   subtitleSample: 'É este o aspeto das legendas.',
   defaultQuality: 'Qualidade predefinida',
   playNextAutomatically: 'Próximo episódio automático',
