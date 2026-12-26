@@ -112,6 +112,7 @@ function SignedInScreens({
       case 'settings':
         return (
           <SettingsScreen
+            client={client}
             navigation={navigation}
             account={account}
             settings={settings}

@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native'
 
+import type { JellyfinClient } from '@/jellyfin/client.ts'
 import type { Session } from '@/jellyfin/types.ts'
 import { useStrings } from '@/language/language-context.ts'
 import { MainFrame } from '@/main/main-frame.tsx'
@@ -11,6 +12,7 @@ import { SettingPanel } from '@/settings/setting-panel.tsx'
 import { SettingPreview } from '@/settings/setting-preview.tsx'
 import { settingGroups } from '@/settings/setting-rows.ts'
 import type { Settings } from '@/settings/settings.ts'
+import { useProfilePicture } from '@/settings/use-profile-picture.ts'
 import { SIGN_OUT, useSettingsFocus } from '@/settings/use-settings-focus.ts'
 import { Portrait } from '@/ui/portrait.tsx'
 import { Question } from '@/ui/question.tsx'
@@ -18,6 +20,7 @@ import { Question } from '@/ui/question.tsx'
 const PORTRAIT_SIZE = 200
 
 interface Props {
+  readonly client: JellyfinClient
   readonly navigation: MainNavigation
   readonly account: Pick<Session, 'userName' | 'server'>
   readonly settings: Settings
@@ -26,6 +29,7 @@ interface Props {
 }
 
 function SettingsScreen({
+  client,
   navigation,
   account: { userName, server },
   settings,
@@ -33,6 +37,7 @@ function SettingsScreen({
   onSignOut
 }: Props) {
   const strings = useStrings()
+  const profilePicture = useProfilePicture(client)
   const groups = settingGroups(settings, strings)
   const {
     row,
@@ -56,7 +61,11 @@ function SettingsScreen({
         <View style={styles.content}>
           {isOnSignOut || !row ? (
             <SettingPanel title={userName} note={server}>
-              <Portrait size={PORTRAIT_SIZE} name={userName} uri={null} />
+              <Portrait
+                size={PORTRAIT_SIZE}
+                name={userName}
+                uri={profilePicture}
+              />
             </SettingPanel>
           ) : (
             <SettingPanel

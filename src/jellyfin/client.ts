@@ -403,6 +403,16 @@ class JellyfinClient {
     return this.imageUrl(Id, 'Primary', PrimaryImageTag, height)
   }
 
+  async profilePictureUrl(): Promise<string | null> {
+    const { userId } = this.signedIn()
+    const { PrimaryImageTag } = await this.json<
+      Pick<Person, 'PrimaryImageTag'>
+    >('GET', '/Users/Me')
+    if (!PrimaryImageTag) return null
+    const query = new URLSearchParams({ userId, tag: PrimaryImageTag })
+    return `${this.server}/UserImage?${query.toString()}`
+  }
+
   logoUrl(
     {
       Id,

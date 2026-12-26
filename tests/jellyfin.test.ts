@@ -461,3 +461,13 @@ test('signing out ends the session on the server once progress is saved', async 
   )
   assert.match(calls[1]!.headers['Authorization']!, /Token="tok"/)
 })
+
+test('the viewer has the profile picture set on the server, if any', async () => {
+  const calls = answer({ PrimaryImageTag: 'a b' }, {})
+  assert.equal(
+    await client.profilePictureUrl(),
+    'http://tv/UserImage?userId=u1&tag=a+b'
+  )
+  assert.equal(calls[0]?.url, 'http://tv/Users/Me')
+  assert.equal(await client.profilePictureUrl(), null)
+})
