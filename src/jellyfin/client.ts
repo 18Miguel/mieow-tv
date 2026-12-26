@@ -145,6 +145,24 @@ export class JellyfinClient {
     return result.Items ?? []
   }
 
+  item(itemId: string): Promise<MediaItem> {
+    const { userId } = this.#signedIn()
+    return this.#json('GET', `/Items/${itemId}?userId=${userId}`)
+  }
+
+  trickplaySheetUrl(
+    itemId: string,
+    sourceId: string,
+    width: number,
+    sheet: number
+  ): string {
+    const query = new URLSearchParams({
+      MediaSourceId: sourceId,
+      ApiKey: this.#signedIn().token
+    })
+    return `${this.server}/Videos/${itemId}/Trickplay/${width}/${sheet}.jpg?${query.toString()}`
+  }
+
   posterUrl(item: MediaItem, height: number): string | null {
     const tag = item.ImageTags?.Primary
     if (!tag) return null

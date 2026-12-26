@@ -16,6 +16,7 @@ import { useAwakeWhile } from '@/player/use-awake-while.ts'
 import { useControls } from '@/player/use-controls.ts'
 import { usePlayback } from '@/player/use-playback.ts'
 import { useSubtitleText } from '@/player/use-subtitle-text.ts'
+import { useTrickplay } from '@/player/use-trickplay.ts'
 import { Chip } from '@/ui/chip.tsx'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
@@ -48,6 +49,7 @@ export function PlayerScreen({ client, item, onClose }: Props) {
     seconds,
     showProblem
   )
+  const trickplay = useTrickplay(client, item.Id, plan?.sourceId)
   const isLoadingLong = useLasting(loading, LOADING_SHOWN_AFTER_MS)
   const controls = useControls(playing)
   useAwakeWhile(playing)
@@ -110,12 +112,10 @@ export function PlayerScreen({ client, item, onClose }: Props) {
           duration={secondsFromTicks(item.RunTimeTicks)}
           audio={audio}
           subtitles={subtitles}
-          onTimeline={{
-            select: togglePlay,
-            left: jumpBack,
-            right: jumpForward,
-            up: controls.hide
-          }}
+          trickplay={trickplay}
+          onTogglePlay={togglePlay}
+          onSeek={playback.seekTo}
+          onHide={controls.hide}
         />
       )}
       {jumped !== null && !controls.areShown && (

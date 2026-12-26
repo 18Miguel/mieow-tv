@@ -1,25 +1,39 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Animated, StyleSheet, View } from 'react-native'
 
+import type { Trickplay } from '@/jellyfin/trickplay.ts'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
 
+import { ScrubPreview } from './scrub-preview.tsx'
+import type { Scrub } from './scrub.ts'
 import { timelineTimes } from './timeline-times.ts'
+import { useGlide } from './use-glide.ts'
 
 const MARKER = { width: 6, height: 28 }
-const GLIDE_MS = 160
 
 interface Props {
   readonly seconds: number
   readonly duration: number | null
   readonly focused: boolean
+  readonly scrub: Scrub | null
+  readonly trickplay: Trickplay | null
 }
 
-export function Timeline({ seconds, duration, focused }: Props) {
+export function Timeline({
+  seconds,
+  duration,
+  focused,
+  scrub,
+  trickplay
+}: Props) {
   const { elapsed, remaining, playedFraction } = timelineTimes(
     seconds,
     duration
   )
+  const markerFraction = scrub
+    ? timelineTimes(scrub.target, duration).playedFraction
+    : playedFraction
   const [width, setWidth] = useState(0)
 
   return (
@@ -32,7 +46,16 @@ export function Timeline({ seconds, duration, focused }: Props) {
           <Line
             width={width}
             played={playedFraction * width}
+            marker={markerFraction * width}
             focused={focused}
+          />
+        )}
+        {width > 0 && scrub && (
+          <ScrubPreview
+            scrub={scrub}
+            trickplay={trickplay}
+            marker={markerFraction * width}
+            timelineWidth={width}
           />
         )}
       </View>
@@ -47,11 +70,13 @@ export function Timeline({ seconds, duration, focused }: Props) {
 interface LineProps {
   readonly width: number
   readonly played: number
+  readonly marker: number
   readonly focused: boolean
 }
 
-function Line({ width, played, focused }: LineProps) {
-  const transform = [{ translateX: useGlide(played) }]
+function Line({ width, played, marker, focused }: LineProps) {
+  const playedTo = [{ translateX: useGlide(played) }]
+  const markerAt = [{ translateX: useGlide(marker) }]
   return (
     <>
       <View style={styles.bar}>
@@ -59,29 +84,15 @@ function Line({ width, played, focused }: LineProps) {
           style={[
             styles.played,
             focused && styles.focusedPlayed,
-            { width, left: -width, transform }
+            { width, left: -width, transform: playedTo }
           ]}
         />
       </View>
-      {focused && <Animated.View style={[styles.marker, { transform }]} />}
+      {focused && (
+        <Animated.View style={[styles.marker, { transform: markerAt }]} />
+      )}
     </>
   )
-}
-
-function useGlide(to: number): Animated.Value {
-  const [value] = useState(() => new Animated.Value(to))
-
-  useEffect(() => {
-    const glide = Animated.timing(value, {
-      toValue: to,
-      duration: GLIDE_MS,
-      useNativeDriver: true
-    })
-    glide.start()
-    return () => glide.stop()
-  }, [value, to])
-
-  return value
 }
 
 const styles = StyleSheet.create({

@@ -4,6 +4,7 @@ import { type FocusGroup, startingAt } from '@/focus/moves.ts'
 import { useFocus } from '@/focus/use-focus.ts'
 import { useLayer } from '@/focus/use-layer.ts'
 import { usePressHandler } from '@/focus/use-press-handler.ts'
+import type { Trickplay } from '@/jellyfin/trickplay.ts'
 import { useStrings } from '@/language/language-context.ts'
 import { Button } from '@/ui/button.tsx'
 import { Text } from '@/ui/text.tsx'
@@ -13,6 +14,7 @@ import { Timeline } from './timeline.tsx'
 import { TrackMenu } from './track-menu.tsx'
 import type { Option } from './track-options.ts'
 import { CONTROLS_LAYER } from './use-controls.ts'
+import { useScrub } from './use-scrub.ts'
 
 export const CONTROLS_HEIGHT = 240
 
@@ -42,15 +44,16 @@ export interface Tracks {
   readonly onChoose: (key: string) => void
 }
 
-type TimelineKey = 'select' | 'left' | 'right' | 'up'
-
 interface Props {
   readonly title: string
   readonly seconds: number
   readonly duration: number | null
   readonly audio: Tracks
   readonly subtitles: Tracks
-  readonly onTimeline: Readonly<Record<TimelineKey, () => void>>
+  readonly trickplay: Trickplay | null
+  readonly onTogglePlay: () => void
+  readonly onSeek: (seconds: number) => void
+  readonly onHide: () => void
 }
 
 export function Controls({
@@ -59,27 +62,41 @@ export function Controls({
   duration,
   audio,
   subtitles,
-  onTimeline
+  trickplay,
+  onTogglePlay,
+  onSeek,
+  onHide
 }: Props) {
   const strings = useStrings()
   const audioMenu = useTrackMenu(AUDIO_TRACKS, audio)
   const subtitlesMenu = useTrackMenu(SUBTITLES, subtitles)
   const presses: Readonly<Partial<Record<string, () => void>>> = {
-    [TIMELINE]: onTimeline.select,
+    [TIMELINE]: onTogglePlay,
     [AUDIO_TRACKS]: audioMenu.open,
     [SUBTITLES]: subtitlesMenu.open
   }
-  const { isFocused } = useFocus({
+  const { isFocused, moveTo } = useFocus({
     group: GROUP,
     layer: CONTROLS_LAYER,
     onSelect: ({ item }) => presses[item]?.()
   })
 
+  const isTimelineFocused = isFocused(COLUMN, TIMELINE)
+  const { scrub, cancel } = useScrub({
+    seconds,
+    duration,
+    canStart: isTimelineFocused,
+    onConfirm: onSeek
+  })
+
+  const leaveScrubDownwards = () => {
+    cancel()
+    moveTo('down')
+  }
+
   usePressHandler((key) => {
-    if (!isFocused(COLUMN, TIMELINE)) return
-    if (key === 'left') onTimeline.left()
-    if (key === 'right') onTimeline.right()
-    if (key === 'up') onTimeline.up()
+    if (key === 'up' && (isTimelineFocused || scrub)) onHide()
+    if (key === 'down' && scrub) leaveScrubDownwards()
   })
 
   return (
@@ -91,7 +108,9 @@ export function Controls({
         <Timeline
           seconds={seconds}
           duration={duration}
-          focused={isFocused(COLUMN, TIMELINE)}
+          focused={isTimelineFocused || scrub !== null}
+          scrub={scrub}
+          trickplay={trickplay}
         />
         <View style={styles.buttons}>
           <View>

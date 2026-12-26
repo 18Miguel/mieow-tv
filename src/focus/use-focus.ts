@@ -56,6 +56,7 @@ export function useFocus({ group, layer = SCREEN_LAYER, onSelect }: Options) {
 
   return {
     focused,
+    moveTo,
     isFocused: (groupName: string, item: string) =>
       holdsFocus && focused?.group === groupName && focused.item === item
   }

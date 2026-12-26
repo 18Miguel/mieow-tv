@@ -6,8 +6,14 @@ interface KeyEvent {
 const HOLD_STARTED = 0
 
 export function pressFrom(event: KeyEvent): string | null {
-  const held = /^long([A-Z].*)$/.exec(event.eventType)?.[1]
-  if (held === undefined) return event.eventType
-  if (event.eventKeyAction !== HOLD_STARTED) return null
-  return held.charAt(0).toLowerCase() + held.slice(1)
+  return longKey(event) === null ? event.eventType : heldKeyFrom(event)
+}
+
+export function heldKeyFrom(event: KeyEvent): string | null {
+  return event.eventKeyAction === HOLD_STARTED ? longKey(event) : null
+}
+
+function longKey({ eventType }: KeyEvent): string | null {
+  const key = /^long([A-Z].*)$/.exec(eventType)?.[1]
+  return key === undefined ? null : key.charAt(0).toLowerCase() + key.slice(1)
 }

@@ -12,6 +12,18 @@ export interface MediaItem {
   readonly RunTimeTicks?: number
   readonly ImageTags?: { readonly Primary?: string }
   readonly UserData?: { readonly PlaybackPositionTicks?: number }
+  readonly Trickplay?: Readonly<
+    Record<string, Readonly<Record<string, TrickplayInfo>>>
+  >
+}
+
+export interface TrickplayInfo {
+  readonly Width: number
+  readonly Height: number
+  readonly TileWidth: number
+  readonly TileHeight: number
+  readonly ThumbnailCount: number
+  readonly Interval: number
 }
 
 export interface MediaStream {

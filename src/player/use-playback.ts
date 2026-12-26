@@ -25,7 +25,8 @@ export interface Playback {
   readonly loading: boolean
   readonly play: () => void
   readonly pause: () => void
-  readonly jump: (seconds: number) => void
+  readonly jump: (by: number) => void
+  readonly seekTo: (seconds: number) => void
   readonly chooseAudio: (index: number) => void
   readonly chooseSubtitle: (subtitle: MediaStream | null) => void
 }
@@ -64,6 +65,11 @@ export function usePlayback(
     setSeconds(next)
   }
 
+  const cancelSeek = () => {
+    if (settling.current) clearTimeout(settling.current)
+    settling.current = null
+  }
+
   const report = (event: 'start' | 'progress' | 'stop') => {
     const current = active.current
     if (!current) return
@@ -87,13 +93,14 @@ export function usePlayback(
   const open = async (from: number, choice?: TrackChoice) => {
     const id = ++request.current
     setLoading(true)
+    moveTo(from)
     try {
       const next = await planPlayback(client, item.Id, choice)
       if (id !== request.current) return
       if (active.current) report('stop')
       follow(next)
-      resumeAt.current = from
-      moveTo(from)
+      cancelSeek()
+      resumeAt.current = position.current
       console.log(
         `[player] ${next.method}, audio ${next.audioIndex ?? 'default'}`
       )
@@ -118,22 +125,24 @@ export function usePlayback(
     player.pause()
   }
 
-  const jump = (by: number) => {
-    if (resumeAt.current > 0) {
-      resumeAt.current = Math.max(0, resumeAt.current + by)
-      return moveTo(resumeAt.current)
-    }
-    const target = jumpTarget(position.current, by, player.duration)
+  const seekTo = (target: number) => {
     moveTo(target)
+    if (resumeAt.current > 0) {
+      resumeAt.current = target
+      return
+    }
     const sinceLastSeek =
       soughtAt.current === null ? null : Date.now() - soughtAt.current
-    if (settling.current) clearTimeout(settling.current)
+    cancelSeek()
     settling.current = setTimeout(() => {
       settling.current = null
       soughtAt.current = Date.now()
       player.currentTime = target
     }, settleDelay(sinceLastSeek))
   }
+
+  const jump = (by: number) =>
+    seekTo(jumpTarget(position.current, by, player.duration))
 
   const chooseAudio = (audioIndex: number) => {
     const current = active.current
@@ -186,7 +195,7 @@ export function usePlayback(
     return () => {
       request.current++
       clearInterval(timer)
-      if (settling.current) clearTimeout(settling.current)
+      cancelSeek()
       for (const subscription of subscriptions) subscription.remove()
       report('stop')
       player.release()
@@ -202,6 +211,7 @@ export function usePlayback(
     play,
     pause,
     jump,
+    seekTo,
     chooseAudio,
     chooseSubtitle
   }

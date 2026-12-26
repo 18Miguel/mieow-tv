@@ -11,7 +11,8 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 - A menu opens with `useLayer` and passes the same name to `useFocus` as `layer`. It holds focus until it closes.
 - `useScreenStack` is the only listener for Back: it closes the top layer, then the top screen, and lets the TV close the app when neither is left.
 - `usePressHandler` is for keys that do not move focus, such as Play/Pause. It hears every key, even under an open layer.
-- **A quick press can arrive as a long one.** The package decides after 300 ms on the thread that also seeks and draws, so a busy moment turns `right` into `longRight`. `usePressHandler` counts both as one press; use `useTVEventHandler` directly only to act on holding.
+- **A quick press can arrive as a long one.** The package decides after 300 ms on the thread that also seeks and draws, so a busy moment turns `right` into `longRight`. `usePressHandler` counts both as one press.
+- **A held key sends nothing between its start and its release.** `useHeldKey` says which key is down, and whoever acts on holding runs a timer. Work out the distance from the time held, not from the number of ticks, so a busy moment does not slow it down.
 
 ## Playback
 
@@ -26,6 +27,12 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 - **Jellyfin ignores a chosen audio or subtitle track unless the request names its media source** (`MediaSourceId`). A request without any choice returns the tracks the user's Jellyfin settings pick, so the first one sends none.
 - **DTS, TrueHD and FLAC are transcoded**: the TV cannot decode them. `src/jellyfin/device-profile.ts` tells the server what the TV plays.
 - **Dolby Vision is not supported.** Files with an HDR10, HLG or SDR fallback are sent as they are. Jellyfin calls the ones without a fallback `DOVI` (profile 5, and AV1 profile 10.0), and only those are converted.
+
+## Trickplay
+
+- **`expo-image` sends no headers here**, so the address of a sheet carries the token, like a stream's.
+- **A new `source` hides the picture until it is decoded**, and `Image.prefetch` only downloads. So the next sheet is mounted ahead, invisible, and each sheet keeps its own `Image`.
+- A sheet of 10 by 10 pictures at 320 pixels wide takes about 23 MB once decoded. Keep no more than two, and prefer the 320-pixel ones.
 
 ## Language and font
 
