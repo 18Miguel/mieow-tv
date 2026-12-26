@@ -198,6 +198,22 @@ class JellyfinClient {
     })
   }
 
+  titlesWith(personId: string): Promise<readonly MediaItem[]> {
+    return this.items('/Items', {
+      personIds: personId,
+      includeItemTypes: 'Movie,Series',
+      recursive: 'true',
+      sortBy: 'PremiereDate',
+      sortOrder: 'Descending'
+    })
+  }
+
+  async titlesById(ids: readonly string[]): Promise<readonly MediaItem[]> {
+    if (ids.length === 0) return []
+    const titles = await this.items('/Items', { ids: ids.join(',') })
+    return ids.flatMap((id) => titles.filter(({ Id }) => Id === id))
+  }
+
   async nextUp(seriesId: string): Promise<MediaItem | null> {
     const [next] = await this.items('/Shows/NextUp', { seriesId, limit: '1' })
     return next ?? null

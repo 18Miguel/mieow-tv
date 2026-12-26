@@ -1,6 +1,5 @@
 import { StyleSheet, View } from 'react-native'
 
-import type { FocusGroup } from '@/focus/moves.ts'
 import { progressOf } from '@/jellyfin/progress.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { useFormats, useStrings } from '@/language/language-context.ts'
@@ -10,13 +9,9 @@ import { ProgressBar } from '@/ui/progress-bar.tsx'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
 
+import { BUTTONS, FAVOURITE, MAIN, MORE } from './details-rows.ts'
 import { mainLabel } from './main-label.ts'
 import type { More } from './use-more-menu.tsx'
-
-const BUTTONS = 'details-buttons'
-const MAIN = 'main'
-const FAVOURITE = 'favourite'
-const MORE = 'more'
 
 interface Props {
   readonly video: MediaItem | null
@@ -71,14 +66,6 @@ function DetailsButtons({ video, isFavourite, isFocused, more }: Props) {
   )
 }
 
-function buttonRow(canPlay: boolean): FocusGroup {
-  return {
-    kind: 'row',
-    name: BUTTONS,
-    children: canPlay ? [MAIN, FAVOURITE, MORE] : [FAVOURITE, MORE]
-  }
-}
-
 const styles = StyleSheet.create({
   progress: {
     flexDirection: 'row',
@@ -97,4 +84,4 @@ const styles = StyleSheet.create({
   }
 })
 
-export { DetailsButtons, FAVOURITE, MAIN, MORE, buttonRow }
+export { DetailsButtons }

@@ -96,6 +96,8 @@ const english = {
   position: 'Position',
   playFromBeginning: 'Play from beginning',
   similarTitles: 'Similar titles',
+  cast: 'Cast',
+  noTitlesWithPerson: 'Nothing with this person in the library.',
   conversionReasons: {
     ContainerNotSupported: 'The container is not supported',
     VideoCodecNotSupported: 'The video codec is not supported',
@@ -234,6 +236,8 @@ const portuguese: Strings = {
   position: 'Posição',
   playFromBeginning: 'Reproduzir do início',
   similarTitles: 'Títulos semelhantes',
+  cast: 'Elenco',
+  noTitlesWithPerson: 'Não há nada com esta pessoa na biblioteca.',
   conversionReasons: {
     ContainerNotSupported: 'O contentor não é suportado',
     VideoCodecNotSupported: 'O codec de vídeo não é suportado',

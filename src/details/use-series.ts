@@ -3,8 +3,7 @@ import { useCallback } from 'react'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
 import { type SeriesReader, seasonsOf, videoToPlay } from '@/jellyfin/series.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
-
-import { useLoaded } from './use-loaded.ts'
+import { useLoaded } from '@/titles/use-loaded.ts'
 
 interface SeriesDetails {
   readonly series: MediaItem

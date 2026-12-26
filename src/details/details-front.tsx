@@ -9,6 +9,7 @@ import { theme } from '@/ui/theme.ts'
 
 import { ButtonsSkeleton, TextsSkeleton } from './details-skeletons.tsx'
 import { factsAbout } from './facts.ts'
+import { BUTTONS_BOTTOM } from './row-scroll.ts'
 import { LOGO, TitleLogo } from './title-logo.tsx'
 
 const OVERVIEW_LINES = 5
@@ -18,7 +19,6 @@ interface Props {
   readonly title: MediaItem
   readonly versionName?: string | null
   readonly isLoading: boolean
-  readonly bottom?: number
   readonly children: ReactNode
 }
 
@@ -27,7 +27,6 @@ function DetailsFront({
   title,
   versionName = null,
   isLoading,
-  bottom = 60,
   children
 }: Props) {
   const { height } = useWindowDimensions()
@@ -36,7 +35,7 @@ function DetailsFront({
     ...(versionName === null ? [] : [versionName])
   ]
   return (
-    <View style={[styles.front, { height, paddingBottom: bottom }]}>
+    <View style={[styles.front, { height }]}>
       <View style={styles.header}>
         <TitleLogo
           name={title.Name}
@@ -72,7 +71,8 @@ function Texts({ Genres, Overview }: Pick<MediaItem, 'Genres' | 'Overview'>) {
 const styles = StyleSheet.create({
   front: {
     justifyContent: 'flex-end',
-    paddingHorizontal: 80
+    paddingHorizontal: 80,
+    paddingBottom: BUTTONS_BOTTOM
   },
   header: { width: 1100, gap: 14 },
   facts: { color: theme.text, fontSize: 28, fontWeight: '600' },

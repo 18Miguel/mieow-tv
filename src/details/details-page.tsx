@@ -1,34 +1,93 @@
 import type { ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 
+import { rowOf } from '@/focus/row-of.ts'
+import { usePlaces } from '@/focus/use-places.ts'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
+import { DownHint } from '@/ui/down-hint.tsx'
 import { Notice } from '@/ui/notice.tsx'
 
 import { BACKDROP_HEIGHT, Backdrop } from './backdrop.tsx'
+import { CastRow } from './cast-row.tsx'
+import { CAST, SIMILAR, castRow, episodeRow } from './details-rows.ts'
+import { type Row, RowList, RowListSkeleton } from './row-list.tsx'
+import { scrolledBy } from './row-scroll.ts'
+import { ScrollTrack } from './scroll-track.tsx'
+import { SeasonRow } from './season-row.tsx'
+import { SimilarRow } from './similar-row.tsx'
+import type { DetailsRows } from './use-details-rows.ts'
+
+const HINT_HEIGHT = 52
 
 interface Props {
-  readonly client: Pick<JellyfinClient, 'backdropUrl'>
+  readonly client: Pick<
+    JellyfinClient,
+    'backdropUrl' | 'posterUrl' | 'landscapeUrl'
+  >
   readonly title: MediaItem
-  readonly dimmed?: boolean
+  readonly below: DetailsRows
   readonly problem: string | null
   readonly children: ReactNode
 }
 
-function DetailsPage({
-  client,
-  title,
-  dimmed = false,
-  problem,
-  children
-}: Props) {
+function DetailsPage({ client, title, below, problem, children }: Props) {
+  const { keptIn } = usePlaces()
+  const { rows, names, startsAt, focused, currentRow, isBelow } = below
+  const focusedIn = (row: string) =>
+    focused?.group === row ? focused.item : null
+
+  const contents: Readonly<Record<string, ReactNode>> = {
+    ...Object.fromEntries(
+      rows.seasons.map((season) => [
+        season.season.Id,
+        <SeasonRow
+          key={season.season.Id}
+          client={client}
+          season={season}
+          current={keptIn(episodeRow(season, startsAt))}
+          focused={focusedIn(season.season.Id)}
+        />
+      ])
+    ),
+    [CAST]: (
+      <CastRow
+        cast={rows.cast}
+        current={keptIn(castRow(rows.cast))}
+        focused={focusedIn(CAST)}
+      />
+    ),
+    [SIMILAR]: (
+      <SimilarRow
+        client={client}
+        titles={rows.similar}
+        current={keptIn(rowOf(SIMILAR, rows.similar))}
+        focused={focusedIn(SIMILAR)}
+      />
+    )
+  }
+  const shown = names.map((name): Row => ({ name, content: contents[name] }))
+
   return (
     <View style={styles.page}>
       <Backdrop
         url={client.backdropUrl(title, BACKDROP_HEIGHT)}
-        dimmed={dimmed}
+        dimmed={isBelow}
       />
-      {children}
+      <ScrollTrack
+        key={below.isReturning ? 'returning' : 'settled'}
+        scrolledBy={scrolledBy(isBelow ? currentRow : null)}
+      >
+        {children}
+        {below.isLoadingRows ? (
+          <RowListSkeleton />
+        ) : (
+          <RowList rows={shown} current={currentRow} />
+        )}
+      </ScrollTrack>
+      {names.length > 0 && !isBelow && (
+        <DownHint height={HINT_HEIGHT} opensNext />
+      )}
       {problem !== null && <Notice text={problem} />}
     </View>
   )

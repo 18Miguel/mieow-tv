@@ -2,7 +2,10 @@ import { isWatched, playedFractionOf } from '@/jellyfin/progress.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import type { PosterItem } from '@/ui/poster-row.tsx'
 
-function posterItem(title: MediaItem, uri: string | null): PosterItem {
+function posterItem(
+  title: Pick<MediaItem, 'Id' | 'Name' | 'RunTimeTicks' | 'UserData'>,
+  uri: string | null
+): PosterItem {
   return {
     id: title.Id,
     name: title.Name,

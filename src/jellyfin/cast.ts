@@ -30,4 +30,6 @@ function castOf(
     }))
 }
 
-export { castOf, type CastMember }
+type CastPerson = Pick<CastMember, 'id' | 'name'>
+
+export { castOf, type CastMember, type CastPerson }

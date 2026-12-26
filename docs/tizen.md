@@ -42,7 +42,7 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 
 ## Lists
 
-- **The series page is one column moved with `translateY`**, a season at a time, so the focus stays at one height. `season-scroll.ts` has the measures: a change to a row's or a button's height belongs there too. Only the seasons near the focus are drawn.
+- **Details is one column moved with `translateY`**, a row at a time (seasons, cast, similar titles), so the focus stays at one height. `row-scroll.ts` has the measures: a change to a row's or a button's height belongs there too. Only the rows near the focus are drawn.
 - **Lists keep one screen ready on each side** (`windowSize` in `scrolling-row.tsx`). The default keeps ten, and a long series would decode every episode's picture.
 
 ## Pictures
@@ -60,7 +60,7 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 
 ## Similar titles
 
-- **Jellyfin picks similar titles at random** among those sharing a genre or tag, so the player asks once per title. For an episode it returns nothing: ask with the series' id.
+- **Jellyfin picks similar titles at random** among those sharing a genre or tag, so the player asks once per title, and Details remembers which ones it got (`similar.ts`), or Back would return to a row without the title the viewer opened. For an episode it returns nothing: ask with the series' id.
 
 ## Language and font
 
