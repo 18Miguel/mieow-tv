@@ -99,3 +99,23 @@ _Avoid_: Explore, Seerr tab
 **Request**:
 Asking Seerr to add a film, or chosen seasons of a series, to the library.
 _Avoid_: Download, order
+
+**Brand logo**:
+MiEOW TV's own mark: the symbol together with the lettering.
+_Avoid_: Logo alone, wordmark, banner
+
+**Symbol**:
+The paw in the brand logo, which also stands alone as the app's icon.
+_Avoid_: Mascot, emblem
+
+**Lettering**:
+The drawn name "MiEOW TV" in the brand logo. It is a picture, so it does not follow the font the viewer chose.
+_Avoid_: Wordmark, title
+
+**Title logo**:
+A title's own name as artwork from the Jellyfin server, shown in place of its name in text.
+_Avoid_: Logo alone, brand logo
+
+**Accent**:
+The pink that marks what belongs to MiEOW TV or to the viewer: the symbol and a favourite's heart. It never marks focus, which is white.
+_Avoid_: Highlight, theme colour
