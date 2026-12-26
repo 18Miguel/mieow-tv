@@ -25,7 +25,7 @@ interface Props {
   readonly onSignedIn: (session: Session) => void
 }
 
-export function SignInScreen({ deviceId, onSignedIn }: Props) {
+function SignInScreen({ deviceId, onSignedIn }: Props) {
   const strings = useStrings()
   const [address, setAddress] = useState('')
   const [pending, setPending] = useState<Pending | null>(null)
@@ -128,3 +128,5 @@ const styles = StyleSheet.create({
   },
   message: { color: theme.dim, fontSize: 26, minHeight: 36 }
 })
+
+export { SignInScreen }

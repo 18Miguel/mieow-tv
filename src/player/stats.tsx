@@ -19,7 +19,7 @@ interface Props {
   readonly duration: number | null
 }
 
-export function Stats({ client, player, plan, seconds, duration }: Props) {
+function Stats({ client, player, plan, seconds, duration }: Props) {
   const strings = useStrings()
   const formats = useFormats()
   const sent = useTranscoding(client, plan)
@@ -58,3 +58,5 @@ const styles = StyleSheet.create({
   label: { width: 190, color: theme.dim, fontSize: 20 },
   value: { flexShrink: 1, color: theme.text, fontSize: 20 }
 })
+
+export { Stats }

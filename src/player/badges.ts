@@ -8,14 +8,14 @@ const RESOLUTIONS = [
   { name: '720p', width: 1200, height: 700 }
 ] as const
 
-export function resolutionName({ width, height }: Size): string {
+function resolutionName({ width, height }: Size): string {
   const resolution = RESOLUTIONS.find(
     (least) => width >= least.width || height >= least.height
   )
   return resolution?.name ?? `${height}p`
 }
 
-export function badges({
+function badges({
   pictureSize,
   audio,
   audioIndex
@@ -29,3 +29,5 @@ export function badges({
     ...(codec ? [codec.toUpperCase()] : [])
   ]
 }
+
+export { resolutionName, badges }

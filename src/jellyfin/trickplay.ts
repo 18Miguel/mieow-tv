@@ -3,7 +3,7 @@ import type { Size } from '@/size.ts'
 import type { JellyfinClient } from './client.ts'
 import type { TrickplayInfo } from './types.ts'
 
-export interface Trickplay {
+interface Trickplay {
   readonly tile: Size
   readonly columns: number
   readonly rows: number
@@ -12,7 +12,7 @@ export interface Trickplay {
   readonly sheetUrls: readonly string[]
 }
 
-export async function findTrickplay(
+async function findTrickplay(
   client: Pick<JellyfinClient, 'item' | 'trickplaySheetUrl'>,
   itemId: string,
   sourceId: string,
@@ -54,13 +54,13 @@ function bestFor(
   return choices.find(({ Width }) => Width === best)
 }
 
-export interface Tile {
+interface Tile {
   readonly sheet: number
   readonly column: number
   readonly row: number
 }
 
-export function tileAt(
+function tileAt(
   {
     columns,
     rows,
@@ -77,3 +77,5 @@ export function tileAt(
     row: Math.floor(indexInSheet / columns)
   }
 }
+
+export { findTrickplay, tileAt, type Trickplay, type Tile }

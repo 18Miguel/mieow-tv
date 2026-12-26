@@ -9,7 +9,7 @@ import {
   openLayer
 } from './screen-stack.ts'
 
-export function useLayer(name: string) {
+function useLayer(name: string) {
   const { stack, changeStack } = useFocusState()
   const open = useCallback(
     (places?: Places) =>
@@ -27,3 +27,5 @@ export function useLayer(name: string) {
     close
   }
 }
+
+export { useLayer }

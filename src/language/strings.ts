@@ -75,7 +75,7 @@ const english = {
   unexpected: (detail: string) => `Something unexpected went wrong (${detail}).`
 }
 
-export type Strings = typeof english
+type Strings = typeof english
 
 const portuguese: Strings = {
   loading: 'A carregar…',
@@ -156,7 +156,9 @@ const portuguese: Strings = {
   unexpected: (detail) => `Ocorreu um problema inesperado (${detail}).`
 }
 
-export const STRINGS: Readonly<Record<Language, Strings>> = {
+const STRINGS: Readonly<Record<Language, Strings>> = {
   'en-GB': english,
   'pt-PT': portuguese
 }
+
+export { STRINGS, type Strings }

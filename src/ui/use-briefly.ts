@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-export function useBriefly<Value>(milliseconds: number) {
+function useBriefly<Value>(milliseconds: number) {
   const [value, setValue] = useState<Value | null>(null)
 
   useEffect(() => {
@@ -11,3 +11,5 @@ export function useBriefly<Value>(milliseconds: number) {
 
   return [value, setValue] as const
 }
+
+export { useBriefly }

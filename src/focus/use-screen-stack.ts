@@ -10,7 +10,7 @@ import {
   startAt
 } from './screen-stack.ts'
 
-export function useScreenStack<Screen>(first: Screen) {
+function useScreenStack<Screen>(first: Screen) {
   const [stack, changeStack] = useState(() => startAt(first))
   const canGoBack = goBack(stack) !== null
 
@@ -37,3 +37,5 @@ export function useScreenStack<Screen>(first: Screen) {
       changeFromHere((current) => closeScreen(current) ?? current)
   }
 }
+
+export { useScreenStack }

@@ -12,7 +12,7 @@ interface Props {
   readonly scrub: Scrub
 }
 
-export function TrickplayPicture({ trickplay, scrub }: Props) {
+function TrickplayPicture({ trickplay, scrub }: Props) {
   const [failedUrls, setFailedUrls] = useState<readonly string[]>([])
   const markFailed = useCallback(
     (url: string) => setFailedUrls((failed) => [...failed, url]),
@@ -80,3 +80,5 @@ const styles = StyleSheet.create({
   sheet: { position: 'absolute', top: 0, left: 0 },
   ahead: { opacity: 0 }
 })
+
+export { TrickplayPicture }

@@ -15,7 +15,7 @@ interface Props {
   readonly onSignedOut: () => void
 }
 
-export function SignedInScreens({ client, onSignedOut }: Props) {
+function SignedInScreens({ client, onSignedOut }: Props) {
   const { screen, depth, focusState, openScreen, closeScreen } =
     useScreenStack<Screen>({
       kind: 'home'
@@ -41,3 +41,5 @@ export function SignedInScreens({ client, onSignedOut }: Props) {
     </FocusProvider>
   )
 }
+
+export { SignedInScreens }

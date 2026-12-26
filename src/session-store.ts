@@ -15,7 +15,7 @@ function newDeviceId(): string {
   ).join('')
 }
 
-export function loadStored(): Stored {
+function loadStored(): Stored {
   try {
     if (file().exists) return JSON.parse(file().textSync()) as Stored
   } catch (error) {
@@ -26,10 +26,12 @@ export function loadStored(): Stored {
   return fresh
 }
 
-export function saveStored(stored: Stored): void {
+function saveStored(stored: Stored): void {
   try {
     file().write(JSON.stringify(stored))
   } catch (error) {
     console.warn('[session] could not be saved', error)
   }
 }
+
+export { loadStored, saveStored }

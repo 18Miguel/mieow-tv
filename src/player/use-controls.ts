@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 
 import { useLayer } from '@/focus/use-layer.ts'
 
-export const CONTROLS_LAYER = 'player-controls'
+const CONTROLS_LAYER = 'player-controls'
 const HIDE_AFTER_MS = 5000
 
-export function useControls(playing: boolean) {
+function useControls(playing: boolean) {
   const { isOpen, holdsFocus, open, close } = useLayer(CONTROLS_LAYER)
   const [lastKeyAt, setLastKeyAt] = useState(() => Date.now())
 
@@ -24,3 +24,5 @@ export function useControls(playing: boolean) {
     keepShown: () => setLastKeyAt(Date.now())
   }
 }
+
+export { CONTROLS_LAYER, useControls }

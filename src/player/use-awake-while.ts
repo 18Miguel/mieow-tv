@@ -1,7 +1,7 @@
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake'
 import { useEffect, useId } from 'react'
 
-export function useAwakeWhile(active: boolean) {
+function useAwakeWhile(active: boolean) {
   const tag = useId()
 
   useEffect(() => {
@@ -10,3 +10,5 @@ export function useAwakeWhile(active: boolean) {
     return () => void deactivateKeepAwake(tag)
   }, [active, tag])
 }
+
+export { useAwakeWhile }

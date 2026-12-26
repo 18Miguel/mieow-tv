@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-export function useLasting(active: boolean, milliseconds: number): boolean {
+function useLasting(active: boolean, milliseconds: number): boolean {
   const [lasted, setLasted] = useState(false)
 
   useEffect(() => {
@@ -14,3 +14,5 @@ export function useLasting(active: boolean, milliseconds: number): boolean {
 
   return active && lasted
 }
+
+export { useLasting }

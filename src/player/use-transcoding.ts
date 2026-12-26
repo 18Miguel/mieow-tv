@@ -6,7 +6,7 @@ import type { TranscodingInfo } from '@/jellyfin/types.ts'
 
 const ASK_EVERY_MS = 3000
 
-export function useTranscoding(
+function useTranscoding(
   client: Pick<JellyfinClient, 'transcoding'>,
   plan: Pick<PlaybackPlan, 'method' | 'url'> | null
 ): TranscodingInfo | null {
@@ -35,3 +35,5 @@ export function useTranscoding(
 
   return sent
 }
+
+export { useTranscoding }

@@ -30,7 +30,7 @@ interface Options {
   readonly onSelect: (focused: Focused) => void
 }
 
-export function useFocus({ group, layer = SCREEN_LAYER, onSelect }: Options) {
+function useFocus({ group, layer = SCREEN_LAYER, onSelect }: Options) {
   const { stack, changeStack } = useFocusState()
   const holdsFocus = focusedLayer(stack) === layer
   const focused = focusedIn(group, placesIn(stack, layer))
@@ -61,3 +61,5 @@ export function useFocus({ group, layer = SCREEN_LAYER, onSelect }: Options) {
       holdsFocus && focused?.group === groupName && focused.item === item
   }
 }
+
+export { useFocus }

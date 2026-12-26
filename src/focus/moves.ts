@@ -1,4 +1,4 @@
-export type Direction = 'up' | 'down' | 'left' | 'right'
+type Direction = 'up' | 'down' | 'left' | 'right'
 
 interface Line {
   readonly kind: 'row' | 'column'
@@ -13,18 +13,18 @@ interface Grid {
   readonly children: readonly string[]
 }
 
-export type FocusGroup = Line | Grid
+type FocusGroup = Line | Grid
 
-export type FocusChild = string | FocusGroup
+type FocusChild = string | FocusGroup
 
-export interface Place {
+interface Place {
   readonly key: string
   readonly index: number
 }
 
-export type Places = Readonly<Record<string, Place>>
+type Places = Readonly<Record<string, Place>>
 
-export interface Focused {
+interface Focused {
   readonly group: string
   readonly item: string
   readonly index: number
@@ -41,25 +41,21 @@ const STEPS = {
   column: { left: 0, right: 0, up: -1, down: 1 }
 } as const
 
-export function focusedIn(group: FocusGroup, places: Places): Focused | null {
+function focusedIn(group: FocusGroup, places: Places): Focused | null {
   const last = pathToFocus(group, places).at(-1)
   if (!last) return null
   return { group: last.group.name, item: keyOf(last.child), index: last.index }
 }
 
-export function startingAt(group: string, item: string): Places {
+function startingAt(group: string, item: string): Places {
   return { [group]: { key: item, index: 0 } }
 }
 
-export function settle(group: FocusGroup, places: Places): Places {
+function settle(group: FocusGroup, places: Places): Places {
   return pathToFocus(group, places).reduce(remember, places)
 }
 
-export function move(
-  group: FocusGroup,
-  places: Places,
-  direction: Direction
-): Places {
+function move(group: FocusGroup, places: Places, direction: Direction): Places {
   const settled = settle(group, places)
   for (const step of [...pathToFocus(group, settled)].reverse()) {
     const next = neighbour(step, direction)
@@ -148,4 +144,17 @@ function canFocus(child: FocusChild): boolean {
 
 function keyOf(child: FocusChild): string {
   return typeof child === 'string' ? child : child.name
+}
+
+export {
+  focusedIn,
+  startingAt,
+  settle,
+  move,
+  type Direction,
+  type FocusGroup,
+  type FocusChild,
+  type Place,
+  type Places,
+  type Focused
 }

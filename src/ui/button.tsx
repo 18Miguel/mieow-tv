@@ -10,7 +10,7 @@ interface Props {
   readonly focused: boolean
 }
 
-export function Button({ icon, label, focused }: Props) {
+function Button({ icon, label, focused }: Props) {
   return (
     <View style={[styles.ring, focused && styles.focusedRing]}>
       <View
@@ -62,3 +62,5 @@ const styles = StyleSheet.create({
   label: { color: theme.text, fontSize: 26, fontWeight: '600' },
   focusedLabel: { color: theme.onAccent }
 })
+
+export { Button }

@@ -20,13 +20,7 @@ interface Props {
   readonly trickplay: Trickplay | null
 }
 
-export function Timeline({
-  seconds,
-  duration,
-  focused,
-  scrub,
-  trickplay
-}: Props) {
+function Timeline({ seconds, duration, focused, scrub, trickplay }: Props) {
   const { elapsed, remaining, playedFraction } = timelineTimes(
     seconds,
     duration
@@ -117,3 +111,5 @@ const styles = StyleSheet.create({
   times: { flexDirection: 'row', justifyContent: 'space-between' },
   time: { color: theme.text, fontSize: 24 }
 })
+
+export { Timeline }

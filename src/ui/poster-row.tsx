@@ -5,11 +5,11 @@ import { FlatList, StyleSheet, View } from 'react-native'
 import { Text } from './text.tsx'
 import { theme } from './theme.ts'
 
-export const POSTER = { width: 240, height: 360 }
+const POSTER = { width: 240, height: 360 }
 const GAP = 28
 const STEP = POSTER.width + GAP
 
-export interface Poster {
+interface Poster {
   readonly id: string
   readonly name: string
   readonly uri: string | null
@@ -23,7 +23,7 @@ interface Props {
 
 const firstVisible = (index: number) => Math.max(0, index - 1)
 
-export function PosterRow({ posters, index, isFocused }: Props) {
+function PosterRow({ posters, index, isFocused }: Props) {
   const list = useRef<FlatList<Poster>>(null)
   const [firstIndex] = useState(() => firstVisible(index))
   const scrolledTo = useRef(index)
@@ -78,3 +78,5 @@ const styles = StyleSheet.create({
   image: { flex: 1 },
   fallback: { color: theme.text, fontSize: 24, padding: 16 }
 })
+
+export { POSTER, PosterRow, type Poster }

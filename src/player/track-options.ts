@@ -1,16 +1,16 @@
 import type { MediaStream } from '@/jellyfin/types.ts'
 import type { Strings } from '@/language/strings.ts'
 
-export const OFF = 'off'
+const OFF = 'off'
 
-export interface Option {
+interface Option {
   readonly key: string
   readonly label: string
 }
 
 type NamedTrack = Pick<MediaStream, 'Index' | 'DisplayTitle' | 'Language'>
 
-export function audioOptions(
+function audioOptions(
   tracks: readonly NamedTrack[],
   strings: Pick<Strings, 'track'>
 ): readonly Option[] {
@@ -20,9 +20,11 @@ export function audioOptions(
   }))
 }
 
-export function subtitleOptions(
+function subtitleOptions(
   tracks: readonly NamedTrack[],
   strings: Pick<Strings, 'track' | 'off'>
 ): readonly Option[] {
   return [{ key: OFF, label: strings.off }, ...audioOptions(tracks, strings)]
 }
+
+export { OFF, audioOptions, subtitleOptions, type Option }

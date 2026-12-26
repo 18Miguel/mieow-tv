@@ -49,7 +49,7 @@ interface Props {
   readonly onClose: () => void
 }
 
-export function PlayerScreen({ client, item, onClose }: Props) {
+function PlayerScreen({ client, item, onClose }: Props) {
   const strings = useStrings()
   const [problem, showProblem] = useBriefly<string>(PROBLEM_SHOWN_MS)
   const [jumped, showJumped] = useBriefly<number>(JUMP_SHOWN_MS)
@@ -221,3 +221,5 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   }
 })
+
+export { PlayerScreen }

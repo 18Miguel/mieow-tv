@@ -5,7 +5,7 @@ const NOT_DOLBY_VISION_ONLY = {
   IsRequired: false
 } as const
 
-export const DEVICE_PROFILE = {
+const DEVICE_PROFILE = {
   Name: 'MiEOW TV (Tizen 9)',
   MaxStreamingBitrate: 120_000_000,
   DirectPlayProfiles: [
@@ -40,3 +40,5 @@ export const DEVICE_PROFILE = {
     { Format: 'mov_text', Method: 'External' }
   ]
 } as const
+
+export { DEVICE_PROFILE }

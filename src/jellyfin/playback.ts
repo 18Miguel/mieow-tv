@@ -3,13 +3,13 @@ import type { Size } from '@/size.ts'
 import type { JellyfinClient } from './client.ts'
 import type { MediaSource, MediaStream } from './types.ts'
 
-export interface FileFacts {
+interface FileFacts {
   readonly container: string | undefined
   readonly bytes: number | undefined
   readonly bitrate: number | undefined
 }
 
-export interface PlaybackPlan {
+interface PlaybackPlan {
   readonly url: string
   readonly method: 'DirectPlay' | 'Transcode'
   readonly sourceId: string
@@ -27,13 +27,13 @@ export interface PlaybackPlan {
 
 const PICTURE_SUBTITLES_REASON = 'SubtitleCodecNotSupported'
 
-export interface TrackChoice {
+interface TrackChoice {
   readonly sourceId: string
   readonly audioIndex: number | undefined
   readonly subtitle: MediaStream | null
 }
 
-export class CannotPlayError extends Error {
+class CannotPlayError extends Error {
   readonly reason: string | null
 
   constructor(reason: string | null) {
@@ -43,7 +43,7 @@ export class CannotPlayError extends Error {
   }
 }
 
-export class CannotConvertError extends Error {
+class CannotConvertError extends Error {
   constructor() {
     super('The server cannot convert this for the TV')
     this.name = 'CannotConvertError'
@@ -64,7 +64,7 @@ function isPicture(subtitle: MediaStream | null): subtitle is MediaStream {
   return subtitle !== null && !subtitle.IsTextSubtitleStream
 }
 
-export function changeReopensStream(
+function changeReopensStream(
   from: MediaStream | null,
   to: MediaStream | null
 ): boolean {
@@ -98,7 +98,7 @@ function streamTracks({ sourceId, audioIndex, subtitle }: TrackChoice) {
   }
 }
 
-export async function planPlayback(
+async function planPlayback(
   client: JellyfinClient,
   itemId: string,
   choice?: TrackChoice
@@ -153,4 +153,14 @@ export async function planPlayback(
     audioTrackPosition: null,
     conversionReasons: conversionReasons(source.TranscodingUrl, subtitle)
   }
+}
+
+export {
+  CannotPlayError,
+  CannotConvertError,
+  changeReopensStream,
+  planPlayback,
+  type FileFacts,
+  type PlaybackPlan,
+  type TrackChoice
 }

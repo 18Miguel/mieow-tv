@@ -3,6 +3,8 @@
   "plugins": ["typescript", "unicorn", "oxc", "react", "import", "promise"],
   "categories": { "correctness": "error", "suspicious": "error" },
   "rules": {
+    "import/exports-last": "error",
+    "import/group-exports": "error",
     "import/no-unassigned-import": ["error", { "allow": ["react-native"] }],
     "promise/always-return": "off",
     "react/exhaustive-deps": "warn",

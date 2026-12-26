@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 
-export function useFullItem(
+function useFullItem(
   client: Pick<JellyfinClient, 'item'>,
   listed: MediaItem
 ): MediaItem {
@@ -24,3 +24,5 @@ export function useFullItem(
 
   return item
 }
+
+export { useFullItem }

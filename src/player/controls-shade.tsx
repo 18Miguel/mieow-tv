@@ -6,7 +6,7 @@ interface Props {
   readonly controlsHeight: number
 }
 
-export function ControlsShade({ controlsHeight }: Props) {
+function ControlsShade({ controlsHeight }: Props) {
   return (
     <>
       <View style={[styles.shade, styles.top]} />
@@ -35,3 +35,5 @@ const styles = StyleSheet.create({
       'linear-gradient(to top, rgba(0, 0, 0, 0.8) 55%, transparent)'
   }
 })
+
+export { ControlsShade }

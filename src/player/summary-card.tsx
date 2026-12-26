@@ -9,9 +9,9 @@ import { Button } from '@/ui/button.tsx'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
 
-export const SUMMARY_LAYER = 'player-summary'
-export const SUMMARY_HEIGHT = 250
-export const SUMMARY_PICTURE = { width: 284, height: 160 }
+const SUMMARY_LAYER = 'player-summary'
+const SUMMARY_HEIGHT = 250
+const SUMMARY_PICTURE = { width: 284, height: 160 }
 
 const PLAY_FROM_BEGINNING = 'play-from-beginning'
 
@@ -23,7 +23,7 @@ interface Props {
   readonly onClose: () => void
 }
 
-export function SummaryCard({
+function SummaryCard({
   item,
   pictureUrl,
   badges,
@@ -118,3 +118,5 @@ const styles = StyleSheet.create({
   year: { color: theme.dim, fontSize: 24 },
   overview: { color: theme.dim, fontSize: 24, lineHeight: 32 }
 })
+
+export { SUMMARY_LAYER, SUMMARY_HEIGHT, SUMMARY_PICTURE, SummaryCard }

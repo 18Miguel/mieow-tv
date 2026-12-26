@@ -3,7 +3,7 @@ import { CannotConvertError, CannotPlayError } from '@/jellyfin/playback.ts'
 
 import type { Strings } from './strings.ts'
 
-export function problemText(error: unknown, strings: Strings): string {
+function problemText(error: unknown, strings: Strings): string {
   if (error instanceof ServerUnreachableError) return strings.serverUnreachable
   if (error instanceof JellyfinError) return strings.serverError(error.status)
   if (error instanceof CannotConvertError) return strings.cannotConvert
@@ -14,3 +14,5 @@ export function problemText(error: unknown, strings: Strings): string {
   }
   return strings.unexpected(String(error))
 }
+
+export { problemText }

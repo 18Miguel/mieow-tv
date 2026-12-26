@@ -6,7 +6,7 @@ import { type Cue, parseCues, textAt } from '@/jellyfin/subtitles.ts'
 import { useStrings } from '@/language/language-context.ts'
 import { problemText } from '@/language/problem-text.ts'
 
-export function useSubtitleText(
+function useSubtitleText(
   client: Pick<JellyfinClient, 'subtitleEvents'>,
   itemId: string,
   plan: Pick<PlaybackPlan, 'sourceId' | 'subtitle'> | null,
@@ -40,3 +40,5 @@ export function useSubtitleText(
 
   return textAt(cues, seconds)
 }
+
+export { useSubtitleText }

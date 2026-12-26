@@ -1,4 +1,4 @@
-export const theme = {
+const theme = {
   background: '#000000',
   surface: 'rgba(255, 255, 255, 0.14)',
   accent: '#e6e6e6',
@@ -13,3 +13,5 @@ export const theme = {
   radius: 16,
   font: 'Inter'
 } as const
+
+export { theme }

@@ -1,4 +1,4 @@
-export type PlayerAction =
+type PlayerAction =
   | 'togglePlay'
   | 'play'
   | 'jumpBack'
@@ -24,7 +24,7 @@ const WITH_CONTROLS_HIDDEN: KeyActions = {
   down: 'showControls'
 }
 
-export function playerActionFor(
+function playerActionFor(
   key: string,
   controlsShown: boolean
 ): PlayerAction | null {
@@ -32,3 +32,5 @@ export function playerActionFor(
   if (always) return always
   return controlsShown ? null : (WITH_CONTROLS_HIDDEN[key] ?? null)
 }
+
+export { playerActionFor, type PlayerAction }

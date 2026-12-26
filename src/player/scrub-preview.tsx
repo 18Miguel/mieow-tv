@@ -16,12 +16,7 @@ interface Props {
   readonly timelineWidth: number
 }
 
-export function ScrubPreview({
-  scrub,
-  trickplay,
-  marker,
-  timelineWidth
-}: Props) {
+function ScrubPreview({ scrub, trickplay, marker, timelineWidth }: Props) {
   const translateX = useGlide(previewLeft(marker, PREVIEW_WIDTH, timelineWidth))
   return (
     <Animated.View style={[styles.preview, { transform: [{ translateX }] }]}>
@@ -51,3 +46,5 @@ const styles = StyleSheet.create({
   },
   timeText: { color: theme.text, fontSize: 28, fontWeight: '700' }
 })
+
+export { ScrubPreview }

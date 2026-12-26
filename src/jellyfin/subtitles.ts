@@ -1,6 +1,6 @@
 import { TICKS_PER_SECOND } from './time.ts'
 
-export interface Cue {
+interface Cue {
   readonly start: number
   readonly end: number
   readonly text: string
@@ -22,7 +22,7 @@ function plainText(text: string): string {
     .trim()
 }
 
-export function parseCues(json: unknown): Cue[] {
+function parseCues(json: unknown): Cue[] {
   return ((json as TrackEvents).TrackEvents ?? [])
     .map((event) => ({
       start: event.StartPositionTicks / TICKS_PER_SECOND,
@@ -32,9 +32,11 @@ export function parseCues(json: unknown): Cue[] {
     .filter((cue) => cue.text !== '')
 }
 
-export function textAt(cues: readonly Cue[], seconds: number): string {
+function textAt(cues: readonly Cue[], seconds: number): string {
   return cues
     .filter((cue) => cue.start <= seconds && seconds < cue.end)
     .map((cue) => cue.text)
     .join('\n')
 }
+
+export { parseCues, textAt, type Cue }

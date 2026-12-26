@@ -6,13 +6,15 @@ import { STRINGS, type Strings } from './strings.ts'
 
 const LanguageContext = createContext<Language>('en-GB')
 
-export const LanguageProvider = LanguageContext.Provider
+const LanguageProvider = LanguageContext.Provider
 
-export function useStrings(): Strings {
+function useStrings(): Strings {
   return STRINGS[useContext(LanguageContext)]
 }
 
-export function useFormats(): Formats {
+function useFormats(): Formats {
   const language = useContext(LanguageContext)
   return useMemo(() => formatsFor(language), [language])
 }
+
+export { LanguageProvider, useStrings, useFormats }

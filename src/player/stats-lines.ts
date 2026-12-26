@@ -5,7 +5,7 @@ import type { MediaStream, TranscodingInfo } from '@/jellyfin/types.ts'
 import type { Formats } from '@/language/formats.ts'
 import type { Strings } from '@/language/strings.ts'
 
-export interface StatsFacts {
+interface StatsFacts {
   readonly plan: Pick<
     PlaybackPlan,
     | 'method'
@@ -22,14 +22,14 @@ export interface StatsFacts {
   readonly bufferedTo: number | null
 }
 
-export interface StatsLine {
+interface StatsLine {
   readonly label: string
   readonly value: string
 }
 
 type Part = string | null | undefined
 
-export function statsLines(
+function statsLines(
   facts: StatsFacts,
   strings: Strings,
   formats: Formats
@@ -183,3 +183,5 @@ function resolutionText(
 ): string | null {
   return width && height ? `${width} × ${height}` : null
 }
+
+export { statsLines, type StatsFacts, type StatsLine }

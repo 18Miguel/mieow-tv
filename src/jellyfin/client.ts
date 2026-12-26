@@ -10,15 +10,15 @@ import type {
 const VERSION = '0.1.0'
 const TIMEOUT_MS = 15_000
 const SUBTITLES_TIMEOUT_MS = 120_000
-export const NO_SUBTITLES = -1
+const NO_SUBTITLES = -1
 
-export interface StreamTracks {
+interface StreamTracks {
   readonly sourceId: string
   readonly audioIndex: number | undefined
   readonly burnIndex: number | undefined
 }
 
-export function normalizeServer(input: string): string {
+function normalizeServer(input: string): string {
   const trimmed = input.trim().replace(/\/+$/, '')
   return /^https?:\/\//i.test(trimmed) ? trimmed : `http://${trimmed}`
 }
@@ -34,7 +34,7 @@ function authorization(deviceId: string, token?: string): string {
   return `MediaBrowser ${fields.join(', ')}`
 }
 
-export class JellyfinError extends Error {
+class JellyfinError extends Error {
   readonly status: number
 
   constructor(status: number, path: string) {
@@ -44,7 +44,7 @@ export class JellyfinError extends Error {
   }
 }
 
-export class ServerUnreachableError extends Error {
+class ServerUnreachableError extends Error {
   constructor(cause: unknown) {
     super(`The server did not answer: ${String(cause)}`)
     this.name = 'ServerUnreachableError'
@@ -55,7 +55,7 @@ function unreachable(cause: unknown): never {
   throw new ServerUnreachableError(cause)
 }
 
-export class JellyfinClient {
+class JellyfinClient {
   readonly server: string
   readonly deviceId: string
   readonly session: Session | null
@@ -233,4 +233,13 @@ export class JellyfinClient {
     const path = { start: '', progress: '/Progress', stop: '/Stopped' }[event]
     await this.request('POST', `/Sessions/Playing${path}`, body)
   }
+}
+
+export {
+  NO_SUBTITLES,
+  normalizeServer,
+  JellyfinError,
+  ServerUnreachableError,
+  JellyfinClient,
+  type StreamTracks
 }

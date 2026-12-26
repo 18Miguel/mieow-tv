@@ -18,7 +18,7 @@ interface Props {
   readonly onChoose: (key: string) => void
 }
 
-export function TrackMenu({ layer, options, current, onChoose }: Props) {
+function TrackMenu({ layer, options, current, onChoose }: Props) {
   const list = useRef<FlatList<Option>>(null)
   const { focused, isFocused } = useFocus({
     group: {
@@ -100,3 +100,5 @@ const styles = StyleSheet.create({
   focusedRow: { backgroundColor: theme.accent },
   label: { flex: 1, fontSize: 26 }
 })
+
+export { TrackMenu }

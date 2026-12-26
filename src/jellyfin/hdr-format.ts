@@ -9,7 +9,9 @@ const NAMES: Readonly<Partial<Record<string, string>>> = {
   DOVIWithELHDR10Plus: 'Dolby Vision (EL), HDR10+'
 }
 
-export function hdrFormat(videoRangeType: string | undefined): string | null {
+function hdrFormat(videoRangeType: string | undefined): string | null {
   if (!videoRangeType || videoRangeType === 'Unknown') return null
   return NAMES[videoRangeType] ?? videoRangeType
 }
+
+export { hdrFormat }

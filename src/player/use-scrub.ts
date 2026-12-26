@@ -23,7 +23,7 @@ interface Options {
   readonly onConfirm: (seconds: number) => void
 }
 
-export function useScrub({ seconds, duration, canStart, onConfirm }: Options) {
+function useScrub({ seconds, duration, canStart, onConfirm }: Options) {
   const { isOpen, open, close } = useLayer(SCRUB_LAYER)
   const [scrub, setScrub] = useState<Scrub | null>(null)
   const heldKey = useHeldKey()
@@ -69,3 +69,5 @@ export function useScrub({ seconds, duration, canStart, onConfirm }: Options) {
 
   return { scrub: isOpen ? scrub : null, cancel: close }
 }
+
+export { useScrub }

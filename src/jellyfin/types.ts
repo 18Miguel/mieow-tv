@@ -1,11 +1,11 @@
-export interface Session {
+interface Session {
   readonly server: string
   readonly token: string
   readonly userId: string
   readonly userName: string
 }
 
-export interface MediaItem {
+interface MediaItem {
   readonly Id: string
   readonly Name: string
   readonly Overview?: string
@@ -19,7 +19,7 @@ export interface MediaItem {
   >
 }
 
-export interface TrickplayInfo {
+interface TrickplayInfo {
   readonly Width: number
   readonly Height: number
   readonly TileWidth: number
@@ -28,7 +28,7 @@ export interface TrickplayInfo {
   readonly Interval: number
 }
 
-export interface MediaStream {
+interface MediaStream {
   readonly Index: number
   readonly Type: string
   readonly Codec?: string
@@ -47,7 +47,7 @@ export interface MediaStream {
   readonly SampleRate?: number
 }
 
-export interface MediaSource {
+interface MediaSource {
   readonly Id: string
   readonly Container?: string
   readonly Size?: number
@@ -59,13 +59,13 @@ export interface MediaSource {
   readonly MediaStreams?: readonly MediaStream[]
 }
 
-export interface PlaybackInfo {
+interface PlaybackInfo {
   readonly PlaySessionId?: string
   readonly ErrorCode?: string
   readonly MediaSources?: readonly MediaSource[]
 }
 
-export interface TranscodingInfo {
+interface TranscodingInfo {
   readonly VideoCodec?: string
   readonly AudioCodec?: string
   readonly AudioChannels?: number
@@ -77,8 +77,19 @@ export interface TranscodingInfo {
   readonly HardwareAccelerationType?: string
 }
 
-export interface QuickConnect {
+interface QuickConnect {
   readonly Code: string
   readonly Secret: string
   readonly Authenticated?: boolean
+}
+
+export type {
+  Session,
+  MediaItem,
+  TrickplayInfo,
+  MediaStream,
+  MediaSource,
+  PlaybackInfo,
+  TranscodingInfo,
+  QuickConnect
 }

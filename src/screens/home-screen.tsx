@@ -18,7 +18,7 @@ interface Props {
   readonly onSignedOut: () => void
 }
 
-export function HomeScreen({ client, onPlay, onSignedOut }: Props) {
+function HomeScreen({ client, onPlay, onSignedOut }: Props) {
   const strings = useStrings()
   const [films, setFilms] = useState<readonly MediaItem[]>([])
   const [message, setMessage] = useState(strings.loading)
@@ -85,3 +85,5 @@ const styles = StyleSheet.create({
   heading: { color: theme.text, fontSize: 32, marginBottom: 20 },
   row: { height: POSTER.height + 12 }
 })
+
+export { HomeScreen }

@@ -3,7 +3,7 @@ import { Animated, Easing } from 'react-native'
 
 const GLIDE_MS = 160
 
-export function useGlide(to: number): Animated.Value {
+function useGlide(to: number): Animated.Value {
   const [value] = useState(() => new Animated.Value(to))
 
   useEffect(() => {
@@ -19,3 +19,5 @@ export function useGlide(to: number): Animated.Value {
 
   return value
 }
+
+export { useGlide }

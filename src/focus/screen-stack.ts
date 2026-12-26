@@ -1,6 +1,6 @@
 import type { Places } from './moves.ts'
 
-export const SCREEN_LAYER = 'screen'
+const SCREEN_LAYER = 'screen'
 
 interface Stack<Entry> {
   readonly below: readonly Entry[]
@@ -17,20 +17,20 @@ interface OpenScreen<Screen> {
   readonly layers: Stack<Layer>
 }
 
-export type ScreenStack<Screen> = Stack<OpenScreen<Screen>>
+type ScreenStack<Screen> = Stack<OpenScreen<Screen>>
 
-export function startAt<Screen>(screen: Screen): ScreenStack<Screen> {
+function startAt<Screen>(screen: Screen): ScreenStack<Screen> {
   return { below: [], top: newScreen(screen) }
 }
 
-export function openScreen<Screen>(
+function openScreen<Screen>(
   stack: ScreenStack<Screen>,
   screen: Screen
 ): ScreenStack<Screen> {
   return push(stack, newScreen(screen))
 }
 
-export function changeFrom<Screen>(
+function changeFrom<Screen>(
   stack: ScreenStack<Screen>,
   screen: Screen,
   change: (stack: ScreenStack<Screen>) => ScreenStack<Screen>
@@ -38,7 +38,7 @@ export function changeFrom<Screen>(
   return stack.top.screen === screen ? change(stack) : stack
 }
 
-export function openLayer<Screen>(
+function openLayer<Screen>(
   stack: ScreenStack<Screen>,
   name: string,
   places: Places = {}
@@ -47,14 +47,11 @@ export function openLayer<Screen>(
   return withLayers(stack, push(stack.top.layers, { name, places }))
 }
 
-export function isLayerOpen(
-  stack: ScreenStack<unknown>,
-  name: string
-): boolean {
+function isLayerOpen(stack: ScreenStack<unknown>, name: string): boolean {
   return openLayers(stack).some((layer) => layer.name === name)
 }
 
-export function closeLayer<Screen>(
+function closeLayer<Screen>(
   stack: ScreenStack<Screen>,
   name: string
 ): ScreenStack<Screen> {
@@ -63,28 +60,28 @@ export function closeLayer<Screen>(
   return layers ? closeLayer(withLayers(stack, layers), name) : stack
 }
 
-export function goBack<Screen>(
+function goBack<Screen>(
   stack: ScreenStack<Screen>
 ): ScreenStack<Screen> | null {
   const layers = pop(stack.top.layers)
   return layers ? withLayers(stack, layers) : closeScreen(stack)
 }
 
-export function closeScreen<Screen>(
+function closeScreen<Screen>(
   stack: ScreenStack<Screen>
 ): ScreenStack<Screen> | null {
   return pop(stack)
 }
 
-export function focusedLayer(stack: ScreenStack<unknown>): string {
+function focusedLayer(stack: ScreenStack<unknown>): string {
   return stack.top.layers.top.name
 }
 
-export function placesIn(stack: ScreenStack<unknown>, layer: string): Places {
+function placesIn(stack: ScreenStack<unknown>, layer: string): Places {
   return openLayers(stack).find(({ name }) => name === layer)?.places ?? {}
 }
 
-export function changePlaces<Screen>(
+function changePlaces<Screen>(
   stack: ScreenStack<Screen>,
   layer: string,
   change: (places: Places) => Places
@@ -123,4 +120,20 @@ function push<Entry>({ below, top }: Stack<Entry>, entry: Entry): Stack<Entry> {
 function pop<Entry>({ below }: Stack<Entry>): Stack<Entry> | null {
   const top = below.at(-1)
   return top === undefined ? null : { below: below.slice(0, -1), top }
+}
+
+export {
+  SCREEN_LAYER,
+  startAt,
+  openScreen,
+  changeFrom,
+  openLayer,
+  isLayerOpen,
+  closeLayer,
+  goBack,
+  closeScreen,
+  focusedLayer,
+  placesIn,
+  changePlaces,
+  type ScreenStack
 }

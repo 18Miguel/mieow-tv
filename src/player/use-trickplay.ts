@@ -5,7 +5,7 @@ import { type Trickplay, findTrickplay } from '@/jellyfin/trickplay.ts'
 
 import { PREVIEW_WIDTH } from './scrub.ts'
 
-export function useTrickplay(
+function useTrickplay(
   client: Pick<JellyfinClient, 'item' | 'trickplaySheetUrl'>,
   itemId: string,
   sourceId: string | undefined
@@ -29,3 +29,5 @@ export function useTrickplay(
 
   return trickplay
 }
+
+export { useTrickplay }

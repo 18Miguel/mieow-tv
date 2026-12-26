@@ -17,7 +17,7 @@ import { type TrackChange, chooseTracks } from './track-choice.ts'
 
 const REPORT_EVERY_MS = 10_000
 
-export interface Playback {
+interface Playback {
   readonly player: VideoPlayer
   readonly plan: PlaybackPlan | null
   readonly seconds: number
@@ -31,7 +31,7 @@ export interface Playback {
   readonly chooseSubtitle: (subtitle: MediaStream | null) => void
 }
 
-export function usePlayback(
+function usePlayback(
   client: JellyfinClient,
   item: Pick<MediaItem, 'Id' | 'UserData'>,
   onEnd: () => void,
@@ -222,3 +222,5 @@ export function usePlayback(
     chooseSubtitle
   }
 }
+
+export { usePlayback, type Playback }

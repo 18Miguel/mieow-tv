@@ -11,7 +11,7 @@ const PATHS = {
   tick: 'M5 12.5l4.5 4.5L19 7.5'
 } as const
 
-export type IconName = keyof typeof PATHS
+type IconName = keyof typeof PATHS
 
 interface Props {
   readonly name: IconName
@@ -19,7 +19,7 @@ interface Props {
   readonly color: string
 }
 
-export function Icon({ name, size, color }: Props) {
+function Icon({ name, size, color }: Props) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       <Path
@@ -33,3 +33,5 @@ export function Icon({ name, size, color }: Props) {
     </Svg>
   )
 }
+
+export { Icon, type IconName }

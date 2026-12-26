@@ -20,9 +20,8 @@ import { useScrub } from './use-scrub.ts'
 
 const GAP = 16
 
-export const CONTROLS_HEIGHT = 240
-export const CONTROLS_WITH_SUMMARY_HEIGHT =
-  CONTROLS_HEIGHT + GAP + SUMMARY_HEIGHT
+const CONTROLS_HEIGHT = 240
+const CONTROLS_WITH_SUMMARY_HEIGHT = CONTROLS_HEIGHT + GAP + SUMMARY_HEIGHT
 
 const COLUMN = 'player-column'
 const BUTTON_ROW = 'player-buttons'
@@ -46,7 +45,7 @@ const GROUP: FocusGroup = {
   ]
 }
 
-export interface Tracks {
+interface Tracks {
   readonly options: readonly Option[]
   readonly current: string | null
   readonly onChoose: (key: string) => void
@@ -66,7 +65,7 @@ interface Props {
   readonly onHide: () => void
 }
 
-export function Controls({
+function Controls({
   title,
   seconds,
   duration,
@@ -196,3 +195,5 @@ const styles = StyleSheet.create({
   buttons: { flexDirection: 'row', gap: 10, marginHorizontal: -7 },
   space: { flex: 1 }
 })
+
+export { CONTROLS_HEIGHT, CONTROLS_WITH_SUMMARY_HEIGHT, Controls, type Tracks }

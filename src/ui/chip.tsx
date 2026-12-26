@@ -9,7 +9,7 @@ interface Props {
   readonly text: string
 }
 
-export function Chip({ icon, text }: Props) {
+function Chip({ icon, text }: Props) {
   return (
     <View style={styles.chip}>
       {icon && <Icon name={icon} size={36} color={theme.text} />}
@@ -33,3 +33,5 @@ const styles = StyleSheet.create({
   },
   text: { flexShrink: 1, color: theme.text, fontSize: 26, textAlign: 'center' }
 })
+
+export { Chip }

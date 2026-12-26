@@ -6,7 +6,7 @@ interface TimelineTimes {
   readonly playedFraction: number
 }
 
-export function timelineTimes(
+function timelineTimes(
   seconds: number,
   duration: number | null
 ): TimelineTimes {
@@ -19,3 +19,5 @@ export function timelineTimes(
     playedFraction: Math.min(1, seconds / duration)
   }
 }
+
+export { timelineTimes }

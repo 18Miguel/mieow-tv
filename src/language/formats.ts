@@ -1,6 +1,6 @@
 import type { Language } from './language.ts'
 
-export interface Formats {
+interface Formats {
   readonly date: (date: Date) => string
   readonly number: (value: number) => string
   readonly duration: (seconds: number) => string
@@ -8,7 +8,7 @@ export interface Formats {
   readonly bitrate: (bitsPerSecond: number) => string
 }
 
-export function formatsFor(language: Language): Formats {
+function formatsFor(language: Language): Formats {
   const dates = new Intl.DateTimeFormat(language, {
     day: 'numeric',
     month: 'long',
@@ -48,3 +48,5 @@ export function formatsFor(language: Language): Formats {
     }
   }
 }
+
+export { formatsFor, type Formats }

@@ -12,7 +12,7 @@ import { SignedInScreens } from './screens/signed-in-screens.tsx'
 import { loadStored, saveStored } from './session-store.ts'
 import { theme } from './ui/theme.ts'
 
-export function App() {
+function App() {
   const [fontLoaded, fontError] = useFonts({ [theme.font]: inter })
   const [language] = useState(tvLanguage)
   const [stored, setStored] = useState(loadStored)
@@ -52,3 +52,5 @@ export function App() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: theme.background }
 })
+
+export { App }

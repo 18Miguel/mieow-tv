@@ -11,7 +11,7 @@ interface Props {
   readonly sizeUntilLoaded: Size | null
 }
 
-export function Picture({ player, sizeUntilLoaded }: Props) {
+function Picture({ player, sizeUntilLoaded }: Props) {
   const screen = useWindowDimensions()
   const { videoTrack } = useEvent(player, 'videoTrackChange', {
     videoTrack: player.videoTrack
@@ -46,3 +46,5 @@ const styles = StyleSheet.create({
   video: { position: 'absolute' },
   bar: { position: 'absolute', backgroundColor: '#000' }
 })
+
+export { Picture }

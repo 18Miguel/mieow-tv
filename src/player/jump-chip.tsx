@@ -8,7 +8,7 @@ interface Props {
   readonly seconds: number
 }
 
-export function JumpChip({ total, seconds }: Props) {
+function JumpChip({ total, seconds }: Props) {
   const isForward = total > 0
   return (
     <View style={[styles.side, isForward ? styles.right : styles.left]}>
@@ -25,3 +25,5 @@ const styles = StyleSheet.create({
   left: { left: 120 },
   right: { right: 120 }
 })
+
+export { JumpChip }

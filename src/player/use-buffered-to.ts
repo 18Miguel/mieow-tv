@@ -3,9 +3,7 @@ import { useEffect, useState } from 'react'
 
 const READ_EVERY_MS = 1000
 
-export function useBufferedTo(
-  player: Pick<VideoPlayer, 'bufferedPosition'>
-): number {
+function useBufferedTo(player: Pick<VideoPlayer, 'bufferedPosition'>): number {
   const [bufferedTo, setBufferedTo] = useState(() => player.bufferedPosition)
 
   useEffect(() => {
@@ -18,3 +16,5 @@ export function useBufferedTo(
 
   return bufferedTo
 }
+
+export { useBufferedTo }

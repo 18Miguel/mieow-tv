@@ -2,9 +2,7 @@ import { createContext, useContext } from 'react'
 
 import type { ScreenStack } from './screen-stack.ts'
 
-export type StackChange = <Screen>(
-  stack: ScreenStack<Screen>
-) => ScreenStack<Screen>
+type StackChange = <Screen>(stack: ScreenStack<Screen>) => ScreenStack<Screen>
 
 interface FocusState {
   readonly stack: ScreenStack<unknown>
@@ -13,10 +11,12 @@ interface FocusState {
 
 const FocusContext = createContext<FocusState | null>(null)
 
-export const FocusProvider = FocusContext.Provider
+const FocusProvider = FocusContext.Provider
 
-export function useFocusState(): FocusState {
+function useFocusState(): FocusState {
   const state = useContext(FocusContext)
   if (!state) throw new Error('Focus is used outside FocusProvider.')
   return state
 }
+
+export { FocusProvider, useFocusState, type StackChange }
