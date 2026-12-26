@@ -4,7 +4,7 @@ A native Jellyfin client for one Samsung TV (2024, Tizen 9), in TypeScript on Re
 
 ## Done
 
-`pnpm test`, `pnpm typecheck` and `pnpm bundle` pass. Playback, focus and layout are proven only on the TV: report them as "untested on the TV" until the user has seen them there.
+`pnpm format` has run, and `pnpm test`, `pnpm typecheck`, `pnpm lint` and `pnpm bundle` pass, with no new lint warnings. Playback, focus and layout are proven only on the TV: report them as "untested on the TV" until the user has seen them there.
 
 ## Read when
 

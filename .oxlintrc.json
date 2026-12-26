@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react", "import", "promise"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "rules": {
+    "import/no-unassigned-import": ["error", { "allow": ["react-native"] }],
+    "promise/always-return": "off",
+    "react/exhaustive-deps": "warn",
+    "react/exhaustive-effect-dependencies": "off",
+    "react/react-in-jsx-scope": "off",
+    "react/refs": "off",
+    "react/set-state-in-effect": "off",
+    "unicorn/no-array-reverse": "off"
+  },
+  "overrides": [
+    {
+      "files": ["tests/**"],
+      "rules": { "unicorn/consistent-function-scoping": "off" }
+    }
+  ]
+}

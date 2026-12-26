@@ -1,37 +1,41 @@
-import { Image } from 'expo-image';
-import { useEffect, useRef, useState } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
-import { Text } from './text.tsx';
-import { theme } from './theme.ts';
+import { Image } from 'expo-image'
+import { useEffect, useRef, useState } from 'react'
+import { FlatList, StyleSheet, View } from 'react-native'
 
-export const POSTER = { width: 240, height: 360 };
-const GAP = 28;
-const STEP = POSTER.width + GAP;
+import { Text } from './text.tsx'
+import { theme } from './theme.ts'
+
+export const POSTER = { width: 240, height: 360 }
+const GAP = 28
+const STEP = POSTER.width + GAP
 
 export interface Poster {
-  readonly id: string;
-  readonly name: string;
-  readonly uri: string | null;
+  readonly id: string
+  readonly name: string
+  readonly uri: string | null
 }
 
 interface Props {
-  readonly posters: readonly Poster[];
-  readonly index: number;
-  readonly isFocused: (id: string) => boolean;
+  readonly posters: readonly Poster[]
+  readonly index: number
+  readonly isFocused: (id: string) => boolean
 }
 
-const firstVisible = (index: number) => Math.max(0, index - 1);
+const firstVisible = (index: number) => Math.max(0, index - 1)
 
 export function PosterRow({ posters, index, isFocused }: Props) {
-  const list = useRef<FlatList<Poster>>(null);
-  const [firstIndex] = useState(() => firstVisible(index));
-  const scrolledTo = useRef(index);
+  const list = useRef<FlatList<Poster>>(null)
+  const [firstIndex] = useState(() => firstVisible(index))
+  const scrolledTo = useRef(index)
 
   useEffect(() => {
-    if (scrolledTo.current === index) return;
-    scrolledTo.current = index;
-    list.current?.scrollToOffset({ offset: firstVisible(index) * STEP, animated: true });
-  }, [index]);
+    if (scrolledTo.current === index) return
+    scrolledTo.current = index
+    list.current?.scrollToOffset({
+      offset: firstVisible(index) * STEP,
+      animated: true
+    })
+  }, [index])
 
   return (
     <FlatList
@@ -41,7 +45,11 @@ export function PosterRow({ posters, index, isFocused }: Props) {
       extraData={isFocused}
       initialScrollIndex={firstIndex}
       keyExtractor={({ id }) => id}
-      getItemLayout={(_, at) => ({ length: STEP, offset: STEP * at, index: at })}
+      getItemLayout={(_, at) => ({
+        length: STEP,
+        offset: STEP * at,
+        index: at
+      })}
       showsHorizontalScrollIndicator={false}
       renderItem={({ item: { id, name, uri } }) => (
         <View style={[styles.poster, isFocused(id) && styles.focused]}>
@@ -53,7 +61,7 @@ export function PosterRow({ posters, index, isFocused }: Props) {
         </View>
       )}
     />
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -64,9 +72,9 @@ const styles = StyleSheet.create({
     borderWidth: 5,
     borderColor: 'transparent',
     backgroundColor: theme.surface,
-    overflow: 'hidden',
+    overflow: 'hidden'
   },
   focused: { borderColor: theme.accent },
   image: { flex: 1 },
-  fallback: { color: theme.text, fontSize: 24, padding: 16 },
-});
+  fallback: { color: theme.text, fontSize: 24, padding: 16 }
+})

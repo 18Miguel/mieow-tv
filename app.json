@@ -9,7 +9,11 @@
     "plugins": [
       [
         "@kromatv/react-native-tizen",
-        { "package": "org.mieow.tv", "label": "MiEOW TV", "locales": ["en-GB", "pt-PT"] }
+        {
+          "package": "org.mieow.tv",
+          "label": "MiEOW TV",
+          "locales": ["en-GB", "pt-PT"]
+        }
       ],
       "expo-video"
     ]

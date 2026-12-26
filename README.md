@@ -8,6 +8,9 @@ test: Quick Connect sign-in, one row of films, and a player.
 |---|---|---|
 | `pnpm test` | Runs the tests | anything |
 | `pnpm typecheck` | Checks the types | anything |
+| `pnpm lint` | Looks for likely mistakes with Oxlint | anything |
+| `pnpm format` | Formats the code with Oxfmt | anything |
+| `pnpm format:check` | Checks the format without changing files | anything |
 | `pnpm bundle` | Bundles the JavaScript to `dist/` | anything |
 | `pnpm run doctor` | Lists what the native build still needs | anything |
 | `pnpm run package` | Builds the `.tpk` | Linux or macOS |

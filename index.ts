@@ -1,4 +1,5 @@
-import { registerRootComponent } from 'expo';
-import { App } from './src/app.tsx';
+import { registerRootComponent } from 'expo'
 
-registerRootComponent(App);
+import { App } from './src/app.tsx'
+
+registerRootComponent(App)

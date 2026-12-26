@@ -1,74 +1,79 @@
-import { useEffect, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
-import { JellyfinClient, JellyfinError, normalizeServer } from '../jellyfin/client.ts';
-import type { Session } from '../jellyfin/types.ts';
-import { useStrings } from '../language/language-context.ts';
-import { problemText } from '../language/problem-text.ts';
-import { Text } from '../ui/text.tsx';
-import { theme } from '../ui/theme.ts';
+import { useEffect, useState } from 'react'
+import { StyleSheet, TextInput, View } from 'react-native'
 
-const POLL_MS = 3000;
+import {
+  JellyfinClient,
+  JellyfinError,
+  normalizeServer
+} from '../jellyfin/client.ts'
+import type { Session } from '../jellyfin/types.ts'
+import { useStrings } from '../language/language-context.ts'
+import { problemText } from '../language/problem-text.ts'
+import { Text } from '../ui/text.tsx'
+import { theme } from '../ui/theme.ts'
+
+const POLL_MS = 3000
 
 interface Pending {
-  readonly client: JellyfinClient;
-  readonly code: string;
-  readonly secret: string;
+  readonly client: JellyfinClient
+  readonly code: string
+  readonly secret: string
 }
 
 interface Props {
-  readonly deviceId: string;
-  readonly onSignedIn: (session: Session) => void;
+  readonly deviceId: string
+  readonly onSignedIn: (session: Session) => void
 }
 
 export function SignInScreen({ deviceId, onSignedIn }: Props) {
-  const strings = useStrings();
-  const [address, setAddress] = useState('');
-  const [pending, setPending] = useState<Pending | null>(null);
-  const [message, setMessage] = useState('');
+  const strings = useStrings()
+  const [address, setAddress] = useState('')
+  const [pending, setPending] = useState<Pending | null>(null)
+  const [message, setMessage] = useState('')
 
   const connect = async () => {
-    if (address.trim() === '') return;
-    setMessage(strings.connecting);
+    if (address.trim() === '') return
+    setMessage(strings.connecting)
     try {
-      const client = new JellyfinClient(normalizeServer(address), deviceId);
-      const { Code, Secret } = await client.startQuickConnect();
-      setPending({ client, code: Code, secret: Secret });
-      setMessage('');
+      const client = new JellyfinClient(normalizeServer(address), deviceId)
+      const { Code, Secret } = await client.startQuickConnect()
+      setPending({ client, code: Code, secret: Secret })
+      setMessage('')
     } catch (error) {
       setMessage(
         error instanceof JellyfinError && error.status === 401
           ? strings.quickConnectOff
-          : problemText(error, strings),
-      );
+          : problemText(error, strings)
+      )
     }
-  };
+  }
 
   useEffect(() => {
-    if (!pending) return;
-    let active = true;
-    let timer: ReturnType<typeof setTimeout>;
+    if (!pending) return
+    let active = true
+    let timer: ReturnType<typeof setTimeout>
     const poll = async () => {
       try {
-        const session = await pending.client.finishQuickConnect(pending.secret);
-        if (!active) return;
-        if (session) return onSignedIn(session);
+        const session = await pending.client.finishQuickConnect(pending.secret)
+        if (!active) return
+        if (session) return onSignedIn(session)
       } catch (error) {
-        if (!active) return;
-        const codeExpired = error instanceof JellyfinError;
+        if (!active) return
+        const codeExpired = error instanceof JellyfinError
         if (codeExpired) {
-          setPending(null);
-          setMessage(strings.codeExpired);
-          return;
+          setPending(null)
+          setMessage(strings.codeExpired)
+          return
         }
       }
-      timer = setTimeout(poll, POLL_MS);
-    };
-    timer = setTimeout(poll, POLL_MS);
+      timer = setTimeout(poll, POLL_MS)
+    }
+    timer = setTimeout(poll, POLL_MS)
     return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, [pending]);
+      active = false
+      clearTimeout(timer)
+    }
+  }, [pending])
 
   return (
     <View style={styles.page}>
@@ -99,14 +104,19 @@ export function SignInScreen({ deviceId, onSignedIn }: Props) {
       )}
       <Text style={styles.message}>{message}</Text>
     </View>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
   page: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 24 },
   title: { color: theme.text, fontSize: 72, fontWeight: '700' },
   hint: { color: theme.dim, fontSize: 30 },
-  code: { color: theme.text, fontSize: 120, fontWeight: '700', letterSpacing: 16 },
+  code: {
+    color: theme.text,
+    fontSize: 120,
+    fontWeight: '700',
+    letterSpacing: 16
+  },
   input: {
     width: 800,
     padding: 24,
@@ -114,7 +124,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.surface,
     color: theme.text,
     fontFamily: theme.font,
-    fontSize: 36,
+    fontSize: 36
   },
-  message: { color: theme.dim, fontSize: 26, minHeight: 36 },
-});
+  message: { color: theme.dim, fontSize: 26, minHeight: 36 }
+})

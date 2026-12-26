@@ -1,13 +1,15 @@
-import { JellyfinError, ServerUnreachableError } from '../jellyfin/client.ts';
-import { CannotConvertError, CannotPlayError } from '../jellyfin/playback.ts';
-import type { Strings } from './strings.ts';
+import { JellyfinError, ServerUnreachableError } from '../jellyfin/client.ts'
+import { CannotConvertError, CannotPlayError } from '../jellyfin/playback.ts'
+import type { Strings } from './strings.ts'
 
 export function problemText(error: unknown, strings: Strings): string {
-  if (error instanceof ServerUnreachableError) return strings.serverUnreachable;
-  if (error instanceof JellyfinError) return strings.serverError(error.status);
-  if (error instanceof CannotConvertError) return strings.cannotConvert;
+  if (error instanceof ServerUnreachableError) return strings.serverUnreachable
+  if (error instanceof JellyfinError) return strings.serverError(error.status)
+  if (error instanceof CannotConvertError) return strings.cannotConvert
   if (error instanceof CannotPlayError) {
-    return error.reason === null ? strings.cannotPlay : strings.cannotPlayBecause(error.reason);
+    return error.reason === null
+      ? strings.cannotPlay
+      : strings.cannotPlayBecause(error.reason)
   }
-  return strings.unexpected(String(error));
+  return strings.unexpected(String(error))
 }

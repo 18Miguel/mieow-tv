@@ -1,4 +1,4 @@
-import type { Language } from './language.ts';
+import type { Language } from './language.ts'
 
 const english = {
   loading: 'Loading…',
@@ -28,19 +28,21 @@ const english = {
   serverUnreachable: 'Could not reach the server.',
   serverError: (status: number) => `The server answered with error ${status}.`,
   cannotPlay: 'The server cannot play this video.',
-  cannotPlayBecause: (reason: string) => `The server cannot play this video (${reason}).`,
+  cannotPlayBecause: (reason: string) =>
+    `The server cannot play this video (${reason}).`,
   cannotConvert: 'The server cannot convert this video for the TV.',
-  unexpected: (detail: string) => `Something unexpected went wrong (${detail}).`,
-};
+  unexpected: (detail: string) => `Something unexpected went wrong (${detail}).`
+}
 
-export type Strings = typeof english;
+export type Strings = typeof english
 
 const portuguese: Strings = {
   loading: 'A carregar…',
   connecting: 'A ligar…',
 
   yourServer: 'O seu servidor Jellyfin',
-  enterCode: 'No Jellyfin, abra o seu perfil, depois Ligação rápida, e introduza',
+  enterCode:
+    'No Jellyfin, abra o seu perfil, depois Ligação rápida, e introduza',
   quickConnectOff: 'A Ligação rápida está desativada neste servidor.',
   codeExpired: 'O código expirou. Tente novamente.',
 
@@ -63,12 +65,13 @@ const portuguese: Strings = {
   serverUnreachable: 'Não foi possível contactar o servidor.',
   serverError: (status) => `O servidor respondeu com o erro ${status}.`,
   cannotPlay: 'O servidor não consegue reproduzir este vídeo.',
-  cannotPlayBecause: (reason) => `O servidor não consegue reproduzir este vídeo (${reason}).`,
+  cannotPlayBecause: (reason) =>
+    `O servidor não consegue reproduzir este vídeo (${reason}).`,
   cannotConvert: 'O servidor não consegue converter este vídeo para a TV.',
-  unexpected: (detail) => `Ocorreu um problema inesperado (${detail}).`,
-};
+  unexpected: (detail) => `Ocorreu um problema inesperado (${detail}).`
+}
 
 export const STRINGS: Readonly<Record<Language, Strings>> = {
   'en-GB': english,
-  'pt-PT': portuguese,
-};
+  'pt-PT': portuguese
+}

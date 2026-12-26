@@ -1,32 +1,35 @@
-import { File, Paths } from 'expo-file-system';
-import type { Session } from './jellyfin/types.ts';
+import { File, Paths } from 'expo-file-system'
+
+import type { Session } from './jellyfin/types.ts'
 
 interface Stored {
-  readonly deviceId: string;
-  readonly session: Session | null;
+  readonly deviceId: string
+  readonly session: Session | null
 }
 
-const file = () => new File(Paths.document, 'session.json');
+const file = () => new File(Paths.document, 'session.json')
 
 function newDeviceId(): string {
-  return Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+  return Array.from({ length: 32 }, () =>
+    Math.floor(Math.random() * 16).toString(16)
+  ).join('')
 }
 
 export function loadStored(): Stored {
   try {
-    if (file().exists) return JSON.parse(file().textSync()) as Stored;
+    if (file().exists) return JSON.parse(file().textSync()) as Stored
   } catch (error) {
-    console.warn('[session] unreadable, starting again', error);
+    console.warn('[session] unreadable, starting again', error)
   }
-  const fresh: Stored = { deviceId: newDeviceId(), session: null };
-  saveStored(fresh);
-  return fresh;
+  const fresh: Stored = { deviceId: newDeviceId(), session: null }
+  saveStored(fresh)
+  return fresh
 }
 
 export function saveStored(stored: Stored): void {
   try {
-    file().write(JSON.stringify(stored));
+    file().write(JSON.stringify(stored))
   } catch (error) {
-    console.warn('[session] could not be saved', error);
+    console.warn('[session] could not be saved', error)
   }
 }

@@ -2,8 +2,8 @@ const NOT_DOLBY_VISION_ONLY = {
   Condition: 'NotEquals',
   Property: 'VideoRangeType',
   Value: 'DOVI',
-  IsRequired: false,
-} as const;
+  IsRequired: false
+} as const
 
 export const DEVICE_PROFILE = {
   Name: 'MiEOW TV (Tizen 9)',
@@ -13,8 +13,8 @@ export const DEVICE_PROFILE = {
       Type: 'Video',
       Container: 'mkv,mp4,m4v,mov,ts,m2ts',
       VideoCodec: 'h264,hevc,av1,vp9',
-      AudioCodec: 'aac,ac3,eac3,mp3,opus',
-    },
+      AudioCodec: 'aac,ac3,eac3,mp3,opus'
+    }
   ],
   TranscodingProfiles: [
     {
@@ -26,8 +26,8 @@ export const DEVICE_PROFILE = {
       AudioCodec: 'aac,ac3,eac3',
       MaxAudioChannels: '6',
       MinSegments: 1,
-      BreakOnNonKeyFrames: true,
-    },
+      BreakOnNonKeyFrames: true
+    }
   ],
   CodecProfiles: [{ Type: 'Video', Conditions: [NOT_DOLBY_VISION_ONLY] }],
   SubtitleProfiles: [
@@ -37,6 +37,6 @@ export const DEVICE_PROFILE = {
     { Format: 'ssa', Method: 'External' },
     { Format: 'vtt', Method: 'External' },
     { Format: 'webvtt', Method: 'External' },
-    { Format: 'mov_text', Method: 'External' },
-  ],
-} as const;
+    { Format: 'mov_text', Method: 'External' }
+  ]
+} as const

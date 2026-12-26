@@ -1,11 +1,12 @@
-import { createContext, useContext } from 'react';
-import type { Language } from './language.ts';
-import { STRINGS, type Strings } from './strings.ts';
+import { createContext, useContext } from 'react'
 
-const LanguageContext = createContext<Language>('en-GB');
+import type { Language } from './language.ts'
+import { STRINGS, type Strings } from './strings.ts'
 
-export const LanguageProvider = LanguageContext.Provider;
+const LanguageContext = createContext<Language>('en-GB')
+
+export const LanguageProvider = LanguageContext.Provider
 
 export function useStrings(): Strings {
-  return STRINGS[useContext(LanguageContext)];
+  return STRINGS[useContext(LanguageContext)]
 }
