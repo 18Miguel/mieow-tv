@@ -1,4 +1,5 @@
-import { DEVICE_PROFILE } from './device-profile.ts'
+import { deviceProfile } from './device-profile.ts'
+import type { Quality } from './quality.ts'
 import type {
   MediaItem,
   Person,
@@ -13,10 +14,11 @@ const TIMEOUT_MS = 15_000
 const SUBTITLES_TIMEOUT_MS = 120_000
 const NO_SUBTITLES = -1
 
-interface StreamTracks {
+interface StreamRequest {
   readonly sourceId: string
   readonly audioIndex: number | undefined
   readonly burnIndex: number | undefined
+  readonly quality: Quality | null
 }
 
 function normalizeServer(input: string): string {
@@ -222,20 +224,21 @@ class JellyfinClient {
     return `${this.server}/Items/${item.Id}/Images/Thumb?fillHeight=${height}&quality=90&tag=${tag}`
   }
 
-  playbackInfo(itemId: string, tracks?: StreamTracks): Promise<PlaybackInfo> {
+  playbackInfo(itemId: string, stream?: StreamRequest): Promise<PlaybackInfo> {
     const { userId } = this.signedIn()
+    const profile = deviceProfile(stream?.quality ?? null)
     return this.json('POST', `/Items/${itemId}/PlaybackInfo?userId=${userId}`, {
       UserId: userId,
-      DeviceProfile: DEVICE_PROFILE,
-      MaxStreamingBitrate: DEVICE_PROFILE.MaxStreamingBitrate,
-      EnableDirectPlay: tracks?.burnIndex === undefined,
-      EnableDirectStream: tracks?.burnIndex === undefined,
+      DeviceProfile: profile,
+      MaxStreamingBitrate: profile.MaxStreamingBitrate,
+      EnableDirectPlay: stream?.burnIndex === undefined,
+      EnableDirectStream: stream?.burnIndex === undefined,
       EnableTranscoding: true,
       AutoOpenLiveStream: true,
-      ...(tracks && {
-        MediaSourceId: tracks.sourceId,
-        AudioStreamIndex: tracks.audioIndex,
-        SubtitleStreamIndex: tracks.burnIndex ?? NO_SUBTITLES
+      ...(stream && {
+        MediaSourceId: stream.sourceId,
+        AudioStreamIndex: stream.audioIndex,
+        SubtitleStreamIndex: stream.burnIndex ?? NO_SUBTITLES
       })
     })
   }
@@ -280,5 +283,5 @@ export {
   JellyfinError,
   ServerUnreachableError,
   JellyfinClient,
-  type StreamTracks
+  type StreamRequest
 }

@@ -1,7 +1,10 @@
 const CONTROLS_LAYER = 'player-controls'
 const AUDIO_TRACKS = 'audio-tracks'
 const SUBTITLES = 'subtitles'
+const QUALITY = 'quality'
 const SUMMARY_LAYER = 'player-summary'
+
+type MenuName = typeof AUDIO_TRACKS | typeof SUBTITLES | typeof QUALITY
 
 const CONTROLS_BOTTOM = 52
 const CONTROLS_GAP = 16
@@ -38,9 +41,11 @@ export {
   HEIGHT_WITH_CARD,
   MENU_PADDING,
   MENU_ROW_HEIGHT,
+  QUALITY,
   SUBTITLES,
   SUMMARY_LAYER,
   TALLEST_CONTROLS,
   heightWithMenu,
-  menuRows
+  menuRows,
+  type MenuName
 }

@@ -4,6 +4,7 @@ import { afterEach, test } from 'node:test'
 import { castOf } from '@/jellyfin/cast.ts'
 import { JellyfinClient, normalizeServer } from '@/jellyfin/client.ts'
 import { changeReopensStream, planPlayback } from '@/jellyfin/playback.ts'
+import { QUALITIES, type Quality } from '@/jellyfin/quality.ts'
 import { parseCues, textAt } from '@/jellyfin/subtitles.ts'
 import { formatTime } from '@/jellyfin/time.ts'
 
@@ -120,7 +121,8 @@ test('direct play carries the token in the address and picks the track by positi
   const plan = await planPlayback(client, 'i', {
     sourceId: 'm',
     audioIndex: 2,
-    subtitle: text!
+    subtitle: text!,
+    quality: null
   })
   const url = new URL(plan.url)
   assert.equal(plan.method, 'DirectPlay')
@@ -137,7 +139,8 @@ test('chosen tracks name their media source, or the server ignores them', async 
   await planPlayback(client, 'i', {
     sourceId: 'm',
     audioIndex: 2,
-    subtitle: null
+    subtitle: null,
+    quality: null
   })
   assert.equal(calls[0]?.body?.['MediaSourceId'], 'm')
   assert.equal(calls[0]?.body?.['AudioStreamIndex'], 2)
@@ -150,7 +153,8 @@ test('picture subtitles make the server convert', async () => {
   const plan = await planPlayback(client, 'i', {
     sourceId: 'm',
     audioIndex: 1,
-    subtitle: picture
+    subtitle: picture,
+    quality: null
   })
   assert.equal(plan.method, 'Transcode')
   assert.equal(plan.url, 'http://tv/videos/i/master.m3u8?x=1')
@@ -232,7 +236,12 @@ test('a converted video carries the reasons the server gave', async () => {
 test('picture subtitles are a reason to convert even when the server names none', async () => {
   const reasonsFor = async (reasons: string) => {
     answer({ MediaSources: [convertedBecause(reasons)] })
-    const choice = { sourceId: 'm', audioIndex: 1, subtitle: picture }
+    const choice = {
+      sourceId: 'm',
+      audioIndex: 1,
+      subtitle: picture,
+      quality: null
+    }
     return (await planPlayback(client, 'i', choice)).conversionReasons
   }
   assert.deepEqual(await reasonsFor(''), ['SubtitleCodecNotSupported'])
@@ -271,6 +280,41 @@ test('only Dolby Vision without a fallback is refused, whatever the codec', asyn
         }
       ]
     }
+  ])
+})
+
+test('each quality limits the size and the bitrate asked of the server', async () => {
+  const limitsFor = async (quality: Quality | null) => {
+    const calls = answer({ MediaSources: [converted] })
+    const choice = { sourceId: 'm', audioIndex: 2, subtitle: picture, quality }
+    const plan = await planPlayback(client, 'i', choice)
+    assert.equal(plan.quality, quality)
+    const body = calls[0]?.body
+    assert.equal(body?.['AudioStreamIndex'], 2)
+    assert.equal(body?.['SubtitleStreamIndex'], 4)
+    const profile = body?.['DeviceProfile'] as {
+      MaxStreamingBitrate: number
+      CodecProfiles: {
+        Conditions: { Condition: string; Property: string; Value: string }[]
+      }[]
+    }
+    assert.equal(profile.MaxStreamingBitrate, body?.['MaxStreamingBitrate'])
+    return [
+      profile.MaxStreamingBitrate,
+      ...profile.CodecProfiles.flatMap(({ Conditions }) => Conditions)
+        .filter(({ Condition }) => Condition === 'LessThanEqual')
+        .map(({ Property, Value }) => `${Property} ${Value}`)
+    ]
+  }
+  const asked = []
+  for (const quality of [null, ...QUALITIES])
+    asked.push(await limitsFor(quality))
+  assert.deepEqual(asked, [
+    [120_000_000],
+    [80_000_000, 'Width 3840', 'Height 2160'],
+    [20_000_000, 'Width 1920', 'Height 1080'],
+    [8_000_000, 'Width 1280', 'Height 720'],
+    [3_000_000, 'Width 854', 'Height 480']
   ])
 })
 

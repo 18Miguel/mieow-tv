@@ -15,14 +15,16 @@ import {
   CONTROLS_BOTTOM,
   CONTROLS_GAP,
   CONTROLS_LAYER,
+  type MenuName,
+  QUALITY,
   SUBTITLES,
   SUMMARY_LAYER
 } from './controls-layout.ts'
 import { DownHint } from './down-hint.tsx'
+import { OptionMenu } from './option-menu.tsx'
+import type { Option } from './option.ts'
 import { Slide } from './slide.tsx'
 import { Timeline } from './timeline.tsx'
-import { TrackMenu } from './track-menu.tsx'
-import type { Option } from './track-options.ts'
 import { useScrub } from './use-scrub.ts'
 
 const COLUMN = 'player-column'
@@ -30,7 +32,7 @@ const BUTTON_ROW = 'player-buttons'
 const TIMELINE = 'timeline'
 const INFO = 'info'
 
-const BUTTONS = [AUDIO_TRACKS, SUBTITLES, INFO]
+const BUTTONS = [AUDIO_TRACKS, SUBTITLES, QUALITY, INFO]
 
 const GROUP: FocusGroup = {
   kind: 'column',
@@ -45,7 +47,7 @@ const GROUP: FocusGroup = {
   ]
 }
 
-interface Tracks {
+interface Choices {
   readonly options: readonly Option[]
   readonly current: string | null
   readonly onChoose: (key: string) => void
@@ -55,8 +57,7 @@ interface Props {
   readonly title: string
   readonly seconds: number
   readonly duration: number | null
-  readonly audio: Tracks
-  readonly subtitles: Tracks
+  readonly choices: Readonly<Record<MenuName, Choices>>
   readonly trickplay: Trickplay | null
   readonly onTogglePlay: () => void
   readonly onSeek: (seconds: number) => void
@@ -68,8 +69,7 @@ function Controls({
   title,
   seconds,
   duration,
-  audio,
-  subtitles,
+  choices,
   trickplay,
   onTogglePlay,
   onSeek,
@@ -77,13 +77,18 @@ function Controls({
   onHide
 }: Props) {
   const strings = useStrings()
-  const audioMenu = useTrackMenu(AUDIO_TRACKS, audio)
-  const subtitlesMenu = useTrackMenu(SUBTITLES, subtitles)
+  const audioMenu = useOptionMenu(AUDIO_TRACKS, choices[AUDIO_TRACKS])
+  const subtitlesMenu = useOptionMenu(SUBTITLES, choices[SUBTITLES])
+  const qualityMenu = useOptionMenu(QUALITY, choices[QUALITY])
+  const menus = [
+    { ...audioMenu, icon: 'audio', label: strings.audioTracks },
+    { ...subtitlesMenu, icon: 'subtitles', label: strings.subtitles },
+    { ...qualityMenu, icon: 'quality', label: strings.quality }
+  ] as const
   const summary = useLayer(SUMMARY_LAYER)
   const presses: Readonly<Partial<Record<string, () => void>>> = {
     [TIMELINE]: onTogglePlay,
-    [AUDIO_TRACKS]: audioMenu.open,
-    [SUBTITLES]: subtitlesMenu.open,
+    ...Object.fromEntries(menus.map(({ name, open }) => [name, open])),
     [INFO]: onToggleStats
   }
   const { isFocused, moveTo } = useFocus({
@@ -126,22 +131,16 @@ function Controls({
           trickplay={trickplay}
         />
         <View style={styles.buttons}>
-          <View>
-            {audioMenu.menu}
-            <Button
-              icon="audio"
-              label={strings.audioTracks}
-              focused={isFocused(BUTTON_ROW, AUDIO_TRACKS)}
-            />
-          </View>
-          <View>
-            {subtitlesMenu.menu}
-            <Button
-              icon="subtitles"
-              label={strings.subtitles}
-              focused={isFocused(BUTTON_ROW, SUBTITLES)}
-            />
-          </View>
+          {menus.map(({ name, icon, label, menu }) => (
+            <View key={name}>
+              {menu}
+              <Button
+                icon={icon}
+                label={label}
+                focused={isFocused(BUTTON_ROW, name)}
+              />
+            </View>
+          ))}
           <View style={styles.space} />
           <Button icon="info" focused={isFocused(BUTTON_ROW, INFO)} />
         </View>
@@ -151,19 +150,23 @@ function Controls({
   )
 }
 
-function useTrackMenu(name: string, { options, current, onChoose }: Tracks) {
+function useOptionMenu(
+  name: MenuName,
+  { options, current, onChoose }: Choices
+) {
   const layer = useLayer(name)
   const choose = (key: string) => {
     layer.close()
     onChoose(key)
   }
   return {
+    name,
     open: () => {
       if (options.length === 0) return
       layer.open(current === null ? undefined : startingAt(name, current))
     },
     menu: layer.isOpen && (
-      <TrackMenu
+      <OptionMenu
         layer={name}
         options={options}
         current={current}
@@ -194,4 +197,4 @@ const styles = StyleSheet.create({
   space: { flex: 1 }
 })
 
-export { Controls, type Tracks }
+export { Controls, type Choices }

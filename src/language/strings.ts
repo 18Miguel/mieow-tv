@@ -15,6 +15,8 @@ const english = {
 
   audioTracks: 'Audio Tracks',
   subtitles: 'Subtitles',
+  quality: 'Quality',
+  original: 'Original',
   off: 'Off',
   track: (index: number) => `Track ${index}`,
   playbackFailed: 'Playback failed.',
@@ -83,7 +85,7 @@ const english = {
     VideoRangeTypeNotSupported: 'The HDR format is not supported',
     VideoCodecTagNotSupported: 'The video codec tag is not supported',
     VideoLevelNotSupported: 'The video level is not supported',
-    VideoResolutionNotSupported: 'The resolution is not supported',
+    VideoResolutionNotSupported: 'The resolution is above the limit',
     VideoBitDepthNotSupported: 'The video bit depth is not supported',
     VideoFramerateNotSupported: 'The frame rate is not supported',
     RefFramesNotSupported: 'The video has too many reference frames',
@@ -128,6 +130,8 @@ const portuguese: Strings = {
 
   audioTracks: 'Faixas de áudio',
   subtitles: 'Legendas',
+  quality: 'Qualidade',
+  original: 'Original',
   off: 'Desligadas',
   track: (index) => `Faixa ${index}`,
   playbackFailed: 'A reprodução falhou.',
@@ -196,7 +200,7 @@ const portuguese: Strings = {
     VideoRangeTypeNotSupported: 'O formato HDR não é suportado',
     VideoCodecTagNotSupported: 'A etiqueta do codec de vídeo não é suportada',
     VideoLevelNotSupported: 'O nível de vídeo não é suportado',
-    VideoResolutionNotSupported: 'A resolução não é suportada',
+    VideoResolutionNotSupported: 'A resolução está acima do limite',
     VideoBitDepthNotSupported: 'A profundidade de bits não é suportada',
     VideoFramerateNotSupported:
       'O número de fotogramas por segundo não é suportado',

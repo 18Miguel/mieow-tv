@@ -8,7 +8,7 @@ import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
 
 import { MENU_PADDING, MENU_ROW_HEIGHT, menuRows } from './controls-layout.ts'
-import type { Option } from './track-options.ts'
+import type { Option } from './option.ts'
 
 interface Props {
   readonly layer: string
@@ -17,7 +17,7 @@ interface Props {
   readonly onChoose: (key: string) => void
 }
 
-function TrackMenu({ layer, options, current, onChoose }: Props) {
+function OptionMenu({ layer, options, current, onChoose }: Props) {
   const list = useRef<FlatList<Option>>(null)
   const { focused, isFocused } = useFocus({
     group: {
@@ -98,4 +98,4 @@ const styles = StyleSheet.create({
   label: { flex: 1, fontSize: 26 }
 })
 
-export { TrackMenu }
+export { OptionMenu }

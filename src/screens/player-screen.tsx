@@ -7,16 +7,26 @@ import { castOf } from '@/jellyfin/cast.ts'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
 import { secondsFromTicks } from '@/jellyfin/time.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
-import { useStrings } from '@/language/language-context.ts'
+import { useFormats, useStrings } from '@/language/language-context.ts'
 import { badges } from '@/player/badges.ts'
 import { CAST_SHOWN, PORTRAIT_SIZE } from '@/player/cast-card.tsx'
-import { SUMMARY_LAYER } from '@/player/controls-layout.ts'
+import {
+  AUDIO_TRACKS,
+  QUALITY,
+  SUBTITLES,
+  SUMMARY_LAYER
+} from '@/player/controls-layout.ts'
 import { ControlsShade } from '@/player/controls-shade.tsx'
 import { Controls } from '@/player/controls.tsx'
 import { JumpChip } from '@/player/jump-chip.tsx'
 import { addJump } from '@/player/jumps.ts'
 import { Picture } from '@/player/picture.tsx'
 import { type PlayerAction, playerActionFor } from '@/player/player-keys.ts'
+import {
+  qualityFor,
+  qualityKey,
+  qualityOptions
+} from '@/player/quality-options.ts'
 import { Stats } from '@/player/stats.tsx'
 import { SummaryCards } from '@/player/summary-cards.tsx'
 import { OFF, audioOptions, subtitleOptions } from '@/player/track-options.ts'
@@ -49,6 +59,7 @@ interface Props {
 
 function PlayerScreen({ client, item, onPlay, onClose }: Props) {
   const strings = useStrings()
+  const formats = useFormats()
   const [problem, showProblem] = useBriefly<string>(PROBLEM_SHOWN_MS)
   const [jumped, showJumped] = useBriefly<number>(JUMP_SHOWN_MS)
   const playback = usePlayback(client, item, onClose, showProblem)
@@ -109,23 +120,36 @@ function PlayerScreen({ client, item, onPlay, onClose }: Props) {
     if (action) actions[action]()
   })
 
-  const audio = {
-    options: audioOptions(plan?.audio ?? [], strings),
-    current: plan?.audioIndex === undefined ? null : String(plan.audioIndex),
-    onChoose: (key: string) => playback.chooseAudio(Number(key))
-  }
-  const subtitles = {
-    options: subtitleOptions(plan?.subtitles ?? [], strings),
-    current: plan?.subtitle ? String(plan.subtitle.Index) : OFF,
-    onChoose: (key: string) =>
-      playback.chooseSubtitle(
-        plan?.subtitles.find(({ Index }) => String(Index) === key) ?? null
-      )
+  const choices = {
+    [AUDIO_TRACKS]: {
+      options: audioOptions(plan?.audio ?? [], strings),
+      current: plan?.audioIndex === undefined ? null : String(plan.audioIndex),
+      onChoose: (key: string) => playback.chooseAudio(Number(key))
+    },
+    [SUBTITLES]: {
+      options: subtitleOptions(plan?.subtitles ?? [], strings),
+      current: plan?.subtitle ? String(plan.subtitle.Index) : OFF,
+      onChoose: (key: string) =>
+        playback.chooseSubtitle(
+          plan?.subtitles.find(({ Index }) => String(Index) === key) ?? null
+        )
+    },
+    [QUALITY]: {
+      options: qualityOptions(
+        plan?.pictureSize ?? null,
+        plan?.file.bitrate,
+        strings,
+        formats
+      ),
+      current: qualityKey(plan?.quality ?? null),
+      onChoose: (key: string) => playback.chooseQuality(qualityFor(key))
+    }
   }
 
   const { isOpen: isPanelOpen, controlsHeight } = useOpenPanel({
-    audioOptions: audio.options.length,
-    subtitleOptions: subtitles.options.length
+    [AUDIO_TRACKS]: choices[AUDIO_TRACKS].options.length,
+    [SUBTITLES]: choices[SUBTITLES].options.length,
+    [QUALITY]: choices[QUALITY].options.length
   })
 
   return (
@@ -162,8 +186,7 @@ function PlayerScreen({ client, item, onPlay, onClose }: Props) {
           title={item.Name}
           seconds={seconds}
           duration={duration}
-          audio={audio}
-          subtitles={subtitles}
+          choices={choices}
           trickplay={trickplay}
           onTogglePlay={togglePlay}
           onSeek={playback.seekTo}

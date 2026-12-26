@@ -1,6 +1,7 @@
 import type { Size } from '@/size.ts'
 
-import type { JellyfinClient } from './client.ts'
+import type { JellyfinClient, StreamRequest } from './client.ts'
+import type { Quality } from './quality.ts'
 import type { MediaSource, MediaStream } from './types.ts'
 
 interface FileFacts {
@@ -18,6 +19,7 @@ interface PlaybackPlan {
   readonly subtitles: readonly MediaStream[]
   readonly audioIndex: number | undefined
   readonly subtitle: MediaStream | null
+  readonly quality: Quality | null
   readonly audioTrackPosition: number | null
   readonly pictureSize: Size | null
   readonly file: FileFacts
@@ -27,10 +29,11 @@ interface PlaybackPlan {
 
 const PICTURE_SUBTITLES_REASON = 'SubtitleCodecNotSupported'
 
-interface TrackChoice {
+interface StreamChoice {
   readonly sourceId: string
   readonly audioIndex: number | undefined
   readonly subtitle: MediaStream | null
+  readonly quality: Quality | null
 }
 
 class CannotPlayError extends Error {
@@ -90,20 +93,29 @@ function conversionReasons(
     : fromServer
 }
 
-function streamTracks({ sourceId, audioIndex, subtitle }: TrackChoice) {
+function streamRequest({
+  sourceId,
+  audioIndex,
+  subtitle,
+  quality
+}: StreamChoice): StreamRequest {
   return {
     sourceId,
     audioIndex,
-    burnIndex: isPicture(subtitle) ? subtitle.Index : undefined
+    burnIndex: isPicture(subtitle) ? subtitle.Index : undefined,
+    quality
   }
 }
 
 async function planPlayback(
   client: JellyfinClient,
   itemId: string,
-  choice?: TrackChoice
+  choice?: StreamChoice
 ): Promise<PlaybackPlan> {
-  const info = await client.playbackInfo(itemId, choice && streamTracks(choice))
+  const info = await client.playbackInfo(
+    itemId,
+    choice && streamRequest(choice)
+  )
   const source = info.MediaSources?.[0]
   if (!source) throw new CannotPlayError(info.ErrorCode ?? null)
 
@@ -119,6 +131,7 @@ async function planPlayback(
     subtitles: ofType(source, 'Subtitle'),
     audioIndex,
     subtitle,
+    quality: choice?.quality ?? null,
     pictureSize: pictureSize(video),
     file: {
       container: source.Container,
@@ -162,5 +175,5 @@ export {
   planPlayback,
   type FileFacts,
   type PlaybackPlan,
-  type TrackChoice
+  type StreamChoice
 }

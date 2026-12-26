@@ -1,3 +1,5 @@
+import type { Quality } from './quality.ts'
+
 const NOT_DOLBY_VISION_ONLY = {
   Condition: 'NotEquals',
   Property: 'VideoRangeType',
@@ -5,7 +7,7 @@ const NOT_DOLBY_VISION_ONLY = {
   IsRequired: false
 } as const
 
-const DEVICE_PROFILE = {
+const ORIGINAL_PROFILE = {
   Name: 'MiEOW TV (Tizen 9)',
   MaxStreamingBitrate: 120_000_000,
   DirectPlayProfiles: [
@@ -41,4 +43,31 @@ const DEVICE_PROFILE = {
   ]
 } as const
 
-export { DEVICE_PROFILE }
+function atMost(property: 'Width' | 'Height', value: number) {
+  return {
+    Condition: 'LessThanEqual',
+    Property: property,
+    Value: String(value),
+    IsRequired: false
+  } as const
+}
+
+function deviceProfile(quality: Quality | null) {
+  if (quality === null) return ORIGINAL_PROFILE
+  return {
+    ...ORIGINAL_PROFILE,
+    MaxStreamingBitrate: quality.bitrate,
+    CodecProfiles: [
+      {
+        Type: 'Video',
+        Conditions: [
+          NOT_DOLBY_VISION_ONLY,
+          atMost('Width', quality.width),
+          atMost('Height', quality.height)
+        ]
+      }
+    ]
+  }
+}
+
+export { deviceProfile }

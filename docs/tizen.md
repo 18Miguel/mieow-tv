@@ -27,6 +27,7 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 - **Jellyfin ignores a chosen audio or subtitle track unless the request names its media source** (`MediaSourceId`). A request without any choice returns the tracks the user's Jellyfin settings pick, so the first one sends none.
 - **What a converted stream really contains is known only from `/Sessions`**: the stream's address lists the codecs the server may choose from. The address does carry the server's reasons (`TranscodeReasons`), except for burned-in subtitles, where it can carry none, so the app adds that reason itself.
 - **Surfaces over the video share `src/ui/glass.ts`.** `glass` is for what sits on the dark shade behind the controls, and the shade grows to cover an open menu or card. `glassAlone` is the same look for what has no shade behind it: its colour is `glass` over the shade, worked out by hand.
+- **A quality is a size and a bitrate limit in the device profile.** Jellyfin uses the same `Width` and `Height` conditions to refuse the original file, to size the conversion and to stop itself copying the video unchanged (checked in the 10.11 source).
 - **DTS, TrueHD and FLAC are transcoded**: the TV cannot decode them. `src/jellyfin/device-profile.ts` tells the server what the TV plays.
 - **Dolby Vision is not supported.** Files with an HDR10, HLG or SDR fallback are sent as they are. Jellyfin calls the ones without a fallback `DOVI` (profile 5, and AV1 profile 10.0), and only those are converted.
 

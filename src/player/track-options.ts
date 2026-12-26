@@ -1,12 +1,9 @@
 import type { MediaStream } from '@/jellyfin/types.ts'
 import type { Strings } from '@/language/strings.ts'
 
-const OFF = 'off'
+import type { Option } from './option.ts'
 
-interface Option {
-  readonly key: string
-  readonly label: string
-}
+const OFF = 'off'
 
 type NamedTrack = Pick<MediaStream, 'Index' | 'DisplayTitle' | 'Language'>
 
@@ -27,4 +24,4 @@ function subtitleOptions(
   return [{ key: OFF, label: strings.off }, ...audioOptions(tracks, strings)]
 }
 
-export { OFF, audioOptions, subtitleOptions, type Option }
+export { OFF, audioOptions, subtitleOptions }
