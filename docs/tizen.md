@@ -121,6 +121,6 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 
 ## Dependencies
 
-- Expo, React Native and the Tizen package move together. Before upgrading one, match all of them to the Tizen package's example app.
+- Expo, React Native and the Tizen package move together. Before upgrading one, match all of them to the Tizen package's example app. Dependabot puts them in one pull request. Its checks never run the app, so try that one on the TV before merging it.
 - pnpm overrides live in `pnpm-workspace.yaml`, the only place pnpm 11+ reads them. They keep one React Native in the app, the TV fork. `nodeLinker: hoisted` is there because Metro and Babel expect a flat `node_modules`.
 - The app id stays `org.mieow.tv`, so it installs beside the Litefin-based MiEOW app.
