@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
-import { useTVEventHandler } from 'react-native'
 
 import { holdStep } from './presses.ts'
+import { useRemoteEvents } from './use-remote-events.ts'
 
 const HOLD_AFTER_START_MS = 300
 
@@ -32,7 +32,7 @@ function useHoldHandler(key: string, { onPress, onHold }: Actions) {
     onPress()
   }
 
-  useTVEventHandler((event) => {
+  useRemoteEvents((event) => {
     const step = holdStep(event, key)
     if (step === 'pressed') onPress()
     if (step === 'started') startHolding()

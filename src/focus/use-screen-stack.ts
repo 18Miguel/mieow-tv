@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-import { BackHandler } from 'react-native'
+import { useCallback, useState } from 'react'
 
 import type { Places } from './moves.ts'
 import {
@@ -12,18 +11,18 @@ import {
   startAt,
   switchScreen
 } from './screen-stack.ts'
+import { useBackHandler } from './use-back-handler.ts'
 
 function useScreenStack<Screen>(first: Screen) {
   const [stack, changeStack] = useState(() => startAt(first))
   const canGoBack = goBack(stack) !== null
 
-  useEffect(() => {
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+  useBackHandler(
+    useCallback(() => {
       changeStack((current) => goBack(current) ?? current)
       return canGoBack
-    })
-    return () => back.remove()
-  }, [canGoBack])
+    }, [canGoBack])
+  )
 
   const { screen } = stack.top
   const changeFromHere = (

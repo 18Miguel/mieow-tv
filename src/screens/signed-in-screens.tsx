@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import { placesAtEpisode } from '@/details/details-rows.ts'
 import { useVersions } from '@/details/use-versions.ts'
@@ -57,6 +57,7 @@ interface Props {
   readonly account: Pick<Session, 'userName' | 'server'>
   readonly settings: Settings
   readonly onChangeSettings: (settings: Settings) => void
+  readonly onHomeLoaded: () => void
   readonly onSignOut: () => void
   readonly onSignedOut: () => void
 }
@@ -66,6 +67,7 @@ function SignedInScreens({
   account,
   settings,
   onChangeSettings,
+  onHomeLoaded,
   onSignOut,
   onSignedOut
 }: Props) {
@@ -80,6 +82,9 @@ function SignedInScreens({
   } = useScreenStack<Screen>({ kind: 'main', name: 'home' })
   const { versionOf, chooseVersion } = useVersions()
   const [homeCards, setHomeCards] = useState<HomeCards | null>(null)
+  useEffect(() => {
+    if (homeCards !== null) onHomeLoaded()
+  }, [homeCards, onHomeLoaded])
   const access = useSeerr(client)
   const screens = mainScreens(access !== null)
   const [discoverTitles, setDiscoverTitles] = useState<DiscoverTitles | null>(

@@ -1,11 +1,14 @@
 import { useFonts } from 'expo-font'
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
+import { RemoteProvider } from './focus/remote-context.ts'
 import { JellyfinClient } from './jellyfin/client.ts'
 import type { Session } from './jellyfin/types.ts'
 import { LanguageProvider } from './language/language-context.ts'
 import { tvLanguage } from './language/language.ts'
+import { LaunchCover } from './launch/launch-cover.tsx'
+import { useLaunchCover } from './launch/use-launch-cover.ts'
 import { SignInScreen } from './screens/sign-in-screen.tsx'
 import { SignedInScreens } from './screens/signed-in-screens.tsx'
 import { loadStored, saveStored } from './session-store.ts'
@@ -28,37 +31,52 @@ function App() {
     [deviceId, session]
   )
 
-  const fontSettled = fontLoaded || fontError !== null
+  const [isHomeLoaded, setIsHomeLoaded] = useState(false)
+  const areFontsSettled = fontLoaded || fontError !== null
+  const isCoverUp = useLaunchCover({
+    areFontsSettled,
+    isSignedIn: session !== null,
+    isHomeLoaded
+  })
 
-  const setSession = (next: Session | null) => {
-    const value = { deviceId, session: next }
-    saveStored(value)
-    setStored(value)
-  }
+  const setSession = useCallback(
+    (next: Session | null) => {
+      const value = { deviceId, session: next }
+      saveStored(value)
+      setStored(value)
+    },
+    [deviceId]
+  )
+  const leaveSession = useCallback(() => setSession(null), [setSession])
+  const noteHomeLoaded = useCallback(() => setIsHomeLoaded(true), [])
 
   return (
     <View style={styles.root}>
-      {fontSettled && (
-        <LanguageProvider value={languageIn(settings, languageOfTv)}>
-          <FontProvider value={FONTS[settings.font]}>
-            {client === null || session === null ? (
-              <SignInScreen deviceId={deviceId} onSignedIn={setSession} />
-            ) : (
-              <SignedInScreens
-                client={client}
-                account={session}
-                settings={settings}
-                onChangeSettings={changeSettings}
-                onSignOut={() => {
-                  endSession(client)
-                  setSession(null)
-                }}
-                onSignedOut={() => setSession(null)}
-              />
-            )}
-          </FontProvider>
-        </LanguageProvider>
-      )}
+      <RemoteProvider value={!isCoverUp}>
+        {areFontsSettled && (
+          <LanguageProvider value={languageIn(settings, languageOfTv)}>
+            <FontProvider value={FONTS[settings.font]}>
+              {client === null || session === null ? (
+                <SignInScreen deviceId={deviceId} onSignedIn={setSession} />
+              ) : (
+                <SignedInScreens
+                  client={client}
+                  account={session}
+                  settings={settings}
+                  onChangeSettings={changeSettings}
+                  onHomeLoaded={noteHomeLoaded}
+                  onSignOut={() => {
+                    endSession(client)
+                    leaveSession()
+                  }}
+                  onSignedOut={leaveSession}
+                />
+              )}
+            </FontProvider>
+          </LanguageProvider>
+        )}
+      </RemoteProvider>
+      <LaunchCover isUp={isCoverUp} />
     </View>
   )
 }

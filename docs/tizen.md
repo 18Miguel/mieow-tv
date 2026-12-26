@@ -16,6 +16,8 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 - `usePressHandler` is for keys that do not move focus, such as Play/Pause. It hears every key, even under an open layer.
 - **A quick press can arrive as a long one.** The package decides after 300 ms on the thread that also seeks and draws, so a busy moment turns `right` into `longRight`. `usePressHandler` counts both as one press.
 - **A held key sends nothing between its start and its release.** `useHeldKey` says which key is down, and whoever acts on holding runs a timer. Work out the distance from the time held, not from the number of ticks, so a busy moment does not slow it down.
+- **Nothing under the launch cover hears the remote.** `RemoteProvider` in `app.tsx` turns off every hook above, so listen through them and not through React Native's own `useTVEventHandler` or `BackHandler`. The cover answers Back itself, or the TV would close the app.
+- **Home reads its rows again when a callback it was given changes**, so what `app.tsx` passes down has to stay the same while the cover comes and goes, or a slow answer is thrown away.
 - **Holding OK does something else only where `useFocus` gets `onHold`.** There, a press the TV reports as long waits for its release, and counts as held after 300 ms more. So a quick press mistaken for a long one still does what a short one does.
 
 ## Playback
