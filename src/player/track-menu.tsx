@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     borderRadius: 32,
     borderWidth: 1,
     borderColor: theme.glassEdge,
-    backgroundColor: theme.glassOverVideo
+    backgroundColor: theme.menuOverVideo
   },
   row: {
     height: ROW_HEIGHT,
