@@ -9,6 +9,7 @@ import {
 import type { Session } from '@/jellyfin/types.ts'
 import { useStrings } from '@/language/language-context.ts'
 import { problemText } from '@/language/problem-text.ts'
+import { BrandLogo } from '@/ui/brand-logo.tsx'
 import { useFont } from '@/ui/font-context.ts'
 import { glyphStyle } from '@/ui/font.ts'
 import { PawTrack, TRACK } from '@/ui/paw-track.tsx'
@@ -17,6 +18,7 @@ import { theme } from '@/ui/theme.ts'
 
 const POLL_MS = 3000
 const ADDRESS_SIZE = 36
+const LOGO_HEIGHT = 88
 
 interface Pending {
   readonly client: JellyfinClient
@@ -85,7 +87,7 @@ function SignInScreen({ deviceId, onSignedIn }: Props) {
 
   return (
     <View style={styles.page}>
-      <Text style={styles.title}>MiEOW TV</Text>
+      <BrandLogo height={LOGO_HEIGHT} />
       {pending ? (
         <>
           <Text style={styles.hint}>{strings.enterCode}</Text>
@@ -123,7 +125,6 @@ function SignInScreen({ deviceId, onSignedIn }: Props) {
 
 const styles = StyleSheet.create({
   page: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 24 },
-  title: { color: theme.text, fontSize: 72, fontWeight: '700' },
   hint: { color: theme.dim, fontSize: 30 },
   code: {
     color: theme.text,
