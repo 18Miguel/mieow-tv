@@ -70,7 +70,7 @@ export class JellyfinClient {
     this.session = session
   }
 
-  async #request(
+  private async request(
     method: 'GET' | 'POST',
     path: string,
     body?: unknown,
@@ -97,33 +97,33 @@ export class JellyfinClient {
     }
   }
 
-  async #json<T>(
+  private async json<T>(
     method: 'GET' | 'POST',
     path: string,
     body?: unknown,
     timeoutMs?: number
   ): Promise<T> {
     return (
-      await this.#request(method, path, body, timeoutMs)
+      await this.request(method, path, body, timeoutMs)
     ).json() as Promise<T>
   }
 
-  #signedIn(): Session {
+  private signedIn(): Session {
     if (this.session === null) throw new Error('Not signed in')
     return this.session
   }
 
   startQuickConnect(): Promise<QuickConnect> {
-    return this.#json('POST', '/QuickConnect/Initiate')
+    return this.json('POST', '/QuickConnect/Initiate')
   }
 
   async finishQuickConnect(secret: string): Promise<Session | null> {
-    const state = await this.#json<QuickConnect>(
+    const state = await this.json<QuickConnect>(
       'GET',
       `/QuickConnect/Connect?secret=${encodeURIComponent(secret)}`
     )
     if (!state.Authenticated) return null
-    const result = await this.#json<{
+    const result = await this.json<{
       AccessToken: string
       User: { Id: string; Name: string }
     }>('POST', '/Users/AuthenticateWithQuickConnect', { Secret: secret })
@@ -137,14 +137,14 @@ export class JellyfinClient {
 
   async latestMovies(limit = 30): Promise<MediaItem[]> {
     const query = new URLSearchParams({
-      userId: this.#signedIn().userId,
+      userId: this.signedIn().userId,
       includeItemTypes: 'Movie',
       recursive: 'true',
       sortBy: 'DateCreated',
       sortOrder: 'Descending',
       limit: String(limit)
     })
-    const result = await this.#json<{ Items?: MediaItem[] }>(
+    const result = await this.json<{ Items?: MediaItem[] }>(
       'GET',
       `/Items?${query.toString()}`
     )
@@ -152,8 +152,8 @@ export class JellyfinClient {
   }
 
   item(itemId: string): Promise<MediaItem> {
-    const { userId } = this.#signedIn()
-    return this.#json('GET', `/Items/${itemId}?userId=${userId}`)
+    const { userId } = this.signedIn()
+    return this.json('GET', `/Items/${itemId}?userId=${userId}`)
   }
 
   trickplaySheetUrl(
@@ -164,7 +164,7 @@ export class JellyfinClient {
   ): string {
     const query = new URLSearchParams({
       MediaSourceId: sourceId,
-      ApiKey: this.#signedIn().token
+      ApiKey: this.signedIn().token
     })
     return `${this.server}/Videos/${itemId}/Trickplay/${width}/${sheet}.jpg?${query.toString()}`
   }
@@ -176,30 +176,26 @@ export class JellyfinClient {
   }
 
   playbackInfo(itemId: string, tracks?: StreamTracks): Promise<PlaybackInfo> {
-    const { userId } = this.#signedIn()
-    return this.#json(
-      'POST',
-      `/Items/${itemId}/PlaybackInfo?userId=${userId}`,
-      {
-        UserId: userId,
-        DeviceProfile: DEVICE_PROFILE,
-        MaxStreamingBitrate: DEVICE_PROFILE.MaxStreamingBitrate,
-        EnableDirectPlay: tracks?.burnIndex === undefined,
-        EnableDirectStream: tracks?.burnIndex === undefined,
-        EnableTranscoding: true,
-        AutoOpenLiveStream: true,
-        ...(tracks && {
-          MediaSourceId: tracks.sourceId,
-          AudioStreamIndex: tracks.audioIndex,
-          SubtitleStreamIndex: tracks.burnIndex ?? NO_SUBTITLES
-        })
-      }
-    )
+    const { userId } = this.signedIn()
+    return this.json('POST', `/Items/${itemId}/PlaybackInfo?userId=${userId}`, {
+      UserId: userId,
+      DeviceProfile: DEVICE_PROFILE,
+      MaxStreamingBitrate: DEVICE_PROFILE.MaxStreamingBitrate,
+      EnableDirectPlay: tracks?.burnIndex === undefined,
+      EnableDirectStream: tracks?.burnIndex === undefined,
+      EnableTranscoding: true,
+      AutoOpenLiveStream: true,
+      ...(tracks && {
+        MediaSourceId: tracks.sourceId,
+        AudioStreamIndex: tracks.audioIndex,
+        SubtitleStreamIndex: tracks.burnIndex ?? NO_SUBTITLES
+      })
+    })
   }
 
   async transcoding(): Promise<TranscodingInfo | null> {
     const query = new URLSearchParams({ deviceId: this.deviceId })
-    const sessions = await this.#json<
+    const sessions = await this.json<
       readonly { readonly TranscodingInfo?: TranscodingInfo | null }[]
     >('GET', `/Sessions?${query.toString()}`)
     return (
@@ -213,7 +209,7 @@ export class JellyfinClient {
     sourceId: string,
     index: number
   ): Promise<unknown> {
-    return this.#json(
+    return this.json(
       'GET',
       `/Videos/${itemId}/${sourceId}/Subtitles/${index}/0/Stream.js`,
       undefined,
@@ -226,6 +222,6 @@ export class JellyfinClient {
     body: Record<string, unknown>
   ): Promise<void> {
     const path = { start: '', progress: '/Progress', stop: '/Stopped' }[event]
-    await this.#request('POST', `/Sessions/Playing${path}`, body)
+    await this.request('POST', `/Sessions/Playing${path}`, body)
   }
 }

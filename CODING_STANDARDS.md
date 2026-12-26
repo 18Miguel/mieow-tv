@@ -17,6 +17,7 @@ Clean Code and SOLID, as they apply here.
 - A function does one thing at one level of detail. A step that would need explaining becomes a function with a name.
 - Names come from `GLOSSARY.md` and say what a thing is for.
 - Values that can be missing are `null` or `undefined` in the type and handled where they enter, so inner code takes only valid ones.
+- Class members that only the class uses are `private`, not `#`.
 - **No comments**, in code, scripts or config. Names and small functions carry the meaning; a reason that code cannot show, such as a TV quirk, goes in `docs/tizen.md` or an ADR.
 
 ## Tests
