@@ -2,10 +2,10 @@ import type { ReactNode } from 'react'
 import { StyleSheet, View, useWindowDimensions } from 'react-native'
 
 import type { MediaItem } from '@/jellyfin/types.ts'
-import { BUTTONS_BOTTOM } from '@/titles/row-scroll.ts'
-import { TitleHeader, TitleTexts } from '@/titles/title-header.tsx'
 
 import { ButtonsSkeleton, TextsSkeleton } from './details-skeletons.tsx'
+import { BUTTONS_BOTTOM } from './row-scroll.ts'
+import { TitleHeader, TitleTexts } from './title-header.tsx'
 
 const OVERVIEW_LINES = 5
 

@@ -5,8 +5,8 @@ import {
   SEARCH_CONTENT,
   SEARCH_FIELD,
   searchGroup
-} from '@/search/search-group.ts'
-import type { Found } from '@/search/start-search.ts'
+} from '@/search-parts/search-group.ts'
+import type { Found } from '@/search-parts/start-search.ts'
 import type { SeerrTitle } from '@/seerr/seerr-title.ts'
 
 interface Options {

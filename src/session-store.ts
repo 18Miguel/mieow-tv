@@ -1,4 +1,5 @@
-import type { Session } from './jellyfin/types.ts'
+import type { Session } from '@/jellyfin/types.ts'
+
 import { readStored, writeStored } from './stored-file.ts'
 
 const SESSION = 'session'

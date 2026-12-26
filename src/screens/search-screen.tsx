@@ -6,21 +6,25 @@ import type { JellyfinClient } from '@/jellyfin/client.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { useStrings } from '@/language/language-context.ts'
 import type { NavBarState } from '@/main/main-screens.ts'
-import { SearchBar } from '@/search/search-bar.tsx'
-import { SearchField } from '@/search/search-field.tsx'
-import { SEARCH_CONTENT, SEARCH_FIELD, titleAt } from '@/search/search-group.ts'
-import { SearchPage } from '@/search/search-page.tsx'
-import { SearchResults } from '@/search/search-results.tsx'
+import { SearchField } from '@/search-parts/search-field.tsx'
+import {
+  SEARCH_CONTENT,
+  SEARCH_FIELD,
+  titleAt
+} from '@/search-parts/search-group.ts'
+import { SearchPage } from '@/search-parts/search-page.tsx'
+import { SearchResults } from '@/search-parts/search-results.tsx'
 import {
   NOTHING_SEARCHED,
   type SearchState,
   termOf,
   withText
-} from '@/search/search-state.ts'
+} from '@/search-parts/search-state.ts'
+import type { ChangeSearchState } from '@/search-parts/use-search.ts'
+import { useSearching } from '@/search-parts/use-searching.ts'
+import { SearchBar } from '@/search/search-bar.tsx'
 import { titlesInLibrary } from '@/search/titles-in-library.ts'
 import { useSearchFocus } from '@/search/use-search-focus.ts'
-import type { ChangeSearchState } from '@/search/use-search.ts'
-import { useSearching } from '@/search/use-searching.ts'
 import { TitleRow } from '@/titles/title-row.tsx'
 
 interface Props {

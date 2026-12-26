@@ -1,4 +1,4 @@
-import type { JellyfinClient } from './jellyfin/client.ts'
+import type { JellyfinClient } from '@/jellyfin/client.ts'
 
 function endSession(client: Pick<JellyfinClient, 'signOut'>): void {
   client

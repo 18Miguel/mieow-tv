@@ -1,5 +1,5 @@
+import { qualityFor, qualityKey } from '@/jellyfin/quality.ts'
 import { type Language, isLanguage } from '@/language/language.ts'
-import { qualityFor, qualityKey } from '@/player/quality-options.ts'
 import { type FontName, isFontName } from '@/ui/font.ts'
 
 const TV_LANGUAGE = 'tv'

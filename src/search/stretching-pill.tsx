@@ -1,8 +1,7 @@
 import { Animated, StyleSheet, View } from 'react-native'
 
+import { PILL } from '@/search-parts/search-field.tsx'
 import { theme } from '@/ui/theme.ts'
-
-import { PILL } from './search-field.tsx'
 
 const SEARCH_BUTTON_WIDTH = 200
 const RADIUS = PILL.height / 2

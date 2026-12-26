@@ -1,7 +1,8 @@
 import { StyleSheet, View } from 'react-native'
 
-import { BUTTONS_HEIGHT, ROOM_ABOVE_BUTTONS } from '@/titles/row-scroll.ts'
 import { Bone, Skeleton } from '@/ui/skeleton.tsx'
+
+import { BUTTONS_HEIGHT, ROOM_ABOVE_BUTTONS } from './row-scroll.ts'
 
 const LINE = 22
 const LINE_WIDTHS = [1080, 1040, 1100, 620]

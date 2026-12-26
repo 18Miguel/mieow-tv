@@ -3,11 +3,11 @@ import { Animated, StyleSheet } from 'react-native'
 
 import type { NavBarState } from '@/main/main-screens.ts'
 import { NAV_BAR_MIDDLE, NavBar } from '@/main/nav-bar.tsx'
+import { FIELD_HEIGHT, FIELD_PLACE } from '@/search-parts/search-field.tsx'
 import { useGlide } from '@/ui/use-glide.ts'
 import { useLasting } from '@/ui/use-lasting.ts'
 
 import { searchButtonOffset } from './search-button-offset.ts'
-import { FIELD_HEIGHT } from './search-field.tsx'
 import { StretchingPill } from './stretching-pill.tsx'
 
 const FIRST_DRAWN_MS = 40
@@ -91,14 +91,6 @@ function useOnce(happened: boolean, act: () => void) {
   }, [happened])
 }
 
-const FIELD_PLACE = {
-  position: 'absolute',
-  top: NAV_BAR_MIDDLE - FIELD_HEIGHT / 2,
-  right: 0,
-  left: 0,
-  alignItems: 'center'
-} as const
-
 const styles = StyleSheet.create({
   navBar: {
     position: 'absolute',
@@ -119,4 +111,4 @@ const styles = StyleSheet.create({
   field: FIELD_PLACE
 })
 
-export { FIELD_PLACE, SearchBar }
+export { SearchBar }

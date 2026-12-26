@@ -8,14 +8,21 @@ import { usePlaces } from '@/focus/use-places.ts'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { useStrings } from '@/language/language-context.ts'
-import { FIELD_PLACE } from '@/search/search-bar.tsx'
-import { SearchField } from '@/search/search-field.tsx'
-import { SEARCH_CONTENT, SEARCH_FIELD, titleAt } from '@/search/search-group.ts'
-import { SearchPage } from '@/search/search-page.tsx'
-import { SearchResults } from '@/search/search-results.tsx'
-import { type SearchState, termOf, withText } from '@/search/search-state.ts'
-import type { ChangeSearchState } from '@/search/use-search.ts'
-import { useSearching } from '@/search/use-searching.ts'
+import { FIELD_PLACE, SearchField } from '@/search-parts/search-field.tsx'
+import {
+  SEARCH_CONTENT,
+  SEARCH_FIELD,
+  titleAt
+} from '@/search-parts/search-group.ts'
+import { SearchPage } from '@/search-parts/search-page.tsx'
+import { SearchResults } from '@/search-parts/search-results.tsx'
+import {
+  type SearchState,
+  termOf,
+  withText
+} from '@/search-parts/search-state.ts'
+import type { ChangeSearchState } from '@/search-parts/use-search.ts'
+import { useSearching } from '@/search-parts/use-searching.ts'
 import type { SeerrClient } from '@/seerr/client.ts'
 import { type SeerrTitle, inLibrary } from '@/seerr/seerr-title.ts'
 

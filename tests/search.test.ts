@@ -4,15 +4,19 @@ import { type TestContext, afterEach, test } from 'node:test'
 import { type Direction, type Places, focusedIn, move } from '@/focus/moves.ts'
 import { JellyfinClient, ServerUnreachableError } from '@/jellyfin/client.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
-import { SEARCH_FIELD, searchGroup, titleAt } from '@/search/search-group.ts'
+import {
+  SEARCH_FIELD,
+  searchGroup,
+  titleAt
+} from '@/search-parts/search-group.ts'
 import {
   NOTHING_SEARCHED,
   withFailure,
   withOpenedResults,
   withFound,
   withText
-} from '@/search/search-state.ts'
-import { type Found, startSearch } from '@/search/start-search.ts'
+} from '@/search-parts/search-state.ts'
+import { type Found, startSearch } from '@/search-parts/start-search.ts'
 import { titlesInLibrary } from '@/search/titles-in-library.ts'
 
 const realFetch = globalThis.fetch

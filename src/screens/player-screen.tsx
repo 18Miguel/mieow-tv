@@ -6,6 +6,7 @@ import { usePressHandler } from '@/focus/use-press-handler.ts'
 import { castOf } from '@/jellyfin/cast.ts'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
 import { type UsedTracks, usedTracks } from '@/jellyfin/kept-tracks.ts'
+import { qualityFor, qualityKey } from '@/jellyfin/quality.ts'
 import { secondsFromTicks } from '@/jellyfin/time.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { useFormats, useStrings } from '@/language/language-context.ts'
@@ -27,11 +28,7 @@ import { PausedBadge } from '@/player/paused-badge.tsx'
 import { Picture } from '@/player/picture.tsx'
 import { FLASH_MS, PlayStateFlash } from '@/player/play-state-flash.tsx'
 import { type PlayerAction, playerActionFor } from '@/player/player-keys.ts'
-import {
-  qualityFor,
-  qualityKey,
-  qualityOptions
-} from '@/player/quality-options.ts'
+import { qualityOptions } from '@/player/quality-options.ts'
 import { SimilarAtEndCard } from '@/player/similar-at-end-card.tsx'
 import { type PlayState } from '@/player/state-disc.tsx'
 import { Stats } from '@/player/stats.tsx'

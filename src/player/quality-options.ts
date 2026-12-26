@@ -1,12 +1,9 @@
-import { QUALITIES, type Quality } from '@/jellyfin/quality.ts'
+import { QUALITIES, type Quality, qualityKey } from '@/jellyfin/quality.ts'
+import { resolutionLines, resolutionName } from '@/jellyfin/resolution.ts'
 import type { Formats } from '@/language/formats.ts'
 import type { Strings } from '@/language/strings.ts'
 import type { Size } from '@/size.ts'
 import type { Option } from '@/ui/option.ts'
-
-import { resolutionLines, resolutionName } from './resolution.ts'
-
-const ORIGINAL = 'original'
 
 function qualityOptions(
   pictureSize: Size | null,
@@ -19,7 +16,7 @@ function qualityOptions(
     : original
   const lowerQualities = pictureSize ? qualitiesBelow(pictureSize) : []
   return [
-    { key: ORIGINAL, label: withBitrate(name, fileBitrate, formats) },
+    { key: qualityKey(null), label: withBitrate(name, fileBitrate, formats) },
     ...lowerQualities.map((quality) => ({
       key: qualityKey(quality),
       label: withBitrate(resolutionName(quality), quality.bitrate, formats)
@@ -48,12 +45,4 @@ function withBitrate(
   return bitrate ? `${name} · ${formats.bitrate(bitrate)}` : name
 }
 
-function qualityKey(quality: Quality | null): string {
-  return quality ? resolutionName(quality) : ORIGINAL
-}
-
-function qualityFor(key: string): Quality | null {
-  return QUALITIES.find((quality) => qualityKey(quality) === key) ?? null
-}
-
-export { qualityFor, qualityKey, qualityOptions, startingQuality }
+export { qualityOptions, startingQuality }

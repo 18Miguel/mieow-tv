@@ -3,10 +3,9 @@ import type { ReactNode } from 'react'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { useFormats } from '@/language/language-context.ts'
+import { DetailsFrame } from '@/titles/details-frame.tsx'
 import { factsAbout } from '@/titles/facts.ts'
 import { LOGO } from '@/titles/title-logo.tsx'
-
-import { DetailsFrame } from './details-frame.tsx'
 
 interface Props {
   readonly client: Pick<JellyfinClient, 'logoUrl'>

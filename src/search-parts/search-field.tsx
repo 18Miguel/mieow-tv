@@ -6,6 +6,7 @@ import {
   View
 } from 'react-native'
 
+import { NAV_BAR_MIDDLE } from '@/main/nav-bar.tsx'
 import { useFont } from '@/ui/font-context.ts'
 import { glyphStyle } from '@/ui/font.ts'
 import { glass } from '@/ui/glass.ts'
@@ -18,6 +19,14 @@ const RING_GAP = 4
 const RING_WIDTH = 3
 const FIELD_RING = RING_GAP + RING_WIDTH
 const FIELD_HEIGHT = PILL.height + 2 * FIELD_RING
+
+const FIELD_PLACE = {
+  position: 'absolute',
+  top: NAV_BAR_MIDDLE - FIELD_HEIGHT / 2,
+  right: 0,
+  left: 0,
+  alignItems: 'center'
+} as const
 
 interface Props {
   readonly input: RefObject<TextInputInstance | null>
@@ -84,4 +93,4 @@ const styles = StyleSheet.create({
   }
 })
 
-export { FIELD_HEIGHT, PILL, SearchField }
+export { FIELD_HEIGHT, FIELD_PLACE, PILL, SearchField }

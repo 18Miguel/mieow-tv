@@ -4,14 +4,13 @@ import { type Focused, startingAt } from '@/focus/moves.ts'
 import { useBackHandler } from '@/focus/use-back-handler.ts'
 import { useFocus } from '@/focus/use-focus.ts'
 import { onNavBar } from '@/main/main-screens.ts'
-
 import {
   SEARCH_CONTENT,
   SEARCH_FIELD,
   type Titled,
   searchGroup
-} from './search-group.ts'
-import type { Found } from './start-search.ts'
+} from '@/search-parts/search-group.ts'
+import type { Found } from '@/search-parts/start-search.ts'
 
 interface Options {
   readonly found: Found<Titled> | null

@@ -1,6 +1,5 @@
 import type { PlaybackPlan } from '@/jellyfin/playback.ts'
-
-import { resolutionName } from './resolution.ts'
+import { resolutionName } from '@/jellyfin/resolution.ts'
 
 function badges({
   pictureSize,

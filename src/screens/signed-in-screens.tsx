@@ -16,7 +16,10 @@ import { rememberSimilar } from '@/jellyfin/similar.ts'
 import type { MediaItem, Session } from '@/jellyfin/types.ts'
 import { NOTHING_READ } from '@/library/library-state.ts'
 import { type MainScreen, mainScreens } from '@/main/main-screens.ts'
-import { NOTHING_SEARCHED, type SearchState } from '@/search/search-state.ts'
+import {
+  NOTHING_SEARCHED,
+  type SearchState
+} from '@/search-parts/search-state.ts'
 import type { SeerrTitle } from '@/seerr/seerr-title.ts'
 import type { Settings } from '@/settings/settings.ts'
 

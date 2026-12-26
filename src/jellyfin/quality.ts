@@ -1,5 +1,9 @@
 import type { Size } from '@/size.ts'
 
+import { resolutionName } from './resolution.ts'
+
+const ORIGINAL = 'original'
+
 interface Quality extends Size {
   readonly bitrate: number
 }
@@ -11,4 +15,12 @@ const QUALITIES: readonly Quality[] = [
   { width: 854, height: 480, bitrate: 3_000_000 }
 ]
 
-export { QUALITIES, type Quality }
+function qualityKey(quality: Quality | null): string {
+  return quality ? resolutionName(quality) : ORIGINAL
+}
+
+function qualityFor(key: string): Quality | null {
+  return QUALITIES.find((quality) => qualityKey(quality) === key) ?? null
+}
+
+export { QUALITIES, qualityFor, qualityKey, type Quality }

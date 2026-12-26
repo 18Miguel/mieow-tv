@@ -1,8 +1,7 @@
-import { QUALITIES } from '@/jellyfin/quality.ts'
+import { QUALITIES, qualityKey } from '@/jellyfin/quality.ts'
+import { resolutionName } from '@/jellyfin/resolution.ts'
 import { LANGUAGES, LANGUAGE_NAMES } from '@/language/language.ts'
 import type { Strings } from '@/language/strings.ts'
-import { qualityKey } from '@/player/quality-options.ts'
-import { resolutionName } from '@/player/resolution.ts'
 import { FONTS, FONT_NAMES } from '@/ui/font.ts'
 import type { Option } from '@/ui/option.ts'
 

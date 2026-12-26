@@ -1,7 +1,6 @@
 import type { JellyfinClient } from '@/jellyfin/client.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
-
-import type { FindTitles } from './start-search.ts'
+import type { FindTitles } from '@/search-parts/start-search.ts'
 
 function titlesInLibrary(
   client: Pick<JellyfinClient, 'titlesMatching'>
