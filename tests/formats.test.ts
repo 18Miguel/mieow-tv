@@ -20,6 +20,7 @@ test('numbers follow the language', () => {
 
 test('a length follows the language and leaves out empty parts', () => {
   assert.equal(withPlainSpaces(english.duration(6720)), '1 hr 52 mins')
+  assert.equal(withPlainSpaces(english.duration(7260)), '2 hrs 1 min')
   assert.equal(withPlainSpaces(portuguese.duration(6720)), '1 h 52 min')
   assert.equal(withPlainSpaces(portuguese.duration(2700)), '45 min')
   assert.equal(withPlainSpaces(portuguese.duration(7200)), '2 h')

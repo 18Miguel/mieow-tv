@@ -9,6 +9,24 @@ interface Formats {
   readonly bitrate: (bitsPerSecond: number) => string
 }
 
+interface Unit {
+  readonly one: string
+  readonly several: string
+}
+
+const TIME_UNITS: Readonly<
+  Record<Language, { readonly hour: Unit; readonly minute: Unit }>
+> = {
+  'en-GB': {
+    hour: { one: 'hr', several: 'hrs' },
+    minute: { one: 'min', several: 'mins' }
+  },
+  'pt-PT': {
+    hour: { one: 'h', several: 'h' },
+    minute: { one: 'min', several: 'min' }
+  }
+}
+
 function formatsFor(language: Language): Formats {
   const dates = new Intl.DateTimeFormat(language, {
     day: 'numeric',
@@ -27,14 +45,9 @@ function formatsFor(language: Language): Formats {
     value >= limit
       ? `${oneDecimal.format(value / limit)} ${large}`
       : `${numbers.format(Math.round((value / limit) * 1000))} ${small}`
-  const unit = (name: 'hour' | 'minute') =>
-    new Intl.NumberFormat(language, {
-      style: 'unit',
-      unit: name,
-      unitDisplay: 'short'
-    })
-  const hours = unit('hour')
-  const minutes = unit('minute')
+  const inUnit = (value: number, { one, several }: Unit) =>
+    `${numbers.format(value)}\u00a0${value === 1 ? one : several}`
+  const { hour, minute } = TIME_UNITS[language]
 
   return {
     date: (date) => dates.format(date),
@@ -47,10 +60,10 @@ function formatsFor(language: Language): Formats {
       const total = Math.round(seconds / 60)
       const h = Math.floor(total / 60)
       const m = total % 60
-      if (h === 0) return minutes.format(m)
+      if (h === 0) return inUnit(m, minute)
       return m === 0
-        ? hours.format(h)
-        : `${hours.format(h)} ${minutes.format(m)}`
+        ? inUnit(h, hour)
+        : `${inUnit(h, hour)} ${inUnit(m, minute)}`
     }
   }
 }
