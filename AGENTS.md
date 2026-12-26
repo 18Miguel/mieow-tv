@@ -25,7 +25,7 @@ Work runs on the `mattpocock-skills` plugin. The user types the skills marked *;
 
 ### Issue tracker
 
-Markdown files under `.scratch/`, which Git ignores: tickets stay out of the public repository. See `docs/agents/issue-tracker.md`.
+GitHub Issues on `18Miguel/mieow-tv`, which is public. `.scratch/`, which Git ignores, holds only drafts. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
