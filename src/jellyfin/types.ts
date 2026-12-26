@@ -22,6 +22,7 @@ interface MediaItem {
   readonly RunTimeTicks?: number
   readonly PremiereDate?: string
   readonly LocationType?: string
+  readonly CollectionType?: string
   readonly SeriesId?: string
   readonly SeriesName?: string
   readonly ParentBackdropItemId?: string
@@ -46,6 +47,7 @@ interface MediaItem {
   readonly UserData?: {
     readonly PlaybackPositionTicks?: number
     readonly Played?: boolean
+    readonly UnplayedItemCount?: number
     readonly IsFavorite?: boolean
   }
   readonly Trickplay?: Readonly<

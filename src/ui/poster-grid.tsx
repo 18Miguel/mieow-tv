@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { FlatList, StyleSheet, View } from 'react-native'
 
 import type { Size } from '@/size.ts'
@@ -8,6 +8,7 @@ import { Poster } from './poster.tsx'
 
 const GAP = 28
 const WINDOW = 3
+const LINES_AT_FIRST = 4
 
 interface Props {
   readonly size: Size
@@ -15,11 +16,20 @@ interface Props {
   readonly height: number
   readonly posters: readonly PosterItem[]
   readonly focusedIndex: number
+  readonly focused?: boolean
 }
 
-function PosterGrid({ size, columns, height, posters, focusedIndex }: Props) {
+function PosterGrid({
+  size,
+  columns,
+  height,
+  posters,
+  focusedIndex,
+  focused = true
+}: Props) {
   const step = size.height + GAP
-  const focusedId = posters[focusedIndex]?.id
+  const lines = useMemo(() => linesOf(posters, columns), [posters, columns])
+  const focusedId = focused ? posters[focusedIndex]?.id : undefined
   const focusedLine = Math.floor(focusedIndex / columns)
   const list = useRef<FlatList<readonly PosterItem[]>>(null)
   const [firstLine] = useState(focusedLine)
@@ -35,9 +45,10 @@ function PosterGrid({ size, columns, height, posters, focusedIndex }: Props) {
     <FlatList
       ref={list}
       windowSize={WINDOW}
+      initialNumToRender={LINES_AT_FIRST}
       style={{ height }}
       contentContainerStyle={{ paddingBottom: height - step }}
-      data={linesOf(posters, columns)}
+      data={lines}
       extraData={focusedId}
       initialScrollIndex={firstLine}
       keyExtractor={(line) => line[0]!.id}
@@ -48,18 +59,40 @@ function PosterGrid({ size, columns, height, posters, focusedIndex }: Props) {
       })}
       showsVerticalScrollIndicator={false}
       renderItem={({ item: line }) => (
-        <View style={[styles.line, { height: step }]}>
-          {line.map(({ id, ...poster }) => (
-            <Poster
-              key={id}
-              {...poster}
-              size={size}
-              focused={id === focusedId}
-            />
-          ))}
-        </View>
+        <Line
+          size={size}
+          posters={line}
+          focusedId={
+            line.some(({ id }) => id === focusedId) ? focusedId : undefined
+          }
+        />
       )}
     />
+  )
+}
+
+interface LineProps {
+  readonly size: Size
+  readonly posters: readonly PosterItem[]
+  readonly focusedId: string | undefined
+}
+
+const Line = memo(function Line({ size, posters, focusedId }: LineProps) {
+  return (
+    <View style={[styles.line, { height: size.height + GAP }]}>
+      {posters.map(({ id, ...poster }) => (
+        <Poster key={id} {...poster} size={size} focused={id === focusedId} />
+      ))}
+    </View>
+  )
+}, isSameLine)
+
+function isSameLine(one: LineProps, other: LineProps): boolean {
+  return (
+    one.size === other.size &&
+    one.focusedId === other.focusedId &&
+    one.posters.length === other.posters.length &&
+    one.posters.every((poster, at) => poster === other.posters[at])
   )
 }
 

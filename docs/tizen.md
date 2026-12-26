@@ -47,7 +47,8 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 
 - **Details is one column moved with `translateY`**, a row at a time (seasons, cast, similar titles), so the focus stays at one height. `row-scroll.ts` has the measures: a change to a row's or a button's height belongs there too. Only the rows near the focus are drawn.
 - **Home moves its rows the same way**, in a window below the focused title's details. Its rows are kept above the screen stack, so coming back shows the last ones while they are read again.
-- **A held key moves focus once unless the screen uses `useHeldMoves`**, which repeats the move on a timer. Home uses it along its rows. It counts ticks, not time held: after a busy moment, a list should go on from where it is instead of leaping.
+- **A held key moves focus once unless the screen uses `useHeldMoves`**, which repeats the move on a timer. Home uses it along its rows and Library in every direction. It counts ticks, not time held: after a busy moment, a list should go on from where it is instead of leaping.
+- **A library is read 100 titles at a time**, and the next page is asked for ten lines before the end. What was read is kept above the screen stack. After coming back, each page is read again once it is on screen, and all of them when the server's list has changed (`shelf.ts`).
 - **Lists keep one screen ready on each side** (`windowSize` in `scrolling-row.tsx`). The default keeps ten, and a long series would decode every episode's picture.
 
 ## Pictures

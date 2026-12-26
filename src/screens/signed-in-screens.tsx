@@ -11,10 +11,12 @@ import type { UsedTracks } from '@/jellyfin/kept-tracks.ts'
 import { isSeries, seriesOf } from '@/jellyfin/series.ts'
 import { rememberSimilar } from '@/jellyfin/similar.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
+import { NOTHING_READ } from '@/library/library-state.ts'
 import type { MainScreen } from '@/main/main-screens.ts'
 
 import { FilmDetailsScreen } from './film-details-screen.tsx'
 import { HomeScreen } from './home-screen.tsx'
+import { LibraryScreen } from './library-screen.tsx'
 import { PersonScreen } from './person-screen.tsx'
 import { PlayerScreen } from './player-screen.tsx'
 import { SeriesDetailsScreen } from './series-details-screen.tsx'
@@ -56,6 +58,7 @@ function SignedInScreens({ client, onSignedOut }: Props) {
   } = useScreenStack<Screen>({ kind: 'main', name: 'home' })
   const { versionOf, chooseVersion } = useVersions()
   const [homeCards, setHomeCards] = useState<HomeCards | null>(null)
+  const [libraryState, setLibraryState] = useState(NOTHING_READ)
   const similarTo = useMemo(
     () => rememberSimilar(client, SIMILAR_SHOWN),
     [client]
@@ -93,8 +96,18 @@ function SignedInScreens({ client, onSignedOut }: Props) {
           <SettingsScreen navigation={navigation} onSignOut={onSignedOut} />
         )
       case 'library':
+        return (
+          <LibraryScreen
+            client={client}
+            navigation={navigation}
+            state={libraryState}
+            onChange={setLibraryState}
+            onOpen={openTitle}
+            onPlay={play}
+          />
+        )
       case 'search':
-        return <UnbuiltScreen key={current} navigation={navigation} />
+        return <UnbuiltScreen navigation={navigation} />
     }
   }
 

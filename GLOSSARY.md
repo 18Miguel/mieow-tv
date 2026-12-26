@@ -12,6 +12,14 @@ _Avoid_: Media, item, content
 A screen reached from the nav bar, such as Home or Library.
 _Avoid_: Tab, page
 
+**Library**:
+One of the server's collections of films or of series, and the main screen that shows them as a grid.
+_Avoid_: Folder, collection
+
+**Shelf**:
+The part of a library read from the server so far.
+_Avoid_: Cache, page
+
 **Nav bar**:
 The pill at the top of every main screen that switches between them.
 _Avoid_: Sidebar, menu, tab bar

@@ -28,6 +28,17 @@ type WithBackdrop = Pick<
 
 type Method = 'GET' | 'POST' | 'DELETE'
 
+interface ItemsPage {
+  readonly items: readonly MediaItem[]
+  readonly total: number
+}
+
+interface TitlesRange {
+  readonly itemType: 'Movie' | 'Series'
+  readonly start: number
+  readonly limit: number
+}
+
 interface TracksRequest {
   readonly audioIndex: number | undefined
   readonly burnIndex: number | undefined
@@ -177,14 +188,41 @@ class JellyfinClient {
     path: string,
     query: Readonly<Record<string, string>>
   ): Promise<readonly MediaItem[]> {
+    return (await this.itemsPage(path, query)).items
+  }
+
+  private async itemsPage(
+    path: string,
+    query: Readonly<Record<string, string>>
+  ): Promise<ItemsPage> {
     const parameters = new URLSearchParams({
       userId: this.signedIn().userId,
       ...query
     })
-    const { Items = [] } = await this.readSaved<{ Items?: MediaItem[] }>(
-      `${path}?${parameters.toString()}`
-    )
-    return Items
+    const { Items = [], TotalRecordCount = Items.length } =
+      await this.readSaved<{ Items?: MediaItem[]; TotalRecordCount?: number }>(
+        `${path}?${parameters.toString()}`
+      )
+    return { items: Items, total: TotalRecordCount }
+  }
+
+  libraries(): Promise<readonly MediaItem[]> {
+    return this.items('/UserViews', {})
+  }
+
+  titlesIn(
+    libraryId: string,
+    { itemType, start, limit }: TitlesRange
+  ): Promise<ItemsPage> {
+    return this.itemsPage('/Items', {
+      parentId: libraryId,
+      includeItemTypes: itemType,
+      recursive: 'true',
+      sortBy: 'SortName',
+      sortOrder: 'Ascending',
+      startIndex: String(start),
+      limit: String(limit)
+    })
   }
 
   continueWatching(): Promise<readonly MediaItem[]> {

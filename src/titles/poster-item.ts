@@ -1,4 +1,8 @@
-import { isWatched, playedFractionOf } from '@/jellyfin/progress.ts'
+import {
+  isWatched,
+  playedFractionOf,
+  unwatchedEpisodes
+} from '@/jellyfin/progress.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import type { PosterItem } from '@/ui/poster-row.tsx'
 
@@ -11,7 +15,8 @@ function posterItem(
     name: title.Name,
     uri,
     playedFraction: playedFractionOf(title),
-    watched: isWatched(title)
+    watched: isWatched(title),
+    unwatched: unwatchedEpisodes(title)
   }
 }
 

@@ -27,6 +27,9 @@ const english = {
   noTitles: 'No films or series on this server yet.',
   titlesNotLoaded: 'Could not load your films and series.',
 
+  noLibraries: 'No film or series libraries on this server yet.',
+  emptyLibrary: 'This library is empty.',
+
   watch: 'Watch',
   resume: 'Resume',
   episodeCode: (season: number, episode: number) => `S${season} E${episode}`,
@@ -181,6 +184,10 @@ const portuguese: Strings = {
   latestSeries: 'Séries mais recentes',
   noTitles: 'Ainda não há filmes nem séries neste servidor.',
   titlesNotLoaded: 'Não foi possível carregar os seus filmes e séries.',
+
+  noLibraries:
+    'Ainda não há bibliotecas de filmes nem de séries neste servidor.',
+  emptyLibrary: 'Esta biblioteca está vazia.',
 
   watch: 'Ver',
   resume: 'Retomar',

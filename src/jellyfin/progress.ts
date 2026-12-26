@@ -31,6 +31,12 @@ function isWatched({ UserData }: Pick<MediaItem, 'UserData'>): boolean {
   return UserData?.Played ?? false
 }
 
+function unwatchedEpisodes({
+  UserData
+}: Pick<MediaItem, 'UserData'>): number | null {
+  return UserData?.UnplayedItemCount || null
+}
+
 function fromBeginning(video: MediaItem): MediaItem {
   return {
     ...video,
@@ -44,5 +50,6 @@ export {
   isWatched,
   playedFractionOf,
   progressOf,
+  unwatchedEpisodes,
   type Progress
 }

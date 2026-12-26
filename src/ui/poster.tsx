@@ -1,4 +1,5 @@
 import { Image } from 'expo-image'
+import { memo } from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import type { Size } from '@/size.ts'
@@ -16,10 +17,19 @@ interface Props {
   readonly uri: string | null
   readonly playedFraction: number | null
   readonly watched: boolean
+  readonly unwatched?: number | null
   readonly focused: boolean
 }
 
-function Poster({ size, name, uri, playedFraction, watched, focused }: Props) {
+const Poster = memo(function Poster({
+  size,
+  name,
+  uri,
+  playedFraction,
+  watched,
+  unwatched = null,
+  focused
+}: Props) {
   return (
     <View style={[styles.poster, size, focused && styles.focused]}>
       <View style={styles.picture}>
@@ -33,6 +43,11 @@ function Poster({ size, name, uri, playedFraction, watched, focused }: Props) {
             <Icon name="tick" size={26} color={theme.onAccent} />
           </View>
         )}
+        {!watched && unwatched !== null && (
+          <View style={styles.unwatched}>
+            <Text style={styles.count}>{unwatched}</Text>
+          </View>
+        )}
         {playedFraction !== null && (
           <View style={styles.progress}>
             <ProgressBar fraction={playedFraction} />
@@ -41,7 +56,18 @@ function Poster({ size, name, uri, playedFraction, watched, focused }: Props) {
       </View>
     </View>
   )
-}
+})
+
+const badge = {
+  position: 'absolute',
+  top: 10,
+  right: 10,
+  height: 40,
+  alignItems: 'center',
+  justifyContent: 'center',
+  borderRadius: 20,
+  backgroundColor: theme.accent
+} as const
 
 const styles = StyleSheet.create({
   poster: {
@@ -57,17 +83,9 @@ const styles = StyleSheet.create({
   },
   focused: { borderColor: theme.accent },
   image: { flex: 1 },
-  watched: {
-    position: 'absolute',
-    top: 10,
-    right: 10,
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 20,
-    backgroundColor: theme.accent
-  },
+  watched: { ...badge, width: 40 },
+  unwatched: { ...badge, minWidth: 40, paddingHorizontal: 10 },
+  count: { color: theme.onAccent, fontSize: 24, fontWeight: '700' },
   progress: { position: 'absolute', right: 14, bottom: 14, left: 14 },
   fallback: { color: theme.text, fontSize: 24, padding: 16 }
 })

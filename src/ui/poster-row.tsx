@@ -13,6 +13,7 @@ interface PosterItem {
   readonly uri: string | null
   readonly playedFraction: number | null
   readonly watched: boolean
+  readonly unwatched: number | null
 }
 
 interface Props {
@@ -29,7 +30,7 @@ function PosterRow({ size, posters, current, isFocused }: Props) {
       step={size.width + POSTER_GAP}
       current={current}
       keyOf={({ id }) => id}
-      renderItem={({ id, name, uri, playedFraction, watched }) => (
+      renderItem={({ id, name, uri, playedFraction, watched, unwatched }) => (
         <View style={styles.space}>
           <Poster
             size={size}
@@ -37,6 +38,7 @@ function PosterRow({ size, posters, current, isFocused }: Props) {
             uri={uri}
             playedFraction={playedFraction}
             watched={watched}
+            unwatched={unwatched}
             focused={isFocused(id)}
           />
         </View>
