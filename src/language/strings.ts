@@ -15,6 +15,17 @@ const english = {
     search: 'Search',
     settings: 'Settings'
   },
+  generalSettings: 'General',
+  playbackSettings: 'Playback',
+  account: 'Account',
+  settingNotes: {
+    language: 'The language of the app.',
+    font: 'MiEOW Reading is based on OpenDyslexic. Its heavier, more distinct letters are easier to read for some people.',
+    'subtitle-size': 'How large subtitles are on films and episodes.',
+    'default-quality':
+      'The highest quality a video starts in. You can still change it while watching.',
+    'plays-next': 'When an episode ends, the next one starts by itself.'
+  },
   signOut: 'Sign out',
   signOutQuestion: 'Sign out of this server?',
   language: 'Language',
@@ -203,6 +214,17 @@ const portuguese: Strings = {
     library: 'Biblioteca',
     search: 'Pesquisa',
     settings: 'Definições'
+  },
+  generalSettings: 'Geral',
+  playbackSettings: 'Reprodução',
+  account: 'Conta',
+  settingNotes: {
+    language: 'O idioma da aplicação.',
+    font: 'A MiEOW Reading baseia-se na OpenDyslexic. As letras, mais pesadas e distintas, são mais fáceis de ler para algumas pessoas.',
+    'subtitle-size': 'O tamanho das legendas nos filmes e episódios.',
+    'default-quality':
+      'A qualidade máxima com que um vídeo começa. Pode mudá-la enquanto vê.',
+    'plays-next': 'Quando um episódio termina, o seguinte começa sozinho.'
   },
   signOut: 'Terminar sessão',
   signOutQuestion: 'Terminar sessão neste servidor?',

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { STRINGS } from '@/language/strings.ts'
-import { settingRows } from '@/settings/setting-rows.ts'
+import { settingGroups, settingRows } from '@/settings/setting-rows.ts'
 import {
   DEFAULT_SETTINGS,
   type Settings,
@@ -64,6 +64,35 @@ test('playing the next episode by itself can be turned off and on', () => {
   const off = row('plays-next').choose('off')
   assert.equal(off.playsNext, false)
   assert.equal(row('plays-next', off).choose('on').playsNext, true)
+})
+
+test('pressing OK on automatic play switches it, and other settings open their choices', () => {
+  assert.equal(row('plays-next').switched?.playsNext, false)
+  const off = row('plays-next').choose('off')
+  assert.equal(row('plays-next', off).switched?.playsNext, true)
+  for (const name of ['language', 'font', 'subtitle-size', 'default-quality'])
+    assert.equal(row(name).switched, null)
+})
+
+test('each row shows the choice in use', () => {
+  const chosen = row('subtitle-size').choose('large')
+  assert.deepEqual(
+    settingRows(chosen, english).map(({ value }) => value),
+    ['TV’s language', 'Inter', 'Large', 'Original', 'On']
+  )
+})
+
+test('settings are listed as the look of the app, then playback', () => {
+  assert.deepEqual(
+    settingGroups(DEFAULT_SETTINGS, english).map(({ label, rows }) => [
+      label,
+      rows.map(({ name }) => name)
+    ]),
+    [
+      ['General', ['language', 'font']],
+      ['Playback', ['subtitle-size', 'default-quality', 'plays-next']]
+    ]
+  )
 })
 
 test('choosing one setting leaves the others as they were', () => {

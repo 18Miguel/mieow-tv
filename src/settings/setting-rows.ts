@@ -8,71 +8,105 @@ import type { Option } from '@/ui/option.ts'
 
 import { SUBTITLE_SIZES, type Settings, TV_LANGUAGE } from './settings.ts'
 
-const LANGUAGE = 'language'
-const FONT = 'font'
-const SUBTITLE_SIZE = 'subtitle-size'
-const DEFAULT_QUALITY = 'default-quality'
-const PLAYS_NEXT = 'plays-next'
 const ON = 'on'
 const OFF = 'off'
 
+type SettingName =
+  | 'language'
+  | 'font'
+  | 'subtitle-size'
+  | 'default-quality'
+  | 'plays-next'
+
 interface SettingRow {
-  readonly name: string
+  readonly name: SettingName
   readonly label: string
+  readonly value: string
+  readonly switched: Settings | null
   readonly options: readonly Option[]
   readonly current: string
   readonly choose: (key: string) => Settings
+}
+
+interface SettingGroup {
+  readonly label: string
+  readonly rows: readonly SettingRow[]
+}
+
+function settingGroups(
+  settings: Settings,
+  strings: Strings
+): readonly SettingGroup[] {
+  const row = <Name extends keyof Settings>(
+    name: SettingName,
+    label: string,
+    setting: Name,
+    choices: readonly Choice<Settings[Name]>[]
+  ): SettingRow => {
+    const current = choices.find(({ value }) => value === settings[setting])
+    return {
+      name,
+      label,
+      value: current?.label ?? '',
+      switched: null,
+      options: choices,
+      current: current?.key ?? '',
+      choose: (chosen) => {
+        const choice = choices.find(({ key }) => key === chosen)
+        return choice ? { ...settings, [setting]: choice.value } : settings
+      }
+    }
+  }
+
+  const language = row('language', strings.language, 'language', [
+    named(TV_LANGUAGE, strings.tvLanguage),
+    ...LANGUAGES.map((each) => named(each, LANGUAGE_NAMES[each]))
+  ])
+  const font = row(
+    'font',
+    strings.font,
+    'font',
+    FONT_NAMES.map((name) => named(name, FONTS[name].family))
+  )
+  const subtitleSize = row(
+    'subtitle-size',
+    strings.subtitleSize,
+    'subtitleSize',
+    SUBTITLE_SIZES.map((size) => named(size, strings.subtitleSizes[size]))
+  )
+  const defaultQuality = row(
+    'default-quality',
+    strings.defaultQuality,
+    'defaultQuality',
+    [
+      named(qualityKey(null), strings.original),
+      ...QUALITIES.map((quality) =>
+        named(qualityKey(quality), resolutionName(quality))
+      )
+    ]
+  )
+  const playsNext = {
+    ...row('plays-next', strings.playNextAutomatically, 'playsNext', [
+      { key: ON, label: strings.switchedOn, value: true },
+      { key: OFF, label: strings.switchedOff, value: false }
+    ]),
+    switched: { ...settings, playsNext: !settings.playsNext }
+  }
+
+  return [
+    { label: strings.generalSettings, rows: [language, font] },
+    {
+      label: strings.playbackSettings,
+      rows: [subtitleSize, defaultQuality, playsNext]
+    }
+  ]
 }
 
 function settingRows(
   settings: Settings,
   strings: Strings
 ): readonly SettingRow[] {
-  const row = <Name extends keyof Settings>(
-    name: string,
-    label: string,
-    setting: Name,
-    choices: readonly Choice<Settings[Name]>[]
-  ): SettingRow => ({
-    name,
-    label,
-    options: choices,
-    current:
-      choices.find(({ value }) => value === settings[setting])?.key ?? '',
-    choose: (chosen) => {
-      const choice = choices.find(({ key }) => key === chosen)
-      return choice ? { ...settings, [setting]: choice.value } : settings
-    }
-  })
-
-  return [
-    row(LANGUAGE, strings.language, 'language', [
-      named(TV_LANGUAGE, strings.tvLanguage),
-      ...LANGUAGES.map((language) => named(language, LANGUAGE_NAMES[language]))
-    ]),
-    row(
-      FONT,
-      strings.font,
-      'font',
-      FONT_NAMES.map((name) => named(name, FONTS[name].family))
-    ),
-    row(
-      SUBTITLE_SIZE,
-      strings.subtitleSize,
-      'subtitleSize',
-      SUBTITLE_SIZES.map((size) => named(size, strings.subtitleSizes[size]))
-    ),
-    row(DEFAULT_QUALITY, strings.defaultQuality, 'defaultQuality', [
-      named(qualityKey(null), strings.original),
-      ...QUALITIES.map((quality) =>
-        named(qualityKey(quality), resolutionName(quality))
-      )
-    ]),
-    row(PLAYS_NEXT, strings.playNextAutomatically, 'playsNext', [
-      { key: ON, label: strings.switchedOn, value: true },
-      { key: OFF, label: strings.switchedOff, value: false }
-    ])
-  ]
+  return settingGroups(settings, strings).flatMap(({ rows }) => rows)
 }
 
 interface Choice<Value> extends Option {
@@ -86,4 +120,10 @@ function named<Value extends string>(
   return { key: value, label, value }
 }
 
-export { SUBTITLE_SIZE, settingRows, type SettingRow }
+export {
+  settingGroups,
+  settingRows,
+  type SettingGroup,
+  type SettingName,
+  type SettingRow
+}

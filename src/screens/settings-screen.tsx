@@ -1,24 +1,21 @@
-import { Fragment } from 'react'
 import { StyleSheet, View } from 'react-native'
 
-import { useLayer } from '@/focus/use-layer.ts'
 import type { Session } from '@/jellyfin/types.ts'
 import { useStrings } from '@/language/language-context.ts'
 import { MainFrame } from '@/main/main-frame.tsx'
 import { NAV_BAR_BOTTOM } from '@/main/nav-bar.tsx'
-import { type MainNavigation, useMainFocus } from '@/main/use-main-focus.ts'
-import { Account } from '@/settings/account.tsx'
-import { SettingChoices } from '@/settings/setting-choices.tsx'
-import { SUBTITLE_SIZE, settingRows } from '@/settings/setting-rows.ts'
+import type { MainNavigation } from '@/main/use-main-focus.ts'
+import { SettingLine } from '@/settings/setting-line.tsx'
+import { SettingList } from '@/settings/setting-list.tsx'
+import { SettingPanel } from '@/settings/setting-panel.tsx'
+import { SettingPreview } from '@/settings/setting-preview.tsx'
+import { settingGroups } from '@/settings/setting-rows.ts'
 import type { Settings } from '@/settings/settings.ts'
+import { SIGN_OUT, useSettingsFocus } from '@/settings/use-settings-focus.ts'
+import { Portrait } from '@/ui/portrait.tsx'
 import { Question } from '@/ui/question.tsx'
-import { Subtitle } from '@/ui/subtitle.tsx'
-import { Text } from '@/ui/text.tsx'
-import { theme } from '@/ui/theme.ts'
 
-const SETTINGS = 'settings-content'
-const ACCOUNT = 'account'
-const SIGN_OUT = 'sign-out'
+const PORTRAIT_SIZE = 200
 
 interface Props {
   readonly navigation: MainNavigation
@@ -30,60 +27,91 @@ interface Props {
 
 function SettingsScreen({
   navigation,
-  account,
+  account: { userName, server },
   settings,
   onChange,
   onSignOut
 }: Props) {
   const strings = useStrings()
-  const signOutQuestion = useLayer(SIGN_OUT)
-  const rows = settingRows(settings, strings)
-  const { isFocused } = useMainFocus({
+  const groups = settingGroups(settings, strings)
+  const {
+    row,
+    isOnSignOut,
+    isChoosing,
+    isAsking,
+    shown,
+    isFocused,
+    isLineFocused,
+    isChoiceFocused
+  } = useSettingsFocus({
     navigation,
-    content: {
-      kind: 'column',
-      name: SETTINGS,
-      children: [
-        ...rows.map(({ name, options, current }) => ({
-          kind: 'row' as const,
-          name,
-          startsAt: current,
-          children: options.map(({ key }) => key)
-        })),
-        { kind: 'row', name: ACCOUNT, children: [SIGN_OUT] }
-      ]
-    },
-    onSelect: ({ group, item }) => {
-      const row = rows.find(({ name }) => name === group)
-      if (row) onChange(row.choose(item))
-      else signOutQuestion.open()
-    }
+    rows: groups.flatMap(({ rows }) => rows),
+    settings,
+    onChange
   })
+
   return (
     <View style={styles.page}>
       <MainFrame current={navigation.current} isFocused={isFocused}>
         <View style={styles.content}>
-          {rows.map((row) => (
-            <Fragment key={row.name}>
-              <SettingChoices row={row} isFocused={isFocused} />
-              {row.name === SUBTITLE_SIZE && (
-                <View style={styles.preview}>
-                  <Subtitle
-                    text={strings.subtitleSample}
-                    size={settings.subtitleSize}
+          {isOnSignOut || !row ? (
+            <SettingPanel title={userName} note={server}>
+              <Portrait size={PORTRAIT_SIZE} name={userName} uri={null} />
+            </SettingPanel>
+          ) : (
+            <SettingPanel
+              title={row.label}
+              note={strings.settingNotes[row.name]}
+            >
+              <SettingPreview name={row.name} settings={shown} />
+            </SettingPanel>
+          )}
+          <View style={styles.lists}>
+            {isChoosing && row ? (
+              <SettingList label={row.label}>
+                {row.options.map(({ key, label }) => (
+                  <SettingLine
+                    key={key}
+                    label={label}
+                    icon={key === row.current ? 'tick' : undefined}
+                    focused={isChoiceFocused(key)}
                   />
-                </View>
-              )}
-            </Fragment>
-          ))}
-          <Text style={styles.note}>{strings.trackLanguagesInJellyfin}</Text>
-          <Account
-            account={account}
-            isSignOutFocused={isFocused(ACCOUNT, SIGN_OUT)}
-          />
+                ))}
+              </SettingList>
+            ) : (
+              <>
+                {groups.map(({ label, rows }, index) => (
+                  <SettingList
+                    key={label}
+                    label={label}
+                    {...(index === groups.length - 1 && {
+                      note: strings.trackLanguagesInJellyfin
+                    })}
+                  >
+                    {rows.map(({ name, label: setting, value, switched }) => (
+                      <SettingLine
+                        key={name}
+                        label={setting}
+                        value={value}
+                        icon={switched ? undefined : 'more'}
+                        focused={isLineFocused(name)}
+                      />
+                    ))}
+                  </SettingList>
+                ))}
+                <SettingList label={strings.account}>
+                  <SettingLine
+                    label={strings.signOut}
+                    value={userName}
+                    focused={isLineFocused(SIGN_OUT)}
+                  />
+                </SettingList>
+              </>
+            )}
+          </View>
         </View>
       </MainFrame>
-      {signOutQuestion.isOpen && (
+      {isAsking && (
         <Question
           layer={SIGN_OUT}
           text={strings.signOutQuestion}
@@ -97,15 +125,13 @@ function SettingsScreen({
 
 const styles = StyleSheet.create({
   page: { flex: 1 },
-  content: { paddingTop: NAV_BAR_BOTTOM + 48, paddingHorizontal: 80, gap: 20 },
-  preview: {
-    height: 128,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: theme.radius,
-    backgroundColor: theme.surface
+  content: {
+    flexDirection: 'row',
+    gap: 80,
+    paddingTop: NAV_BAR_BOTTOM + 60,
+    paddingHorizontal: 80
   },
-  note: { color: theme.dim, fontSize: 24 }
+  lists: { flex: 1, gap: 28 }
 })
 
 export { SettingsScreen }
