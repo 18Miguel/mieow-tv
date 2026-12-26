@@ -5,7 +5,6 @@ import { type JellyfinClient, NO_SUBTITLES } from '@/jellyfin/client.ts'
 import {
   type PlaybackPlan,
   type TrackChoice,
-  changeReopensStream,
   planPlayback
 } from '@/jellyfin/playback.ts'
 import { TICKS_PER_SECOND, secondsFromTicks } from '@/jellyfin/time.ts'
@@ -14,6 +13,7 @@ import { useStrings } from '@/language/language-context.ts'
 import { problemText } from '@/language/problem-text.ts'
 
 import { jumpTarget, settleDelay } from './jumps.ts'
+import { type TrackChange, chooseTracks } from './track-choice.ts'
 
 const REPORT_EVERY_MS = 10_000
 
@@ -48,6 +48,7 @@ export function usePlayback(
   const [playing, setPlaying] = useState(false)
   const [loading, setLoading] = useState(true)
   const active = useRef<PlaybackPlan | null>(null)
+  const opening = useRef<TrackChoice | null>(null)
   const resumeAt = useRef(0)
   const position = useRef(0)
   const request = useRef(0)
@@ -92,11 +93,13 @@ export function usePlayback(
 
   const open = async (from: number, choice?: TrackChoice) => {
     const id = ++request.current
+    opening.current = choice ?? null
     setLoading(true)
     moveTo(from)
     try {
       const next = await planPlayback(client, item.Id, choice)
       if (id !== request.current) return
+      opening.current = null
       if (active.current) report('stop')
       follow(next)
       cancelSeek()
@@ -110,6 +113,7 @@ export function usePlayback(
       report('start')
     } catch (error) {
       if (id !== request.current) return
+      opening.current = null
       setLoading(false)
       onProblem(problemText(error, strings))
     }
@@ -144,19 +148,21 @@ export function usePlayback(
   const jump = (by: number) =>
     seekTo(jumpTarget(position.current, by, player.duration))
 
-  const chooseAudio = (audioIndex: number) => {
-    const current = active.current
-    if (current) void open(position.current, { ...current, audioIndex })
-  }
-
-  const chooseSubtitle = (subtitle: MediaStream | null) => {
+  const changeTracks = (change: TrackChange) => {
     const current = active.current
     if (!current) return
-    if (changeReopensStream(current.subtitle, subtitle))
-      return void open(position.current, { ...current, subtitle })
-    follow({ ...current, subtitle })
-    report('progress')
+    const chosen = chooseTracks(current, opening.current, change)
+    if (!chosen) return
+    if (chosen.showsSubtitleAtOnce)
+      follow({ ...current, subtitle: chosen.choice.subtitle })
+    if (chosen.reopens) void open(position.current, chosen.choice)
+    else report('progress')
   }
+
+  const chooseAudio = (audioIndex: number) => changeTracks({ audioIndex })
+
+  const chooseSubtitle = (subtitle: MediaStream | null) =>
+    changeTracks({ subtitle })
 
   useEffect(() => {
     const subscriptions = [

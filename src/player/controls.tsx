@@ -141,7 +141,7 @@ function useTrackMenu(name: string, { options, current, onChoose }: Tracks) {
   const layer = useLayer(name)
   const choose = (key: string) => {
     layer.close()
-    if (key !== current) onChoose(key)
+    onChoose(key)
   }
   return {
     open: () => {
