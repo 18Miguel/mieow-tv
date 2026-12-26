@@ -87,7 +87,7 @@ function currentStep(group: FocusGroup, place: Place | undefined): Step | null {
   const last = group.children.length - 1
   const kept = group.children.findIndex((child) => keyOf(child) === place.key)
   const index = kept === -1 ? Math.min(place.index, last) : kept
-  return firstFocusable(group, index, 1) ?? firstFocusable(group, index - 1, -1)
+  return nearestFocusable(group, index)
 }
 
 function startingStep(group: FocusGroup): Step | null {
@@ -95,7 +95,7 @@ function startingStep(group: FocusGroup): Step | null {
     group.kind === 'grid'
       ? -1
       : group.children.findIndex((child) => keyOf(child) === group.startsAt)
-  return firstFocusable(group, Math.max(0, start), 1)
+  return nearestFocusable(group, Math.max(0, start))
 }
 
 function neighbour({ group, index }: Step, direction: Direction): Step | null {
@@ -134,6 +134,10 @@ function indexInGrid(
     case 'down':
       return isOnLastLine ? null : Math.min(index + grid.columns, last)
   }
+}
+
+function nearestFocusable(group: FocusGroup, index: number): Step | null {
+  return firstFocusable(group, index, 1) ?? firstFocusable(group, index - 1, -1)
 }
 
 function firstFocusable(

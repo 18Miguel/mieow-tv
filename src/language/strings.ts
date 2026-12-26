@@ -9,6 +9,17 @@ const english = {
   quickConnectOff: 'Quick Connect is turned off on this server.',
   codeExpired: 'The code expired. Try again.',
 
+  mainScreens: {
+    home: 'Home',
+    library: 'Library',
+    search: 'Search',
+    settings: 'Settings'
+  },
+  signOut: 'Sign out',
+  closeAppQuestion: 'Close MiEOW TV?',
+  closeApp: 'Close',
+  stay: 'Cancel',
+
   latestFilms: 'Latest films',
   latestSeries: 'Latest series',
   noTitles: 'No films or series on this server yet.',
@@ -150,6 +161,17 @@ const portuguese: Strings = {
     'No Jellyfin, abra o seu perfil, depois Ligação rápida, e introduza',
   quickConnectOff: 'A Ligação rápida está desativada neste servidor.',
   codeExpired: 'O código expirou. Tente novamente.',
+
+  mainScreens: {
+    home: 'Início',
+    library: 'Biblioteca',
+    search: 'Pesquisa',
+    settings: 'Definições'
+  },
+  signOut: 'Terminar sessão',
+  closeAppQuestion: 'Fechar a MiEOW TV?',
+  closeApp: 'Fechar',
+  stay: 'Cancelar',
 
   latestFilms: 'Filmes mais recentes',
   latestSeries: 'Séries mais recentes',

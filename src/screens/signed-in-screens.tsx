@@ -9,17 +9,20 @@ import type { UsedTracks } from '@/jellyfin/kept-tracks.ts'
 import { isSeries } from '@/jellyfin/series.ts'
 import { rememberSimilar } from '@/jellyfin/similar.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
+import type { MainScreen } from '@/main/main-screens.ts'
 
 import { FilmDetailsScreen } from './film-details-screen.tsx'
 import { HomeScreen } from './home-screen.tsx'
 import { PersonScreen } from './person-screen.tsx'
 import { PlayerScreen } from './player-screen.tsx'
 import { SeriesDetailsScreen } from './series-details-screen.tsx'
+import { SettingsScreen } from './settings-screen.tsx'
+import { UnbuiltScreen } from './unbuilt-screen.tsx'
 
 const SIMILAR_SHOWN = 20
 
 type Screen =
-  | { readonly kind: 'home' }
+  | { readonly kind: 'main'; readonly name: MainScreen }
   | { readonly kind: 'film'; readonly title: MediaItem }
   | { readonly kind: 'series'; readonly title: MediaItem }
   | { readonly kind: 'person'; readonly person: CastPerson }
@@ -40,10 +43,15 @@ interface Props {
 }
 
 function SignedInScreens({ client, onSignedOut }: Props) {
-  const { screen, depth, focusState, openScreen, replaceScreen, closeScreen } =
-    useScreenStack<Screen>({
-      kind: 'home'
-    })
+  const {
+    screen,
+    depth,
+    focusState,
+    openScreen,
+    replaceScreen,
+    switchScreen,
+    closeScreen
+  } = useScreenStack<Screen>({ kind: 'main', name: 'home' })
   const { versionOf, chooseVersion } = useVersions()
   const similarTo = useMemo(
     () => rememberSimilar(client, SIMILAR_SHOWN),
@@ -54,18 +62,36 @@ function SignedInScreens({ client, onSignedOut }: Props) {
   const openPerson = (person: CastPerson) =>
     openScreen({ kind: 'person', person })
 
-  const shown = () => {
-    switch (screen.kind) {
+  const mainScreen = (current: MainScreen) => {
+    const navigation = {
+      current,
+      onSwitch: (name: MainScreen) => switchScreen({ kind: 'main', name })
+    }
+    switch (current) {
       case 'home':
         return (
           <HomeScreen
-            key={depth}
             client={client}
+            navigation={navigation}
             onOpen={openTitle}
             onPlay={play}
             onSignedOut={onSignedOut}
           />
         )
+      case 'settings':
+        return (
+          <SettingsScreen navigation={navigation} onSignOut={onSignedOut} />
+        )
+      case 'library':
+      case 'search':
+        return <UnbuiltScreen key={current} navigation={navigation} />
+    }
+  }
+
+  const shown = () => {
+    switch (screen.kind) {
+      case 'main':
+        return mainScreen(screen.name)
       case 'film':
         return (
           <FilmDetailsScreen

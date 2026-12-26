@@ -3,6 +3,7 @@ import {
   type Direction,
   type FocusGroup,
   type Focused,
+  type Places,
   focusedIn,
   move,
   settle
@@ -61,6 +62,11 @@ function useFocus({
   const startAgain = () =>
     changeStack((current) => changePlaces(current, layer, () => ({})))
 
+  const goTo = (places: Places) =>
+    changeStack((current) =>
+      changePlaces(current, layer, (kept) => ({ ...kept, ...places }))
+    )
+
   usePressHandler((key) => {
     if (!holdsFocus) return
     if (key === 'select' && !onHold) press(onSelect)
@@ -81,6 +87,8 @@ function useFocus({
     focused,
     moveTo,
     startAgain,
+    goTo,
+    holdsFocus,
     isFocused: (groupName: string, item: string) =>
       holdsFocus && focused?.group === groupName && focused.item === item
   }

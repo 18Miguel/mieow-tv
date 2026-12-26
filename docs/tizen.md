@@ -10,7 +10,9 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 - A row can say where focus enters it the first time (`startsAt`). `usePlaces` tells which of its items focus would return to, which is how a list opens already scrolled to it.
 - Leave out what cannot be focused now, such as hidden buttons. Its place is kept for when it returns.
 - A menu opens with `useLayer` and passes the same name to `useFocus` as `layer`. It holds focus until it closes.
-- `useScreenStack` is the only listener for Back: it closes the top layer, then the top screen, and lets the TV close the app when neither is left.
+- `useScreenStack` listens for Back: it closes the top layer, then the top screen. On a main screen neither is left, and `useMainFocus` takes over: from the content to the nav bar, then to Home, then the question before closing the app. A listener that has nothing to do returns `false`, so their order does not matter.
+- **Main screens share one entry in the stack**, and `switchScreen` changes which one it shows. Their places are kept together, so each screen's content group needs a name of its own.
+- **A main screen's group starts at its content**, and focus falls back to the nav bar while the content is empty, so a screen that failed to load never traps the viewer.
 - `usePressHandler` is for keys that do not move focus, such as Play/Pause. It hears every key, even under an open layer.
 - **A quick press can arrive as a long one.** The package decides after 300 ms on the thread that also seeks and draws, so a busy moment turns `right` into `longRight`. `usePressHandler` counts both as one press.
 - **A held key sends nothing between its start and its release.** `useHeldKey` says which key is down, and whoever acts on holding runs a timer. Work out the distance from the time held, not from the number of ticks, so a busy moment does not slow it down.

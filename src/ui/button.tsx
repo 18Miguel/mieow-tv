@@ -6,7 +6,7 @@ import { Text } from './text.tsx'
 import { theme } from './theme.ts'
 
 interface Props {
-  readonly icon: IconName
+  readonly icon?: IconName
   readonly iconFilled?: boolean
   readonly label?: string
   readonly focused: boolean
@@ -22,12 +22,14 @@ function Button({
 }: Props) {
   return (
     <GlassPill look={look} focused={focused} round={label === undefined}>
-      <Icon
-        name={icon}
-        size={30}
-        color={focused ? theme.onAccent : theme.text}
-        filled={iconFilled}
-      />
+      {icon && (
+        <Icon
+          name={icon}
+          size={30}
+          color={focused ? theme.onAccent : theme.text}
+          filled={iconFilled}
+        />
+      )}
       {label !== undefined && (
         <Text
           style={[styles.label, focused && styles.focusedLabel]}

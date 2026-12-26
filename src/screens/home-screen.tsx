@@ -1,12 +1,13 @@
 import { StyleSheet, View } from 'react-native'
 
 import { rowOf } from '@/focus/row-of.ts'
-import { useFocus } from '@/focus/use-focus.ts'
 import { usePlaces } from '@/focus/use-places.ts'
 import { FILMS, SERIES, useLatestTitles } from '@/home/use-latest-titles.ts'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { useStrings } from '@/language/language-context.ts'
+import { MainPage } from '@/main/main-page.tsx'
+import { type MainNavigation, useMainFocus } from '@/main/use-main-focus.ts'
 import { posterItem } from '@/titles/poster-item.ts'
 import { usePlayTitle } from '@/titles/use-play-title.ts'
 import { Notice } from '@/ui/notice.tsx'
@@ -21,12 +22,19 @@ const SKELETON_POSTERS = 8
 
 interface Props {
   readonly client: JellyfinClient
+  readonly navigation: MainNavigation
   readonly onOpen: (title: MediaItem) => void
   readonly onPlay: (video: MediaItem) => void
   readonly onSignedOut: () => void
 }
 
-function HomeScreen({ client, onOpen, onPlay, onSignedOut }: Props) {
+function HomeScreen({
+  client,
+  navigation,
+  onOpen,
+  onPlay,
+  onSignedOut
+}: Props) {
   const strings = useStrings()
   const { titles, message, isLoading } = useLatestTitles(client, onSignedOut)
   const { playTitle, problem } = usePlayTitle(client, onPlay)
@@ -38,10 +46,11 @@ function HomeScreen({ client, onOpen, onPlay, onSignedOut }: Props) {
     rows.flatMap(({ name }) => (name === group ? titles[name] : []))[index]
 
   const { keptIn } = usePlaces()
-  const { focused, isFocused } = useFocus({
-    group: {
+  const { focused, isFocused } = useMainFocus({
+    navigation,
+    content: {
       kind: 'column',
-      name: 'home',
+      name: 'home-content',
       children: rows.map(({ name }) => rowOf(name, titles[name]))
     },
     onSelect: ({ group, index }) => onOpen(titleIn(group, index)!),
@@ -50,50 +59,55 @@ function HomeScreen({ client, onOpen, onPlay, onSignedOut }: Props) {
 
   const current = focused ? titleIn(focused.group, focused.index) : undefined
   return (
-    <View style={styles.page}>
-      {isLoading ? (
-        <Skeleton style={styles.heroSkeleton}>
-          <Bone width={620} height={54} />
-          <Bone width={90} height={24} />
-        </Skeleton>
-      ) : (
-        <>
-          <Text style={styles.title} numberOfLines={1}>
-            {current?.Name ?? 'MiEOW TV'}
-          </Text>
-          <Text style={styles.detail}>
-            {message || String(current?.ProductionYear ?? '')}
-          </Text>
-        </>
-      )}
-      {rows.map(
-        ({ name, heading }) =>
-          (isLoading || titles[name].length > 0) && (
-            <View key={name}>
-              <Text style={styles.heading}>{heading}</Text>
-              <View style={styles.row}>
-                {isLoading ? (
-                  <SkeletonRow
-                    size={POSTER}
-                    gap={POSTER_GAP}
-                    count={SKELETON_POSTERS}
-                  />
-                ) : (
-                  <PosterRow
-                    size={POSTER}
-                    posters={titles[name].map((title) =>
-                      posterItem(title, client.posterUrl(title, POSTER.height))
-                    )}
-                    current={keptIn(rowOf(name, titles[name]))}
-                    isFocused={(id) => isFocused(name, id)}
-                  />
-                )}
+    <MainPage current={navigation.current} isFocused={isFocused}>
+      <View style={styles.page}>
+        {isLoading ? (
+          <Skeleton style={styles.heroSkeleton}>
+            <Bone width={620} height={54} />
+            <Bone width={90} height={24} />
+          </Skeleton>
+        ) : (
+          <>
+            <Text style={styles.title} numberOfLines={1}>
+              {current?.Name ?? 'MiEOW TV'}
+            </Text>
+            <Text style={styles.detail}>
+              {message || String(current?.ProductionYear ?? '')}
+            </Text>
+          </>
+        )}
+        {rows.map(
+          ({ name, heading }) =>
+            (isLoading || titles[name].length > 0) && (
+              <View key={name}>
+                <Text style={styles.heading}>{heading}</Text>
+                <View style={styles.row}>
+                  {isLoading ? (
+                    <SkeletonRow
+                      size={POSTER}
+                      gap={POSTER_GAP}
+                      count={SKELETON_POSTERS}
+                    />
+                  ) : (
+                    <PosterRow
+                      size={POSTER}
+                      posters={titles[name].map((title) =>
+                        posterItem(
+                          title,
+                          client.posterUrl(title, POSTER.height)
+                        )
+                      )}
+                      current={keptIn(rowOf(name, titles[name]))}
+                      isFocused={(id) => isFocused(name, id)}
+                    />
+                  )}
+                </View>
               </View>
-            </View>
-          )
-      )}
-      {problem !== null && <Notice text={problem} />}
-    </View>
+            )
+        )}
+        {problem !== null && <Notice text={problem} />}
+      </View>
+    </MainPage>
   )
 }
 

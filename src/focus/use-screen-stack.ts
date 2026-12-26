@@ -8,7 +8,8 @@ import {
   goBack,
   openScreen,
   replaceScreen,
-  startAt
+  startAt,
+  switchScreen
 } from './screen-stack.ts'
 
 function useScreenStack<Screen>(first: Screen) {
@@ -36,6 +37,8 @@ function useScreenStack<Screen>(first: Screen) {
       changeFromHere((current) => openScreen(current, next)),
     replaceScreen: (next: Screen) =>
       changeFromHere((current) => replaceScreen(current, next)),
+    switchScreen: (next: Screen) =>
+      changeFromHere((current) => switchScreen(current, next)),
     closeScreen: () =>
       changeFromHere((current) => closeScreen(current) ?? current)
   }
