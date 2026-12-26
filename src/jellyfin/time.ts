@@ -1,5 +1,9 @@
 export const TICKS_PER_SECOND = 10_000_000
 
+export function secondsFromTicks(ticks: number | undefined): number | null {
+  return ticks ? ticks / TICKS_PER_SECOND : null
+}
+
 export function formatTime(seconds: number): string {
   const total = Math.max(0, Math.floor(seconds))
   const h = Math.floor(total / 3600)

@@ -5,7 +5,6 @@ export const theme = {
   onAccent: '#000000',
   text: '#ffffff',
   dim: 'rgba(255, 255, 255, 0.65)',
-  scrim: 'rgba(0, 0, 0, 0.7)',
   radius: 16,
   font: 'Inter'
 } as const
