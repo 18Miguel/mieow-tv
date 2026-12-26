@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 
-import { moreActions, needsMenu } from '@/details/more-actions.ts'
+import {
+  episodeActions,
+  moreActions,
+  needsMenu
+} from '@/details/more-actions.ts'
 import { versionName, versionOptions } from '@/details/version-options.ts'
 import { JellyfinClient } from '@/jellyfin/client.ts'
 import { planPlayback } from '@/jellyfin/playback.ts'
@@ -58,6 +62,11 @@ test('the menu offers everything the title has', () => {
     ),
     ['beginning', 'watched', 'trailer', 'version']
   )
+})
+
+test('a held episode can be marked, and played from the beginning when it is partly watched', () => {
+  assert.deepEqual(episodeActions({}), ['watched'])
+  assert.deepEqual(episodeActions(halfway), ['watched', 'beginning'])
 })
 
 test('a single action needs no menu', () => {

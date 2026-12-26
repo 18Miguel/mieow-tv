@@ -1,5 +1,6 @@
-import { canResume } from '@/jellyfin/progress.ts'
+import { canResume, isWatched } from '@/jellyfin/progress.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
+import type { Strings } from '@/language/strings.ts'
 
 type MoreAction = 'beginning' | 'watched' | 'trailer' | 'version'
 
@@ -25,4 +26,22 @@ function needsMenu(actions: readonly MoreAction[]): boolean {
   return actions.length > 1
 }
 
-export { moreActions, needsMenu, type MoreAction }
+function episodeActions(
+  episode: Pick<MediaItem, 'UserData'>
+): readonly ('watched' | 'beginning')[] {
+  return canResume(episode) ? ['watched', 'beginning'] : ['watched']
+}
+
+function actionLabels(
+  title: Pick<MediaItem, 'UserData'>,
+  strings: Strings
+): Readonly<Record<MoreAction, string>> {
+  return {
+    beginning: strings.playFromBeginning,
+    watched: isWatched(title) ? strings.markAsUnwatched : strings.markAsWatched,
+    trailer: strings.trailer,
+    version: strings.chooseVersion
+  }
+}
+
+export { actionLabels, episodeActions, moreActions, needsMenu, type MoreAction }

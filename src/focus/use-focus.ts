@@ -14,6 +14,7 @@ import {
   focusedLayer,
   placesIn
 } from './screen-stack.ts'
+import { useHoldHandler } from './use-hold-handler.ts'
 import { usePressHandler } from './use-press-handler.ts'
 
 const DIRECTIONS: readonly string[] = [
@@ -29,10 +30,17 @@ interface Options {
   readonly group: FocusGroup
   readonly layer?: string
   readonly onSelect: (focused: Focused) => void
+  readonly onHold?: ((focused: Focused) => void) | undefined
   readonly onPlay?: (focused: Focused) => void
 }
 
-function useFocus({ group, layer = SCREEN_LAYER, onSelect, onPlay }: Options) {
+function useFocus({
+  group,
+  layer = SCREEN_LAYER,
+  onSelect,
+  onHold,
+  onPlay
+}: Options) {
   const { stack, changeStack } = useFocusState()
   const holdsFocus = focusedLayer(stack) === layer
   const focused = focusedIn(group, placesIn(stack, layer))
@@ -55,9 +63,18 @@ function useFocus({ group, layer = SCREEN_LAYER, onSelect, onPlay }: Options) {
 
   usePressHandler((key) => {
     if (!holdsFocus) return
-    if (key === 'select') press(onSelect)
+    if (key === 'select' && !onHold) press(onSelect)
     if (onPlay && isPlayKey(key)) press(onPlay)
     if (isDirection(key)) moveTo(key)
+  })
+
+  useHoldHandler('select', {
+    onPress: () => {
+      if (holdsFocus && onHold) press(onSelect)
+    },
+    onHold: () => {
+      if (holdsFocus && onHold) press(onHold)
+    }
   })
 
   return {

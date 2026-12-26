@@ -6,7 +6,13 @@ import { useFocus } from '@/focus/use-focus.ts'
 import { GlassBlur } from './glass-blur.tsx'
 import { glass, glassEdge } from './glass.ts'
 import { Icon } from './icon.tsx'
-import { MENU_PADDING, MENU_ROW_HEIGHT, menuRows } from './menu-size.ts'
+import {
+  MENU_LEFT,
+  MENU_PADDING,
+  MENU_ROW_HEIGHT,
+  MENU_WIDTH,
+  menuRows
+} from './menu-size.ts'
 import type { Option } from './option.ts'
 import { Text } from './text.tsx'
 import { theme } from './theme.ts'
@@ -90,9 +96,9 @@ function OptionMenu({
 const styles = StyleSheet.create({
   menu: {
     position: 'absolute',
-    left: 7,
+    left: MENU_LEFT,
     bottom: '100%',
-    width: 680,
+    width: MENU_WIDTH,
     marginBottom: 12,
     padding: MENU_PADDING,
     borderRadius: RADIUS

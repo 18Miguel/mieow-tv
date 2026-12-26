@@ -6,9 +6,7 @@ import { Poster } from '@/ui/poster.tsx'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
 
-const CARD_PICTURE = { width: 320, height: 180 }
-const CARD_GAP = 24
-const CARD_STEP = CARD_PICTURE.width + CARD_GAP
+import { CARD_GAP, CARD_PICTURE } from './card-size.ts'
 
 interface Props {
   readonly video: Pick<MediaItem, 'Name' | 'RunTimeTicks' | 'UserData'>
@@ -60,4 +58,4 @@ const styles = StyleSheet.create({
   caption: { marginHorizontal: 5, color: theme.dim, fontSize: 22 }
 })
 
-export { CARD_GAP, CARD_PICTURE, CARD_STEP, CaptionedCard }
+export { CaptionedCard }

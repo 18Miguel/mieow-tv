@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import {
   BUTTONS_BOTTOM,
   isNearFocus,
+  menuLeft,
   scrolledBy
 } from '@/details/row-scroll.ts'
 
@@ -30,4 +31,16 @@ test('only the rows on the screen, or about to be, are drawn', () => {
     isNearFocus(at, 6)
   )
   assert.deepEqual(drawn, [2, 3, 4, 5, 6, 7, 8])
+})
+
+test('the menu of an episode opens above its card, wherever the row is scrolled to', () => {
+  assert.equal(menuLeft(0, 20), 80)
+  assert.equal(menuLeft(1, 20), 424)
+  assert.equal(menuLeft(9, 20), 424)
+  assert.equal(menuLeft(2, 3), 768)
+})
+
+test('the menu of the last episodes stays on the screen', () => {
+  assert.equal(menuLeft(19, 20), 1153)
+  assert.equal(menuLeft(4, 5), 1153)
 })

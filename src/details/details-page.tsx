@@ -12,7 +12,7 @@ import { BACKDROP_HEIGHT, Backdrop } from './backdrop.tsx'
 import { CastRow } from './cast-row.tsx'
 import { CAST, SIMILAR, castRow, episodeRow } from './details-rows.ts'
 import { type Row, RowList, RowListSkeleton } from './row-list.tsx'
-import { scrolledBy } from './row-scroll.ts'
+import { ROW_HEIGHT, menuLeft, scrolledBy } from './row-scroll.ts'
 import { ScrollTrack } from './scroll-track.tsx'
 import { SeasonRow } from './season-row.tsx'
 import { SimilarRow } from './similar-row.tsx'
@@ -27,15 +27,27 @@ interface Props {
   >
   readonly title: MediaItem
   readonly below: DetailsRows
+  readonly episodeMenu?: ReactNode
   readonly problem: string | null
   readonly children: ReactNode
 }
 
-function DetailsPage({ client, title, below, problem, children }: Props) {
+function DetailsPage({
+  client,
+  title,
+  below,
+  episodeMenu,
+  problem,
+  children
+}: Props) {
   const { keptIn } = usePlaces()
   const { rows, names, startsAt, focused, currentRow, isBelow } = below
   const focusedIn = (row: string) =>
     focused?.group === row ? focused.item : null
+
+  const focusedSeason = rows.seasons.find(
+    ({ season }) => season.Id === focused?.group
+  )
 
   const contents: Readonly<Record<string, ReactNode>> = {
     ...Object.fromEntries(
@@ -85,6 +97,16 @@ function DetailsPage({ client, title, below, problem, children }: Props) {
           <RowList rows={shown} current={currentRow} />
         )}
       </ScrollTrack>
+      {episodeMenu && focused && focusedSeason && (
+        <View
+          style={[
+            styles.aboveFocusedRow,
+            { left: menuLeft(focused.index, focusedSeason.episodes.length) }
+          ]}
+        >
+          {episodeMenu}
+        </View>
+      )}
       {names.length > 0 && !isBelow && (
         <DownHint height={HINT_HEIGHT} opensNext />
       )}
@@ -93,6 +115,9 @@ function DetailsPage({ client, title, below, problem, children }: Props) {
   )
 }
 
-const styles = StyleSheet.create({ page: { flex: 1, overflow: 'hidden' } })
+const styles = StyleSheet.create({
+  page: { flex: 1, overflow: 'hidden' },
+  aboveFocusedRow: { position: 'absolute', bottom: ROW_HEIGHT }
+})
 
 export { DetailsPage }

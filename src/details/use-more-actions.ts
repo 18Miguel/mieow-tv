@@ -6,7 +6,7 @@ import { problemText } from '@/language/problem-text.ts'
 
 import type { MoreAction } from './more-actions.ts'
 
-interface Options {
+interface ActionOptions {
   readonly client: Pick<JellyfinClient, 'setWatched' | 'localTrailers'>
   readonly title: MediaItem
   readonly video: MediaItem | null
@@ -26,7 +26,7 @@ function useMoreActions({
   onPlayTrailer,
   onWatchedSaved,
   onProblem
-}: Options): Readonly<Record<ImmediateAction, () => void>> {
+}: ActionOptions): Readonly<Record<ImmediateAction, () => void>> {
   const strings = useStrings()
 
   const toggleWatched = async () => {
@@ -53,4 +53,4 @@ function useMoreActions({
   }
 }
 
-export { useMoreActions }
+export { useMoreActions, type ActionOptions }

@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 
+import type { Focused } from '@/focus/moves.ts'
 import { useFocus } from '@/focus/use-focus.ts'
 import { usePlaces } from '@/focus/use-places.ts'
 import { type CastPerson, castOf } from '@/jellyfin/cast.ts'
@@ -40,6 +41,7 @@ interface Options extends Start {
   readonly onFavourite: () => void
   readonly onMore: () => void
   readonly onEpisode?: (episode: MediaItem) => void
+  readonly onHoldEpisode?: (episode: MediaItem) => void
   readonly onOpenTitle: (title: MediaItem) => void
   readonly onPlayTitle: (title: MediaItem) => void
   readonly onOpenPerson: (person: CastPerson) => void
@@ -58,6 +60,7 @@ function useDetailsRows({
   onFavourite,
   onMore,
   onEpisode,
+  onHoldEpisode,
   onOpenTitle,
   onPlayTitle,
   onOpenPerson
@@ -83,19 +86,24 @@ function useDetailsRows({
     [MORE]: onMore
   }
 
-  const chooseEpisode = (seasonId: string, index: number) => {
-    const episode = episodeAt(rows.seasons, seasonId, index)
+  const select = ({ group: row, item, index }: Focused) => {
+    const episode = episodeAt(rows.seasons, row, index)
     if (episode) onEpisode?.(episode)
+    else if (row === BUTTONS) pressButton[item]?.()
+    else if (row === CAST) onOpenPerson(cast[index]!)
+    else if (row === SIMILAR) onOpenTitle(rows.similar[index]!)
+  }
+
+  const hold = (held: Focused) => {
+    const episode = episodeAt(rows.seasons, held.group, held.index)
+    if (episode) onHoldEpisode?.(episode)
+    else select(held)
   }
 
   const { focused, isFocused, startAgain } = useFocus({
     group: canFocus ? group : { ...group, children: [] },
-    onSelect: ({ group: row, item, index }) => {
-      if (row === BUTTONS) pressButton[item]?.()
-      else if (row === CAST) onOpenPerson(cast[index]!)
-      else if (row === SIMILAR) onOpenTitle(rows.similar[index]!)
-      else chooseEpisode(row, index)
-    },
+    onSelect: select,
+    onHold: onHoldEpisode && hold,
     onPlay: ({ group: row, index }) => {
       if (row === SIMILAR) onPlayTitle(rows.similar[index]!)
     }

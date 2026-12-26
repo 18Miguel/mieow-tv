@@ -2,18 +2,20 @@ import type { ReactNode } from 'react'
 
 import { startingAt } from '@/focus/moves.ts'
 import { useLayer } from '@/focus/use-layer.ts'
-import { isWatched } from '@/jellyfin/progress.ts'
 import { useStrings } from '@/language/language-context.ts'
 import { OptionMenu } from '@/ui/option-menu.tsx'
 
-import { type MoreAction, moreActions, needsMenu } from './more-actions.ts'
-import { useMoreActions } from './use-more-actions.ts'
+import {
+  type MoreAction,
+  actionLabels,
+  moreActions,
+  needsMenu
+} from './more-actions.ts'
+import { type ActionOptions, useMoreActions } from './use-more-actions.ts'
 import { versionOptions } from './version-options.ts'
 
 const MORE_MENU = 'details-more'
 const VERSIONS = 'details-versions'
-
-type ActionOptions = Parameters<typeof useMoreActions>[0]
 
 interface Options extends ActionOptions {
   readonly versionId?: string | undefined
@@ -37,12 +39,7 @@ function useMoreMenu({
   const act = useMoreActions(options)
   const { title, video } = options
 
-  const labels: Readonly<Record<MoreAction, string>> = {
-    beginning: strings.playFromBeginning,
-    watched: isWatched(title) ? strings.markAsUnwatched : strings.markAsWatched,
-    trailer: strings.trailer,
-    version: strings.chooseVersion
-  }
+  const labels = actionLabels(title, strings)
 
   const openVersions = () =>
     versionMenu.open(

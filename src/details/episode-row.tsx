@@ -6,7 +6,8 @@ import type { MediaItem } from '@/jellyfin/types.ts'
 import { useFormats, useStrings } from '@/language/language-context.ts'
 import { ScrollingRow } from '@/ui/scrolling-row.tsx'
 
-import { CARD_PICTURE, CARD_STEP, CaptionedCard } from './captioned-card.tsx'
+import { CaptionedCard } from './captioned-card.tsx'
+import { CARD_PICTURE, CARD_STEP } from './card-size.ts'
 import { episodeCaption } from './episode-caption.ts'
 
 interface Props {

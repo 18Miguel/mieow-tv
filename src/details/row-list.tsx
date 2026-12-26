@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native'
 
 import { SkeletonRow } from '@/ui/skeleton-row.tsx'
 
-import { CARD_GAP, CARD_PICTURE } from './captioned-card.tsx'
+import { CARD_GAP, CARD_PICTURE } from './card-size.ts'
 import { ROW_HEIGHT, isNearFocus } from './row-scroll.ts'
 
 const SKELETON_ROWS = ['first', 'second', 'third']
