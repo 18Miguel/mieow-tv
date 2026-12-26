@@ -4,6 +4,8 @@ A native [Jellyfin](https://jellyfin.org) client for Samsung TVs, in TypeScript 
 
 It is a personal project, made for one TV and tested only there: a 2024 Samsung S93D with Tizen 9. You can build it for yours, but other models may not work.
 
+[See what it looks like](docs/screenshots.md).
+
 ## What it does
 
 - **Browse**: Home with what to continue and what is new, film and series libraries to sort and filter, search, and details with cast and similar titles.
@@ -89,6 +91,6 @@ These run on your server, not in the app. MiEOW TV only talks to them and contai
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The fonts keep their own, the SIL Open Font License: [Inter](assets/fonts/inter-licence.txt) and [MiEOW Reading](assets/fonts/mieow-reading-licence.txt), which is based on OpenDyslexic.
+The code is under the [MIT licence](LICENSE). The fonts keep their own, the SIL Open Font License: [Inter](assets/fonts/inter-licence.txt) and [MiEOW Reading](assets/fonts/mieow-reading-licence.txt), which is based on OpenDyslexic. The pictures are [not under the MIT licence](docs/screenshots.md#credits) either.
 
 MiEOW TV is not affiliated with or endorsed by Jellyfin, Samsung, Seerr or the plugins it works with.

@@ -15,7 +15,7 @@ Quick Connect is part of Jellyfin and is on by default. To check, open Jellyfin'
 
 To sign in:
 
-1. Enter the server's address on the TV, such as `192.168.1.10:8096`. The TV shows a code.
+1. Enter the server's address on the TV, such as `192.168.1.123:8096`. The TV shows a code.
 2. On a phone or computer already signed in to Jellyfin, open your profile, then Quick Connect.
 3. Enter the code. The TV signs in as that user.
 
@@ -58,4 +58,4 @@ Marked credits also tell the app when to offer the next episode. Without them, t
 
 ## Pictures while scrubbing
 
-Jellyfin makes these pictures itself and calls them trickplay images. They are set per library: in the Dashboard, edit a library and turn on trickplay image extraction. Making them takes time and disk space.
+Jellyfin makes these pictures itself and calls them trickplay images. They are set per library: in the Dashboard, edit a library and turn on "Enable trickplay image extraction". Making them takes time and disk space.
