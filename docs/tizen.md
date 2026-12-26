@@ -25,7 +25,7 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 
 ## Language and font
 
-- **The TV's language comes from `Intl`'s default locale**, which the package takes from the `LANG` the TV gives the app at start. The package's authors have not verified it on a TV.
+- **The TV's language comes from `Intl`'s default locale**, which the package takes from the `LANG` the TV gives the app at start. Confirmed on the S93D: a new language applies at the next start.
 - **`locales` in `app.json` decides which `Intl` data the package carries.** When formatting, always pass `Intl` a language: its default follows the TV, which may be set to a language the app does not speak.
 - **Text needs `src/ui/text.tsx`**, not React Native's `Text`: React Native has no app-wide font. A `TextInput` sets `theme.font` itself.
 - **The name given to `expo-font` must be the family name inside the font file.** The TV finds fonts by that name.
