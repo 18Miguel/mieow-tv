@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from './text.tsx';
 import { theme } from './theme.ts';
 
 export function Button({ label, focused }: { label: string; focused: boolean }) {

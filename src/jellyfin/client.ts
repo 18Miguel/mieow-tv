@@ -31,6 +31,17 @@ export class JellyfinError extends Error {
   }
 }
 
+export class ServerUnreachableError extends Error {
+  constructor(cause: unknown) {
+    super(`The server did not answer: ${String(cause)}`);
+    this.name = 'ServerUnreachableError';
+  }
+}
+
+function unreachable(cause: unknown): never {
+  throw new ServerUnreachableError(cause);
+}
+
 export class JellyfinClient {
   readonly server: string;
   readonly deviceId: string;
@@ -55,7 +66,7 @@ export class JellyfinClient {
           ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
         },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      });
+      }).catch(unreachable);
       if (!response.ok) throw new JellyfinError(response.status, path.split('?')[0]!);
       return response;
     } finally {

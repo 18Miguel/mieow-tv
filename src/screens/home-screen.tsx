@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useFocus } from '../focus/use-focus.ts';
 import { type JellyfinClient, JellyfinError } from '../jellyfin/client.ts';
 import type { MediaItem } from '../jellyfin/types.ts';
+import { useStrings } from '../language/language-context.ts';
+import { problemText } from '../language/problem-text.ts';
 import { POSTER, PosterRow } from '../ui/poster-row.tsx';
+import { Text } from '../ui/text.tsx';
 import { theme } from '../ui/theme.ts';
 
 const LATEST_FILMS = 'latest-films';
@@ -15,8 +18,9 @@ interface Props {
 }
 
 export function HomeScreen({ client, onPlay, onSignedOut }: Props) {
+  const strings = useStrings();
   const [films, setFilms] = useState<readonly MediaItem[]>([]);
-  const [message, setMessage] = useState('Loading…');
+  const [message, setMessage] = useState(strings.loading);
 
   useEffect(() => {
     let active = true;
@@ -24,12 +28,12 @@ export function HomeScreen({ client, onPlay, onSignedOut }: Props) {
       (movies) => {
         if (!active) return;
         setFilms(movies);
-        setMessage(movies.length === 0 ? 'No films on this server yet.' : '');
+        setMessage(movies.length === 0 ? strings.noFilms : '');
       },
       (error: unknown) => {
         if (!active) return;
         if (error instanceof JellyfinError && error.status === 401) onSignedOut();
-        else setMessage(`Could not load your films. ${String(error)}`);
+        else setMessage(`${strings.filmsNotLoaded} ${problemText(error, strings)}`);
       },
     );
     return () => {
@@ -47,7 +51,7 @@ export function HomeScreen({ client, onPlay, onSignedOut }: Props) {
     <View style={styles.page}>
       <Text style={styles.title}>{current?.Name ?? 'MiEOW TV'}</Text>
       <Text style={styles.detail}>{message || String(current?.ProductionYear ?? '')}</Text>
-      <Text style={styles.heading}>Latest films</Text>
+      <Text style={styles.heading}>{strings.latestFilms}</Text>
       <View style={styles.row}>
         {focused && (
           <PosterRow

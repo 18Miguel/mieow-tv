@@ -1,14 +1,18 @@
 import { createVideoPlayer } from 'expo-video';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View, useTVEventHandler } from 'react-native';
+import { StyleSheet, View, useTVEventHandler } from 'react-native';
 import { useFocus } from '../focus/use-focus.ts';
 import type { JellyfinClient } from '../jellyfin/client.ts';
 import { type PlaybackPlan, planPlayback } from '../jellyfin/playback.ts';
 import { type Cue, parseCues, textAt } from '../jellyfin/subtitles.ts';
 import { TICKS_PER_SECOND, formatTime } from '../jellyfin/time.ts';
 import type { MediaItem, MediaStream } from '../jellyfin/types.ts';
+import { useStrings } from '../language/language-context.ts';
+import { problemText } from '../language/problem-text.ts';
+import type { Strings } from '../language/strings.ts';
 import { Picture } from '../player/picture.tsx';
 import { Button } from '../ui/button.tsx';
+import { Text } from '../ui/text.tsx';
 import { theme } from '../ui/theme.ts';
 
 const HIDE_AFTER_MS = 5000;
@@ -21,13 +25,16 @@ interface Props {
   readonly onClose: () => void;
 }
 
-const name = (stream: MediaStream | undefined) =>
-  stream?.DisplayTitle ?? stream?.Language ?? (stream ? `Track ${stream.Index}` : 'Off');
+type NamedTrack = Pick<MediaStream, 'DisplayTitle' | 'Language' | 'Index'>;
+
+const trackName = ({ DisplayTitle, Language, Index }: NamedTrack, strings: Pick<Strings, 'track'>) =>
+  DisplayTitle ?? Language ?? strings.track(Index);
 
 const isBurnedIn = (subtitle: MediaStream | undefined) =>
   subtitle !== undefined && !subtitle.IsTextSubtitleStream;
 
 export function PlayerScreen({ client, item, onClose }: Props) {
+  const strings = useStrings();
   const [player] = useState(() => {
     const created = createVideoPlayer(null);
     created.timeUpdateEventInterval = 0.25;
@@ -36,7 +43,7 @@ export function PlayerScreen({ client, item, onClose }: Props) {
   const [plan, setPlan] = useState<PlaybackPlan | null>(null);
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [message, setMessage] = useState('Loading…');
+  const [message, setMessage] = useState(strings.loading);
   const [subtitle, setSubtitle] = useState<MediaStream | undefined>();
   const [cues, setCues] = useState<readonly Cue[]>([]);
   const [touched, setTouched] = useState(() => Date.now());
@@ -65,7 +72,7 @@ export function PlayerScreen({ client, item, onClose }: Props) {
 
   const open = async (from: number, audioIndex?: number, burnIndex?: number) => {
     const id = ++request.current;
-    setMessage('Loading…');
+    setMessage(strings.loading);
     try {
       const next = await planPlayback(client, item.Id, audioIndex, burnIndex);
       if (id !== request.current) return;
@@ -80,7 +87,7 @@ export function PlayerScreen({ client, item, onClose }: Props) {
       player.play();
       report('start');
     } catch (error) {
-      if (id === request.current) setMessage(String(error));
+      if (id === request.current) setMessage(problemText(error, strings));
     }
   };
 
@@ -104,8 +111,10 @@ export function PlayerScreen({ client, item, onClose }: Props) {
       }),
       player.addListener('statusChange', ({ status, error }) => {
         if (status === 'readyToPlay') setMessage('');
-        if (status === 'loading') setMessage('Loading…');
-        if (status === 'error') setMessage(`Playback failed. ${error?.message ?? ''}`);
+        if (status === 'loading') setMessage(strings.loading);
+        if (status === 'error') {
+          setMessage(error ? strings.playbackFailedBecause(error.message) : strings.playbackFailed);
+        }
       }),
       player.addListener('playToEnd', onClose),
     ];
@@ -151,7 +160,7 @@ export function PlayerScreen({ client, item, onClose }: Props) {
         return current;
       });
     } catch (error) {
-      setMessage(`Subtitles failed. ${String(error)}`);
+      setMessage(`${strings.subtitlesFailed} ${problemText(error, strings)}`);
     }
   };
 
@@ -175,9 +184,17 @@ export function PlayerScreen({ client, item, onClose }: Props) {
   const line = textAt(cues, time);
   const audio = plan?.audio.find((stream) => stream.Index === plan.audioIndex);
   const buttons = [
-    { key: 'play', label: playing ? 'Pause' : 'Play', press: toggle },
-    { key: 'audio', label: `Audio: ${name(audio)}`, press: nextAudio },
-    { key: 'subtitles', label: `Subtitles: ${name(subtitle)}`, press: nextSubtitle },
+    { key: 'play', label: playing ? strings.pause : strings.play, press: toggle },
+    {
+      key: 'audio',
+      label: audio ? strings.audio(trackName(audio, strings)) : strings.audioOff,
+      press: nextAudio,
+    },
+    {
+      key: 'subtitles',
+      label: subtitle ? strings.subtitles(trackName(subtitle, strings)) : strings.subtitlesOff,
+      press: nextSubtitle,
+    },
   ];
 
   const { isFocused } = useFocus({
@@ -201,7 +218,7 @@ export function PlayerScreen({ client, item, onClose }: Props) {
             <View style={[styles.progress, { width: `${progress * 100}%` }]} />
           </View>
           <Text style={styles.time}>
-            {`${formatTime(time)} / ${formatTime(duration)}   ${plan?.method ?? ''}`}
+            {`${formatTime(time)} / ${formatTime(duration)}   ${plan ? strings.playMethod[plan.method] : ''}`}
           </Text>
           <View style={styles.buttons}>
             {buttons.map(({ key, label }) => (

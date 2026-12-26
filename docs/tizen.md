@@ -23,6 +23,14 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 - **DTS, TrueHD and FLAC are transcoded**: the TV cannot decode them. `src/jellyfin/device-profile.ts` tells the server what the TV plays.
 - **Dolby Vision is not supported.** Files with an HDR10, HLG or SDR fallback are sent as they are. Jellyfin calls the ones without a fallback `DOVI` (profile 5, and AV1 profile 10.0), and only those are converted.
 
+## Language and font
+
+- **The TV's language comes from `Intl`'s default locale**, which the package takes from the `LANG` the TV gives the app at start. The package's authors have not verified it on a TV.
+- **`locales` in `app.json` decides which `Intl` data the package carries.** When formatting, always pass `Intl` a language: its default follows the TV, which may be set to a language the app does not speak.
+- **Text needs `src/ui/text.tsx`**, not React Native's `Text`: React Native has no app-wide font. A `TextInput` sets `theme.font` itself.
+- **The name given to `expo-font` must be the family name inside the font file.** The TV finds fonts by that name.
+- **Ship a font as one variable file.** The package writes its weights out at first load. With separate files under one name, letter spacing knows only the last one loaded.
+
 ## Dependencies
 
 - Expo, React Native and the Tizen package move together. Before upgrading one, match all of them to the Tizen package's example app.

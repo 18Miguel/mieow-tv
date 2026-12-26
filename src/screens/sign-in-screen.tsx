@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
 import { JellyfinClient, JellyfinError, normalizeServer } from '../jellyfin/client.ts';
 import type { Session } from '../jellyfin/types.ts';
+import { useStrings } from '../language/language-context.ts';
+import { problemText } from '../language/problem-text.ts';
+import { Text } from '../ui/text.tsx';
 import { theme } from '../ui/theme.ts';
 
 const POLL_MS = 3000;
@@ -18,13 +21,14 @@ interface Props {
 }
 
 export function SignInScreen({ deviceId, onSignedIn }: Props) {
+  const strings = useStrings();
   const [address, setAddress] = useState('');
   const [pending, setPending] = useState<Pending | null>(null);
   const [message, setMessage] = useState('');
 
   const connect = async () => {
     if (address.trim() === '') return;
-    setMessage('Connecting…');
+    setMessage(strings.connecting);
     try {
       const client = new JellyfinClient(normalizeServer(address), deviceId);
       const { Code, Secret } = await client.startQuickConnect();
@@ -33,8 +37,8 @@ export function SignInScreen({ deviceId, onSignedIn }: Props) {
     } catch (error) {
       setMessage(
         error instanceof JellyfinError && error.status === 401
-          ? 'Quick Connect is turned off on this server.'
-          : `Could not reach the server. ${String(error)}`,
+          ? strings.quickConnectOff
+          : problemText(error, strings),
       );
     }
   };
@@ -53,7 +57,7 @@ export function SignInScreen({ deviceId, onSignedIn }: Props) {
         const codeExpired = error instanceof JellyfinError;
         if (codeExpired) {
           setPending(null);
-          setMessage('The code expired. Try again.');
+          setMessage(strings.codeExpired);
           return;
         }
       }
@@ -71,12 +75,12 @@ export function SignInScreen({ deviceId, onSignedIn }: Props) {
       <Text style={styles.title}>MiEOW TV</Text>
       {pending ? (
         <>
-          <Text style={styles.hint}>In Jellyfin, open your profile, then Quick Connect, and enter</Text>
+          <Text style={styles.hint}>{strings.enterCode}</Text>
           <Text style={styles.code}>{pending.code}</Text>
         </>
       ) : (
         <>
-          <Text style={styles.hint}>Your Jellyfin server</Text>
+          <Text style={styles.hint}>{strings.yourServer}</Text>
           <TextInput
             style={styles.input}
             value={address}
@@ -109,6 +113,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius,
     backgroundColor: theme.surface,
     color: theme.text,
+    fontFamily: theme.font,
     fontSize: 36,
   },
   message: { color: theme.dim, fontSize: 26, minHeight: 36 },

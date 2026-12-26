@@ -6,7 +6,7 @@ test: Quick Connect sign-in, one row of films, and a player.
 
 | Command | Does | Runs on |
 |---|---|---|
-| `pnpm test` | Tests the Jellyfin code | anything |
+| `pnpm test` | Runs the tests | anything |
 | `pnpm typecheck` | Checks the types | anything |
 | `pnpm bundle` | Bundles the JavaScript to `dist/` | anything |
 | `pnpm run doctor` | Lists what the native build still needs | anything |
@@ -16,5 +16,6 @@ test: Quick Connect sign-in, one row of films, and a player.
 To build it and put it on the TV, see [docs/tv-build.md](docs/tv-build.md).
 
 - `src/jellyfin/`: the server's API, what the TV can play, subtitles
+- `src/language/`: the app's text in both languages, dates, numbers and lengths
 - `src/player/`: how a video is placed on screen
 - `src/screens/`: sign-in, home, player

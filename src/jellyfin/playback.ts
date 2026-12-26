@@ -14,6 +14,23 @@ export interface PlaybackPlan {
   readonly pictureSize: Size | null;
 }
 
+export class CannotPlayError extends Error {
+  readonly reason: string | null;
+
+  constructor(reason: string | null) {
+    super(`The server cannot play this (${reason ?? 'no media'})`);
+    this.name = 'CannotPlayError';
+    this.reason = reason;
+  }
+}
+
+export class CannotConvertError extends Error {
+  constructor() {
+    super('The server cannot convert this for the TV');
+    this.name = 'CannotConvertError';
+  }
+}
+
 function ofType(source: MediaSource, type: string): MediaStream[] {
   return (source.MediaStreams ?? []).filter((stream) => stream.Type === type);
 }
@@ -31,7 +48,7 @@ export async function planPlayback(
 ): Promise<PlaybackPlan> {
   const info = await client.playbackInfo(itemId, audioIndex, burnIndex);
   const source = info.MediaSources?.[0];
-  if (!source) throw new Error(`The server cannot play this (${info.ErrorCode ?? 'no media'})`);
+  if (!source) throw new CannotPlayError(info.ErrorCode ?? null);
 
   const audio = ofType(source, 'Audio');
   const chosen = audioIndex ?? source.DefaultAudioStreamIndex ?? audio[0]?.Index;
@@ -60,7 +77,7 @@ export async function planPlayback(
       audioTrackPosition: track < 0 ? null : track,
     };
   }
-  if (!source.TranscodingUrl) throw new Error('The server cannot convert this for the TV');
+  if (!source.TranscodingUrl) throw new CannotConvertError();
   return {
     ...shared,
     method: 'Transcode',
