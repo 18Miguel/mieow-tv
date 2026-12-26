@@ -3,3 +3,5 @@ packages:
 nodeLinker: hoisted
 overrides:
   react-native: npm:react-native-tvos@0.88.0-0
+patchedDependencies:
+  '@kromatv/react-native-tizen': patches/@kromatv__react-native-tizen.patch

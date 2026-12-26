@@ -11,6 +11,7 @@ const TOP = 40
 const HEIGHT = 84
 const RADIUS = HEIGHT / 2
 const NAV_BAR_BOTTOM = TOP + HEIGHT
+const NAV_BAR_MIDDLE = TOP + HEIGHT / 2
 
 interface Props {
   readonly current: MainScreen
@@ -56,4 +57,4 @@ const styles = StyleSheet.create({
   }
 })
 
-export { NAV_BAR_BOTTOM, NavBar }
+export { NAV_BAR_BOTTOM, NAV_BAR_MIDDLE, NavBar }

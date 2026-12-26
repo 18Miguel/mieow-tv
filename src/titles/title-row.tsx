@@ -2,28 +2,29 @@ import { memo } from 'react'
 
 import type { JellyfinClient } from '@/jellyfin/client.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
-import { useStrings } from '@/language/language-context.ts'
-import { CaptionedCard } from '@/titles/captioned-card.tsx'
-import { CARD_PICTURE, CARD_STEP } from '@/titles/card-size.ts'
-import { HeadedRow } from '@/titles/headed-row.tsx'
 import { ScrollingRow } from '@/ui/scrolling-row.tsx'
+
+import { CaptionedCard } from './captioned-card.tsx'
+import { CARD_PICTURE, CARD_STEP } from './card-size.ts'
+import { HeadedRow } from './headed-row.tsx'
 
 interface Props {
   readonly client: Pick<JellyfinClient, 'landscapeUrl'>
+  readonly heading: string
   readonly titles: readonly MediaItem[]
   readonly current: string | null
   readonly focused: string | null
 }
 
-const SimilarRow = memo(function SimilarRow({
+const TitleRow = memo(function TitleRow({
   client,
+  heading,
   titles,
   current,
   focused
 }: Props) {
-  const strings = useStrings()
   return (
-    <HeadedRow heading={strings.similarTitles} focused={focused !== null}>
+    <HeadedRow heading={heading} focused={focused !== null}>
       <ScrollingRow
         items={titles}
         step={CARD_STEP}
@@ -43,4 +44,4 @@ const SimilarRow = memo(function SimilarRow({
   )
 })
 
-export { SimilarRow }
+export { TitleRow }

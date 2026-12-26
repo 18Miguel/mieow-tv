@@ -15,8 +15,7 @@ import { theme } from './ui/theme.ts'
 function App() {
   const [fontLoaded, fontError] = useFonts({ [theme.font]: inter })
   const [language] = useState(tvLanguage)
-  const [stored, setStored] = useState(loadStored)
-  const { deviceId, session } = stored
+  const [{ deviceId, session }, setStored] = useState(loadStored)
   const client = useMemo(
     () =>
       session ? new JellyfinClient(session.server, deviceId, session) : null,

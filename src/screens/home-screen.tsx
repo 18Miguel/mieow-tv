@@ -1,8 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react'
 import { StyleSheet, View } from 'react-native'
 
-import type { Direction } from '@/focus/moves.ts'
-import { useHeldMoves } from '@/focus/use-held-moves.ts'
+import { ALONG_THE_ROW, useHeldMoves } from '@/focus/use-held-moves.ts'
 import { usePlaces } from '@/focus/use-places.ts'
 import { FocusedTitle } from '@/home/focused-title.tsx'
 import { ROWS_TOP } from '@/home/home-layout.ts'
@@ -32,7 +31,6 @@ import { theme } from '@/ui/theme.ts'
 import { useSettled } from '@/ui/use-settled.ts'
 
 const FOCUS_REST_MS = 300
-const ALONG_THE_ROW: readonly Direction[] = ['left', 'right']
 
 interface Props {
   readonly client: JellyfinClient

@@ -44,6 +44,11 @@ const english = {
   noMatches: 'Nothing matches these filters.',
   clearFilters: 'Clear filters',
 
+  searchFor: 'Search films and series',
+  films: 'Films',
+  series: 'Series',
+  nothingFound: (term: string) => `Nothing found for “${term}”.`,
+
   watch: 'Watch',
   resume: 'Resume',
   episodeCode: (season: number, episode: number) => `S${season} E${episode}`,
@@ -216,6 +221,11 @@ const portuguese: Strings = {
   favourites: 'Favoritos',
   noMatches: 'Nada corresponde a estes filtros.',
   clearFilters: 'Limpar filtros',
+
+  searchFor: 'Pesquisar filmes e séries',
+  films: 'Filmes',
+  series: 'Séries',
+  nothingFound: (term) => `Nada encontrado para “${term}”.`,
 
   watch: 'Ver',
   resume: 'Retomar',

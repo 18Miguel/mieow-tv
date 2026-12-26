@@ -10,7 +10,7 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 - A row can say where focus enters it the first time (`startsAt`). `usePlaces` tells which of its items focus would return to, which is how a list opens already scrolled to it.
 - Leave out what cannot be focused now, such as hidden buttons. Its place is kept for when it returns.
 - A menu opens with `useLayer` and passes the same name to `useFocus` as `layer`. It holds focus until it closes.
-- `useScreenStack` listens for Back: it closes the top layer, then the top screen. On a main screen neither is left, and `useMainFocus` takes over: from the content to the nav bar, then to Home, then the question before closing the app. A listener that has nothing to do returns `false`, so their order does not matter.
+- `useScreenStack` listens for Back: it closes the top layer, then the top screen. On a main screen neither is left, and `useMainFocus` takes over: from the content to the nav bar, then to Home, then the question before closing the app. Search has no nav bar, because its field takes that place, so `useSearchFocus` goes from the results to the field, then to the screen Search was opened from. A listener that has nothing to do returns `false`, so their order does not matter.
 - **Main screens share one entry in the stack**, and `switchScreen` changes which one it shows. Their places are kept together, so each screen's content group needs a name of its own.
 - **A main screen's group starts at its content**, and focus falls back to the nav bar while the content is empty, so a screen that failed to load never traps the viewer.
 - `usePressHandler` is for keys that do not move focus, such as Play/Pause. It hears every key, even under an open layer.
@@ -47,12 +47,20 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 
 - **Details is one column moved with `translateY`**, a row at a time (seasons, cast, similar titles), so the focus stays at one height. `row-scroll.ts` has the measures: a change to a row's or a button's height belongs there too. Only the rows near the focus are drawn.
 - **Home moves its rows the same way**, in a window below the focused title's details. Its rows are kept above the screen stack, so coming back shows the last ones while they are read again.
-- **A held key moves focus once unless the screen uses `useHeldMoves`**, which repeats the move on a timer. Home uses it along its rows and Library in every direction. It counts ticks, not time held: after a busy moment, a list should go on from where it is instead of leaping.
+- **A held key moves focus once unless the screen uses `useHeldMoves`**, which repeats the move on a timer. Home and Search use it along their rows and Library uses it in every direction. It counts ticks, not time held: after a busy moment, a list should go on from where it is instead of leaping.
 - **A library is read 100 titles at a time**, and the next page is asked for ten lines before the end. What was read is kept above the screen stack. After coming back, each page is read again once it is on screen, and all of them when the server's list has changed (`shelf.ts`).
 - **Changing how a library is sorted or filtered drops its shelf** and reads it again from the top. A page that arrives late for the earlier choice is thrown away (`withShelf`).
 - **Jellyfin 10.11 counts a series as unwatched only when none of its episodes has been watched** (`isPlayed` in `BaseItemRepository.cs`), so a series that was started is missing from that filter. Several genres mean any of them.
 - **Titles without a rating or a release date come first when that order is reversed**, because the server sorts missing values lowest.
 - **Lists keep one screen ready on each side** (`windowSize` in `scrolling-row.tsx`). The default keeps ten, and a long series would decode every episode's picture.
+
+## Typing
+
+- **While a `TextInput` has the keyboard, every key goes to it first**, and one it uses never reaches the app. It uses OK, Back, and Left and Right inside the text. Up and Down take the keyboard away from it and go on to the app, so focus moves as usual.
+- **The package tells nothing when the on-screen keyboard closes**, and keeps the caret in the field, where it takes the next Back for itself. `patches/` changes that: 0.2 seconds after the keyboard closes, a field that would lose the caret on submitting loses it, and `onEndEditing` says so. The wait lets the field take the key that closed the keyboard, or that key would reach the app too. Search leaves then if nothing was typed. A field with `submitBehavior="submit"`, such as the server's address, keeps the caret, and OK opens its keyboard again.
+- **Opening the keyboard takes the thread that draws**, so an animation at that moment is not seen. Search opens it when its field has finished taking the nav bar's place.
+- **Search opens the keyboard by itself only while its field is empty**, so coming back to results does not cover them. Leaving Search empties it, so an empty field also means that the viewer has just come from the nav bar.
+- **Jellyfin 10.11 puts the closest names first when it is given a `searchTerm`**, and ignores accents in names. Films and series are asked for apart, or many films would leave no room for series.
 
 ## Pictures
 
@@ -90,5 +98,6 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 ## Dependencies
 
 - Expo, React Native and the Tizen package move together. Before upgrading one, match all of them to the Tizen package's example app.
+- **`patches/` changes the Tizen package's own C++.** Upgrading the package means checking whether each change is still needed, and making it again with `pnpm patch`. The one for the on-screen keyboard is reported in [kromatv/react-native-tv#54](https://github.com/kromatv/react-native-tv/issues/54): once a release sends `keyboardDidHide`, Search can listen for it and the patch can go. The build after a change recompiles the engine.
 - pnpm overrides live in `pnpm-workspace.yaml`, the only place pnpm 11+ reads them. They keep one React Native in the app, the TV fork. `nodeLinker: hoisted` is there because Metro and Babel expect a flat `node_modules`.
 - The app id stays `org.mieow.tv`, so it installs beside the Litefin-based MiEOW app.

@@ -13,15 +13,16 @@ import { rememberSimilar } from '@/jellyfin/similar.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { NOTHING_READ } from '@/library/library-state.ts'
 import type { MainScreen } from '@/main/main-screens.ts'
+import { NOTHING_SEARCHED } from '@/search/search-state.ts'
 
 import { FilmDetailsScreen } from './film-details-screen.tsx'
 import { HomeScreen } from './home-screen.tsx'
 import { LibraryScreen } from './library-screen.tsx'
 import { PersonScreen } from './person-screen.tsx'
 import { PlayerScreen } from './player-screen.tsx'
+import { SearchScreen } from './search-screen.tsx'
 import { SeriesDetailsScreen } from './series-details-screen.tsx'
 import { SettingsScreen } from './settings-screen.tsx'
-import { UnbuiltScreen } from './unbuilt-screen.tsx'
 
 const SIMILAR_SHOWN = 20
 
@@ -59,6 +60,8 @@ function SignedInScreens({ client, onSignedOut }: Props) {
   const { versionOf, chooseVersion } = useVersions()
   const [homeCards, setHomeCards] = useState<HomeCards | null>(null)
   const [libraryState, setLibraryState] = useState(NOTHING_READ)
+  const [searchState, setSearchState] = useState(NOTHING_SEARCHED)
+  const [beforeSearch, setBeforeSearch] = useState<MainScreen>('home')
   const similarTo = useMemo(
     () => rememberSimilar(client, SIMILAR_SHOWN),
     [client]
@@ -76,7 +79,10 @@ function SignedInScreens({ client, onSignedOut }: Props) {
   const mainScreen = (current: MainScreen) => {
     const navigation = {
       current,
-      onSwitch: (name: MainScreen) => switchScreen({ kind: 'main', name })
+      onSwitch: (name: MainScreen) => {
+        if (name === 'search') setBeforeSearch(current)
+        switchScreen({ kind: 'main', name })
+      }
     }
     switch (current) {
       case 'home':
@@ -107,7 +113,17 @@ function SignedInScreens({ client, onSignedOut }: Props) {
           />
         )
       case 'search':
-        return <UnbuiltScreen navigation={navigation} />
+        return (
+          <SearchScreen
+            client={client}
+            openedFrom={beforeSearch}
+            state={searchState}
+            onChange={setSearchState}
+            onOpen={openTitle}
+            onPlay={play}
+            onLeave={() => switchScreen({ kind: 'main', name: beforeSearch })}
+          />
+        )
     }
   }
 

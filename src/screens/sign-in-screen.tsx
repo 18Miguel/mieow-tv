@@ -73,7 +73,7 @@ function SignInScreen({ deviceId, onSignedIn }: Props) {
       active = false
       clearTimeout(timer)
     }
-  }, [pending])
+  }, [pending, strings.codeExpired, onSignedIn])
 
   return (
     <View style={styles.page}>

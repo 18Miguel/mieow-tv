@@ -4,6 +4,7 @@ import type { Direction } from './moves.ts'
 import { useHeldKey } from './use-held-key.ts'
 
 const MOVE_EVERY_MS = 130
+const ALONG_THE_ROW: readonly Direction[] = ['left', 'right']
 
 function useHeldMoves(
   directions: readonly Direction[],
@@ -24,4 +25,4 @@ function useHeldMoves(
   }, [held])
 }
 
-export { useHeldMoves }
+export { ALONG_THE_ROW, useHeldMoves }

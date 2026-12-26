@@ -1,0 +1,75 @@
+diff --git a/runtime/host/src/views/TextInputKeys.cpp b/runtime/host/src/views/TextInputKeys.cpp
+index 2e78d14523707e63aa637c6147694cc0cb80ea11..21d5a0c0580052c9c32ba995c062b85c519ec435 100644
+--- a/runtime/host/src/views/TextInputKeys.cpp
++++ b/runtime/host/src/views/TextInputKeys.cpp
+@@ -10,6 +10,7 @@ namespace {
+ 
+ constexpr char32_t kPasswordDot = U'•';
+ constexpr std::size_t kKeyPressUnits = 2;
++constexpr double kBlurAfterPanelClosedSeconds = 0.2;
+ 
+ std::string_view keyName(const Ecore_Event_Key &key) {
+   return key.key != nullptr ? key.key : "";
+@@ -197,6 +198,21 @@ std::string TextInputView::imeSurrounding(int &cursor) const {
+ 
+ void TextInputView::imePanelHidden() {
+   panelClosed_ = true;
++  if (!focused_ || closing_ != nullptr || submitBehavior() != facebook::react::SubmitBehavior::BlurAndSubmit) return;
++  closing_ = ecore_timer_add(kBlurAfterPanelClosedSeconds, onPanelClosed, this);
++}
++
++Eina_Bool TextInputView::onPanelClosed(void *self) {
++  auto &view = *static_cast<TextInputView *>(self);
++  view.closing_ = nullptr;
++  auto *focus = view.keyboard();
++  if (view.panelClosed_ && focus != nullptr && !focus->ime().isPanelShown()) view.blur();
++  return ECORE_CALLBACK_CANCEL;
++}
++
++void TextInputView::stopClosing() {
++  if (closing_ != nullptr) ecore_timer_del(closing_);
++  closing_ = nullptr;
+ }
+ 
+ } // namespace rntizen
+diff --git a/runtime/host/src/views/TextInputView.cpp b/runtime/host/src/views/TextInputView.cpp
+index b295c4c12e67231579c7b29840dbeb2ad299f08e..d4b6e6ab4a25f0be914eb9659a31f6b0cd158c34 100644
+--- a/runtime/host/src/views/TextInputView.cpp
++++ b/runtime/host/src/views/TextInputView.cpp
+@@ -26,6 +26,7 @@ TextInputView::TextInputView(Evas *evas, Tag tag) : ComponentView(evas, tag), la
+ }
+ 
+ TextInputView::~TextInputView() {
++  stopClosing();
+   if (auto *focus = keyboard(); focus != nullptr && focused_) focus->blur(*this);
+ }
+ 
+@@ -123,6 +124,7 @@ void TextInputView::keyboardLost() {
+ }
+ 
+ void TextInputView::lostFocus() {
++  stopClosing();
+   focused_ = false;
+   buffer_.finishComposing();
+   emit("blur", folly::dynamic::object("target", tag()));
+diff --git a/runtime/host/src/views/TextInputView.h b/runtime/host/src/views/TextInputView.h
+index b1f746dc952115b7ec45ce6e341cf2f1c0d38521..5bf3b181acea997cf563ec7c86e120acbb4256fa 100644
+--- a/runtime/host/src/views/TextInputView.h
++++ b/runtime/host/src/views/TextInputView.h
+@@ -58,6 +58,8 @@ class TextInputView final : public ComponentView, public KeyboardClient {
+   bool leave();
+   void returnPressed();
+   void backPressed();
++  static Eina_Bool onPanelClosed(void *self);
++  void stopClosing();
+   void inputMethodDone();
+   void submit();
+   void setTextFromReact(const std::string &text);
+@@ -79,6 +81,7 @@ class TextInputView final : public ComponentView, public KeyboardClient {
+   int nativeEventCount_{0};
+   bool focused_{false};
+   bool panelClosed_{false};
++  Ecore_Timer *closing_{nullptr};
+   bool autoFocused_{false};
+ };
+ 

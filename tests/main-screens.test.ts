@@ -84,6 +84,13 @@ test('Back goes from content to the bar, then to Home, then asks', () => {
   assert.equal(stepBack('home', true), 'ask')
 })
 
+test('leaving Search returns to the screen it was opened from, with Search still focused', () => {
+  const inFilms = go(onHome, {}, 'right')
+  const back = { ...inFilms, ...onNavBar('search') }
+  assert.equal(focusedIn(onHome, back)?.item, 'search')
+  assert.equal(focusedIn(onHome, go(onHome, back, 'down'))?.item, 'b')
+})
+
 test('Back lands on the current screen in the bar, and keeps the place in the content', () => {
   const lookedAtSearch = go(onHome, {}, 'right', 'up', 'right', 'right', 'down')
   const back = { ...settle(onHome, lookedAtSearch), ...onNavBar('home') }

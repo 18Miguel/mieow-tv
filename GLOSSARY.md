@@ -29,7 +29,7 @@ A library in one arrangement: what the server is asked for, and what a shelf is 
 _Avoid_: Query, results
 
 **Nav bar**:
-The pill at the top of every main screen that switches between them.
+The pill at the top of the main screens that switches between them. In Search, the field takes its place.
 _Avoid_: Sidebar, menu, tab bar
 
 **Details**:

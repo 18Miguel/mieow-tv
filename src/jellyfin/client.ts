@@ -18,6 +18,7 @@ const SUBTITLES_TIMEOUT_MS = 120_000
 const NO_SUBTITLES = -1
 const LATEST_SHOWN = '30'
 const STARTED_SHOWN = '20'
+const FOUND_SHOWN = '30'
 const HOME_FIELDS = 'Overview,Genres'
 
 type WithBackdrop = Pick<
@@ -269,6 +270,18 @@ class JellyfinClient {
       sortOrder: 'Descending',
       limit: LATEST_SHOWN,
       fields: HOME_FIELDS
+    })
+  }
+
+  titlesMatching(
+    searchTerm: string,
+    holds: Library['holds']
+  ): Promise<readonly MediaItem[]> {
+    return this.items('/Items', {
+      searchTerm,
+      includeItemTypes: holds,
+      recursive: 'true',
+      limit: FOUND_SHOWN
     })
   }
 
