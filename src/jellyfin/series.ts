@@ -14,8 +14,37 @@ function isSeries({ Type }: Pick<MediaItem, 'Type'>): boolean {
   return Type === 'Series'
 }
 
+function isEpisode({ SeriesId }: Pick<MediaItem, 'SeriesId'>): boolean {
+  return SeriesId !== undefined
+}
+
 function isMissing({ LocationType }: Pick<MediaItem, 'LocationType'>): boolean {
   return LocationType === 'Virtual'
+}
+
+function seriesOf(episode: MediaItem): MediaItem | null {
+  const { SeriesId, SeriesName, Name } = episode
+  if (SeriesId === undefined) return null
+  return {
+    ...parentPictures(episode),
+    Id: SeriesId,
+    Name: SeriesName ?? Name,
+    Type: 'Series'
+  }
+}
+
+function parentPictures({
+  ParentBackdropItemId,
+  ParentBackdropImageTags,
+  ParentLogoItemId,
+  ParentLogoImageTag
+}: MediaItem): Partial<MediaItem> {
+  return {
+    ...(ParentBackdropItemId !== undefined && { ParentBackdropItemId }),
+    ...(ParentBackdropImageTags && { ParentBackdropImageTags }),
+    ...(ParentLogoItemId !== undefined && { ParentLogoItemId }),
+    ...(ParentLogoImageTag !== undefined && { ParentLogoImageTag })
+  }
 }
 
 async function seasonsOf(
@@ -98,8 +127,10 @@ export {
   type Season,
   type SeriesReader,
   episodeAfter,
+  isEpisode,
   isMissing,
   isSeries,
   seasonsOf,
+  seriesOf,
   videoToPlay
 }

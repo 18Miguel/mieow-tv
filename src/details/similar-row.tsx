@@ -3,11 +3,10 @@ import { memo } from 'react'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { useStrings } from '@/language/language-context.ts'
+import { CaptionedCard } from '@/titles/captioned-card.tsx'
+import { CARD_PICTURE, CARD_STEP } from '@/titles/card-size.ts'
+import { HeadedRow } from '@/titles/headed-row.tsx'
 import { ScrollingRow } from '@/ui/scrolling-row.tsx'
-
-import { CaptionedCard } from './captioned-card.tsx'
-import { CARD_PICTURE, CARD_STEP } from './card-size.ts'
-import { HeadedRow } from './headed-row.tsx'
 
 interface Props {
   readonly client: Pick<JellyfinClient, 'landscapeUrl'>

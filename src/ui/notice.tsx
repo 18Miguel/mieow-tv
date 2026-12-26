@@ -4,11 +4,12 @@ import { Chip } from './chip.tsx'
 
 interface Props {
   readonly text: string
+  readonly top?: number
 }
 
-function Notice({ text }: Props) {
+function Notice({ text, top = 60 }: Props) {
   return (
-    <View style={styles.notice}>
+    <View style={[styles.notice, { top }]}>
       <Chip text={text} />
     </View>
   )
@@ -17,7 +18,6 @@ function Notice({ text }: Props) {
 const styles = StyleSheet.create({
   notice: {
     position: 'absolute',
-    top: 60,
     right: 0,
     left: 0,
     alignItems: 'center'

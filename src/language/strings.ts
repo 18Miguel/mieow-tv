@@ -20,6 +20,8 @@ const english = {
   closeApp: 'Close',
   stay: 'Cancel',
 
+  continueWatching: 'Continue watching',
+  nextUp: 'Next up',
   latestFilms: 'Latest films',
   latestSeries: 'Latest series',
   noTitles: 'No films or series on this server yet.',
@@ -173,6 +175,8 @@ const portuguese: Strings = {
   closeApp: 'Fechar',
   stay: 'Cancelar',
 
+  continueWatching: 'Continuar a ver',
+  nextUp: 'A seguir',
   latestFilms: 'Filmes mais recentes',
   latestSeries: 'Séries mais recentes',
   noTitles: 'Ainda não há filmes nem séries neste servidor.',

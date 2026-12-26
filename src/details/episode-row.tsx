@@ -4,10 +4,10 @@ import type { JellyfinClient } from '@/jellyfin/client.ts'
 import { isMissing } from '@/jellyfin/series.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { useFormats, useStrings } from '@/language/language-context.ts'
+import { CaptionedCard } from '@/titles/captioned-card.tsx'
+import { CARD_PICTURE, CARD_STEP } from '@/titles/card-size.ts'
 import { ScrollingRow } from '@/ui/scrolling-row.tsx'
 
-import { CaptionedCard } from './captioned-card.tsx'
-import { CARD_PICTURE, CARD_STEP } from './card-size.ts'
 import { episodeCaption } from './episode-caption.ts'
 
 interface Props {

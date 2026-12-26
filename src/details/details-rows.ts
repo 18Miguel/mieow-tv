@@ -1,4 +1,5 @@
-import type { FocusGroup } from '@/focus/moves.ts'
+import type { FocusGroup, Places } from '@/focus/moves.ts'
+import { startingAt } from '@/focus/moves.ts'
 import { rowOf } from '@/focus/row-of.ts'
 import type { Season } from '@/jellyfin/series.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
@@ -50,6 +51,18 @@ function seasonColumn(
   }
 }
 
+function placesAtEpisode({
+  Id,
+  SeasonId
+}: Pick<MediaItem, 'Id' | 'SeasonId'>): Places {
+  if (SeasonId === undefined) return {}
+  return {
+    [DETAILS]: { key: SEASONS, index: 1 },
+    ...startingAt(SEASONS, SeasonId),
+    ...startingAt(SeasonId, Id)
+  }
+}
+
 function castRow(cast: Rows['cast']): FocusGroup {
   return { kind: 'row', name: CAST, children: cast.map(({ key }) => key) }
 }
@@ -89,6 +102,7 @@ export {
   castRow,
   detailsGroup,
   episodeRow,
+  placesAtEpisode,
   rowsBelow,
   seasonColumn,
   type Rows,

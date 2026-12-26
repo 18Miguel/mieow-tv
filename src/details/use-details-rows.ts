@@ -8,6 +8,7 @@ import type { JellyfinClient } from '@/jellyfin/client.ts'
 import type { Season } from '@/jellyfin/series.ts'
 import type { SimilarTo } from '@/jellyfin/similar.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
+import { LAST_SKELETON_ROW } from '@/titles/row-list.tsx'
 
 import { type CastCard, PORTRAIT_SIZE } from './cast-row.tsx'
 import {
@@ -23,7 +24,6 @@ import {
   rowsBelow,
   seasonColumn
 } from './details-rows.ts'
-import { LAST_SKELETON_ROW } from './row-list.tsx'
 import { useSimilar } from './use-similar.ts'
 
 const CAST_SHOWN = 20

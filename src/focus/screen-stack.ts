@@ -25,9 +25,10 @@ function startAt<Screen>(screen: Screen): ScreenStack<Screen> {
 
 function openScreen<Screen>(
   stack: ScreenStack<Screen>,
-  screen: Screen
+  screen: Screen,
+  places: Places = {}
 ): ScreenStack<Screen> {
-  return push(stack, newScreen(screen))
+  return push(stack, newScreen(screen, places))
 }
 
 function replaceScreen<Screen>(
@@ -113,10 +114,13 @@ function openLayers(stack: ScreenStack<unknown>): readonly Layer[] {
   return [...below, top]
 }
 
-function newScreen<Screen>(screen: Screen): OpenScreen<Screen> {
+function newScreen<Screen>(
+  screen: Screen,
+  places: Places = {}
+): OpenScreen<Screen> {
   return {
     screen,
-    layers: { below: [], top: { name: SCREEN_LAYER, places: {} } }
+    layers: { below: [], top: { name: SCREEN_LAYER, places } }
   }
 }
 

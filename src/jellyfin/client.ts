@@ -15,6 +15,16 @@ const TIMEOUT_MS = 15_000
 const SUBTITLES_TIMEOUT_MS = 120_000
 const NO_SUBTITLES = -1
 const LATEST_SHOWN = '30'
+const STARTED_SHOWN = '20'
+const HOME_FIELDS = 'Overview,Genres'
+
+type WithBackdrop = Pick<
+  MediaItem,
+  | 'Id'
+  | 'BackdropImageTags'
+  | 'ParentBackdropItemId'
+  | 'ParentBackdropImageTags'
+>
 
 type Method = 'GET' | 'POST' | 'DELETE'
 
@@ -177,6 +187,22 @@ class JellyfinClient {
     return Items
   }
 
+  continueWatching(): Promise<readonly MediaItem[]> {
+    return this.items('/UserItems/Resume', {
+      mediaTypes: 'Video',
+      limit: STARTED_SHOWN,
+      fields: HOME_FIELDS
+    })
+  }
+
+  nextEpisodes(): Promise<readonly MediaItem[]> {
+    return this.items('/Shows/NextUp', {
+      enableResumable: 'false',
+      limit: STARTED_SHOWN,
+      fields: HOME_FIELDS
+    })
+  }
+
   latestMovies(): Promise<readonly MediaItem[]> {
     return this.latest('Movie', 'DateCreated')
   }
@@ -194,7 +220,8 @@ class JellyfinClient {
       recursive: 'true',
       sortBy,
       sortOrder: 'Descending',
-      limit: LATEST_SHOWN
+      limit: LATEST_SHOWN,
+      fields: HOME_FIELDS
     })
   }
 
@@ -311,25 +338,38 @@ class JellyfinClient {
   }
 
   logoUrl(
-    { Id, ImageTags }: Pick<MediaItem, 'Id' | 'ImageTags'>,
+    {
+      Id,
+      ImageTags,
+      ParentLogoItemId,
+      ParentLogoImageTag
+    }: Pick<
+      MediaItem,
+      'Id' | 'ImageTags' | 'ParentLogoItemId' | 'ParentLogoImageTag'
+    >,
     height: number
   ): string | null {
     const tag = ImageTags?.Logo
-    if (!tag) return null
-    return this.imageUrl(Id, 'Logo', tag, height)
+    if (tag) return this.imageUrl(Id, 'Logo', tag, height)
+    if (!ParentLogoItemId || !ParentLogoImageTag) return null
+    return this.imageUrl(ParentLogoItemId, 'Logo', ParentLogoImageTag, height)
   }
 
-  backdropUrl(
-    item: Pick<MediaItem, 'Id' | 'BackdropImageTags'>,
-    height: number
-  ): string | null {
+  backdropUrl(item: WithBackdrop, height: number): string | null {
     const tag = item.BackdropImageTags?.[0]
-    if (!tag) return null
-    return this.imageUrl(item.Id, 'Backdrop/0', tag, height)
+    if (tag) return this.imageUrl(item.Id, 'Backdrop/0', tag, height)
+    const parentTag = item.ParentBackdropImageTags?.[0]
+    if (!item.ParentBackdropItemId || !parentTag) return null
+    return this.imageUrl(
+      item.ParentBackdropItemId,
+      'Backdrop/0',
+      parentTag,
+      height
+    )
   }
 
   landscapeUrl(
-    item: Pick<MediaItem, 'Id' | 'ImageTags' | 'BackdropImageTags'>,
+    item: WithBackdrop & Pick<MediaItem, 'ImageTags'>,
     height: number
   ): string | null {
     const tag = item.ImageTags?.Thumb

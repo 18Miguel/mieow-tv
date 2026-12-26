@@ -1,6 +1,7 @@
 import { canResume } from '@/jellyfin/progress.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import type { Strings } from '@/language/strings.ts'
+import { episodeCode } from '@/titles/episode-code.ts'
 
 type Playable = Pick<
   MediaItem,
@@ -13,10 +14,8 @@ type Wording = Pick<
 >
 
 function mainLabel(video: Playable, strings: Wording): string {
-  const { ParentIndexNumber: season, IndexNumber: episode } = video
-  if (season === undefined || episode === undefined)
-    return canResume(video) ? strings.resume : strings.watch
-  const code = strings.episodeCode(season, episode)
+  const code = episodeCode(video, strings)
+  if (code === null) return canResume(video) ? strings.resume : strings.watch
   return canResume(video)
     ? strings.resumeEpisode(code)
     : strings.watchEpisode(code)

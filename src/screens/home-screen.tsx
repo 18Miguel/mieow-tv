@@ -1,29 +1,45 @@
+import type { Dispatch, SetStateAction } from 'react'
 import { StyleSheet, View } from 'react-native'
 
-import { rowOf } from '@/focus/row-of.ts'
+import type { Direction } from '@/focus/moves.ts'
+import { useHeldMoves } from '@/focus/use-held-moves.ts'
 import { usePlaces } from '@/focus/use-places.ts'
-import { FILMS, SERIES, useLatestTitles } from '@/home/use-latest-titles.ts'
+import { FocusedTitle } from '@/home/focused-title.tsx'
+import { ROWS_TOP } from '@/home/home-layout.ts'
+import { HomeRowOfCards } from '@/home/home-row.tsx'
+import {
+  type HomeRow,
+  type HomeCards,
+  NO_CARDS,
+  homeGroup,
+  homeRow,
+  shownRows,
+  videoAt
+} from '@/home/home-rows.ts'
+import { useHomeRows } from '@/home/use-home-rows.ts'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { useStrings } from '@/language/language-context.ts'
-import { MainPage } from '@/main/main-page.tsx'
+import { MainFrame } from '@/main/main-frame.tsx'
 import { type MainNavigation, useMainFocus } from '@/main/use-main-focus.ts'
-import { posterItem } from '@/titles/poster-item.ts'
+import { BACKDROP_HEIGHT, Backdrop } from '@/titles/backdrop.tsx'
+import { RowList, RowListSkeleton } from '@/titles/row-list.tsx'
+import { ROW_HEIGHT } from '@/titles/row-scroll.ts'
+import { ScrollTrack } from '@/titles/scroll-track.tsx'
 import { usePlayTitle } from '@/titles/use-play-title.ts'
-import { Notice } from '@/ui/notice.tsx'
-import { POSTER_GAP, PosterRow } from '@/ui/poster-row.tsx'
-import { SkeletonRow } from '@/ui/skeleton-row.tsx'
-import { Bone, Skeleton } from '@/ui/skeleton.tsx'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
+import { useSettled } from '@/ui/use-settled.ts'
 
-const POSTER = { width: 200, height: 300 }
-const SKELETON_POSTERS = 8
+const FOCUS_REST_MS = 300
+const ALONG_THE_ROW: readonly Direction[] = ['left', 'right']
 
 interface Props {
   readonly client: JellyfinClient
   readonly navigation: MainNavigation
-  readonly onOpen: (title: MediaItem) => void
+  readonly cards: HomeCards | null
+  readonly onCards: Dispatch<SetStateAction<HomeCards | null>>
+  readonly onOpen: (video: MediaItem) => void
   readonly onPlay: (video: MediaItem) => void
   readonly onSignedOut: () => void
 }
@@ -31,98 +47,118 @@ interface Props {
 function HomeScreen({
   client,
   navigation,
+  cards: loaded,
+  onCards,
   onOpen,
   onPlay,
   onSignedOut
 }: Props) {
   const strings = useStrings()
-  const { titles, message, isLoading } = useLatestTitles(client, onSignedOut)
-  const { playTitle, problem } = usePlayTitle(client, onPlay)
-  const rows = [
-    { name: FILMS, heading: strings.latestFilms },
-    { name: SERIES, heading: strings.latestSeries }
-  ] as const
-  const titleIn = (group: string, index: number) =>
-    rows.flatMap(({ name }) => (name === group ? titles[name] : []))[index]
+  const { problem, notice } = useHomeRows({ client, onCards, onSignedOut })
+  const { playTitle, problem: playProblem } = usePlayTitle(client, onPlay)
+  const isLoading = loaded === null
+  const cards = loaded ?? NO_CARDS
+  const group = homeGroup(cards)
 
-  const { keptIn } = usePlaces()
-  const { focused, isFocused } = useMainFocus({
+  const { focused, isFocused, moveTo } = useMainFocus({
     navigation,
-    content: {
-      kind: 'column',
-      name: 'home-content',
-      children: rows.map(({ name }) => rowOf(name, titles[name]))
+    content: group,
+    onSelect: (chosen) => {
+      const video = videoAt(cards, chosen)
+      if (video) onOpen(video)
     },
-    onSelect: ({ group, index }) => onOpen(titleIn(group, index)!),
-    onPlay: ({ group, index }) => void playTitle(titleIn(group, index)!)
+    onPlay: (chosen) => {
+      const video = videoAt(cards, chosen)
+      if (video) void playTitle(video)
+    }
   })
+  useHeldMoves(ALONG_THE_ROW, moveTo)
 
-  const current = focused ? titleIn(focused.group, focused.index) : undefined
+  const { keptIn, focusedIn } = usePlaces()
+  const kept = focusedIn(group)
+  const video = useSettled(videoAt(cards, kept), FOCUS_REST_MS)
+  const rows = shownRows(cards)
+  const currentRow = Math.max(
+    0,
+    rows.findIndex((row) => row === kept?.group)
+  )
+  const headings: Readonly<Record<HomeRow, string>> = {
+    'continue-watching': strings.continueWatching,
+    'next-up': strings.nextUp,
+    'latest-films': strings.latestFilms,
+    'latest-series': strings.latestSeries
+  }
+  const isEmpty = !isLoading && rows.length === 0
+
   return (
-    <MainPage current={navigation.current} isFocused={isFocused}>
-      <View style={styles.page}>
-        {isLoading ? (
-          <Skeleton style={styles.heroSkeleton}>
-            <Bone width={620} height={54} />
-            <Bone width={90} height={24} />
-          </Skeleton>
-        ) : (
-          <>
-            <Text style={styles.title} numberOfLines={1}>
-              {current?.Name ?? 'MiEOW TV'}
-            </Text>
-            <Text style={styles.detail}>
-              {message || String(current?.ProductionYear ?? '')}
-            </Text>
-          </>
-        )}
-        {rows.map(
-          ({ name, heading }) =>
-            (isLoading || titles[name].length > 0) && (
-              <View key={name}>
-                <Text style={styles.heading}>{heading}</Text>
-                <View style={styles.row}>
-                  {isLoading ? (
-                    <SkeletonRow
-                      size={POSTER}
-                      gap={POSTER_GAP}
-                      count={SKELETON_POSTERS}
-                    />
-                  ) : (
-                    <PosterRow
-                      size={POSTER}
-                      posters={titles[name].map((title) =>
-                        posterItem(
-                          title,
-                          client.posterUrl(title, POSTER.height)
-                        )
-                      )}
-                      current={keptIn(rowOf(name, titles[name]))}
-                      isFocused={(id) => isFocused(name, id)}
-                    />
-                  )}
-                </View>
-              </View>
-            )
-        )}
-        {problem !== null && <Notice text={problem} />}
+    <MainFrame
+      current={navigation.current}
+      isFocused={isFocused}
+      notice={playProblem ?? (isEmpty ? null : notice)}
+    >
+      <Backdrop
+        url={video && client.backdropUrl(video, BACKDROP_HEIGHT)}
+        dimmed={false}
+      />
+      {video && <FocusedTitle client={client} video={video} />}
+      <View style={styles.rows}>
+        <ScrollTrack scrolledBy={currentRow * ROW_HEIGHT}>
+          {isLoading ? (
+            <RowListSkeleton />
+          ) : (
+            <RowList
+              current={currentRow}
+              rows={rows.map((row) => ({
+                name: row,
+                content: (
+                  <HomeRowOfCards
+                    client={client}
+                    heading={headings[row]}
+                    cards={cards[row]}
+                    current={keptIn(homeRow(row, cards))}
+                    focused={
+                      focused && isFocused(row, focused.item)
+                        ? focused.item
+                        : null
+                    }
+                  />
+                )
+              }))}
+            />
+          )}
+        </ScrollTrack>
       </View>
-    </MainPage>
+      {isEmpty && (
+        <View style={styles.message}>
+          <Text style={styles.messageText}>
+            {problem === null
+              ? strings.noTitles
+              : `${strings.titlesNotLoaded} ${problem}`}
+          </Text>
+        </View>
+      )}
+    </MainFrame>
   )
 }
 
 const styles = StyleSheet.create({
-  page: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    paddingHorizontal: 80,
-    paddingVertical: 50
+  rows: {
+    position: 'absolute',
+    top: ROWS_TOP,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    overflow: 'hidden'
   },
-  title: { color: theme.text, fontSize: 60, fontWeight: '700' },
-  heroSkeleton: { height: 107, marginBottom: 24, gap: 18, paddingTop: 8 },
-  detail: { color: theme.dim, fontSize: 28, marginBottom: 24 },
-  heading: { color: theme.text, fontSize: 30, marginBottom: 14 },
-  row: { height: POSTER.height + 24 }
+  message: {
+    position: 'absolute',
+    top: 0,
+    right: 80,
+    bottom: 0,
+    left: 80,
+    justifyContent: 'center'
+  },
+  messageText: { color: theme.text, fontSize: 32, textAlign: 'center' }
 })
 
 export { HomeScreen }

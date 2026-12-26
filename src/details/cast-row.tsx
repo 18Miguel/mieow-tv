@@ -3,12 +3,11 @@ import { StyleSheet, View } from 'react-native'
 
 import type { CastMember } from '@/jellyfin/cast.ts'
 import { useStrings } from '@/language/language-context.ts'
+import { HeadedRow } from '@/titles/headed-row.tsx'
 import { Portrait } from '@/ui/portrait.tsx'
 import { ScrollingRow } from '@/ui/scrolling-row.tsx'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
-
-import { HeadedRow } from './headed-row.tsx'
 
 const PORTRAIT_SIZE = 170
 const RING = 5

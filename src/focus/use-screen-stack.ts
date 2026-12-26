@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { BackHandler } from 'react-native'
 
+import type { Places } from './moves.ts'
 import {
   type ScreenStack,
   changeFrom,
@@ -33,8 +34,8 @@ function useScreenStack<Screen>(first: Screen) {
     screen,
     depth: stack.below.length,
     focusState: { stack, changeStack },
-    openScreen: (next: Screen) =>
-      changeFromHere((current) => openScreen(current, next)),
+    openScreen: (next: Screen, places?: Places) =>
+      changeFromHere((current) => openScreen(current, next, places)),
     replaceScreen: (next: Screen) =>
       changeFromHere((current) => replaceScreen(current, next)),
     switchScreen: (next: Screen) =>

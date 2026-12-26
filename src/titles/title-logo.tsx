@@ -7,9 +7,11 @@ import type { Size } from '@/size.ts'
 import { Bone, Skeleton } from '@/ui/skeleton.tsx'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
+import { useLasting } from '@/ui/use-lasting.ts'
 
 const LOGO = { width: 640, height: 140 }
 const BONE = { width: 460, height: 110 }
+const BONE_AFTER_MS = 300
 
 interface Props {
   readonly name: string
@@ -18,6 +20,7 @@ interface Props {
 
 function TitleLogo({ name, logoUrl }: Props) {
   const [picture, setPicture] = useState<Size | null>(null)
+  const isSlow = useLasting(picture === null, BONE_AFTER_MS)
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
 
   if (logoUrl === null || logoUrl === failedUrl)
@@ -30,7 +33,7 @@ function TitleLogo({ name, logoUrl }: Props) {
   const { width, height } = picture ? fitPicture(picture, LOGO) : LOGO
   return (
     <View style={styles.logo}>
-      {picture === null && (
+      {isSlow && (
         <Skeleton style={styles.bone}>
           <Bone {...BONE} />
         </Skeleton>

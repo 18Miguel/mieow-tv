@@ -47,4 +47,4 @@ function PosterRow({ size, posters, current, isFocused }: Props) {
 
 const styles = StyleSheet.create({ space: { marginRight: POSTER_GAP } })
 
-export { POSTER_GAP, PosterRow, type PosterItem }
+export { PosterRow, type PosterItem }

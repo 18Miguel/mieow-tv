@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native'
 
 import { useStrings } from '@/language/language-context.ts'
-import { MainPage } from '@/main/main-page.tsx'
+import { MainFrame } from '@/main/main-frame.tsx'
 import { NAV_BAR_BOTTOM } from '@/main/nav-bar.tsx'
 import { type MainNavigation, useMainFocus } from '@/main/use-main-focus.ts'
 import { Button } from '@/ui/button.tsx'
@@ -27,7 +27,7 @@ function SettingsScreen({ navigation, onSignOut }: Props) {
     }
   })
   return (
-    <MainPage current={navigation.current} isFocused={isFocused}>
+    <MainFrame current={navigation.current} isFocused={isFocused}>
       <View style={styles.content}>
         <Text style={styles.name}>{strings.mainScreens.settings}</Text>
         <View style={styles.button}>
@@ -37,7 +37,7 @@ function SettingsScreen({ navigation, onSignOut }: Props) {
           />
         </View>
       </View>
-    </MainPage>
+    </MainFrame>
   )
 }
 

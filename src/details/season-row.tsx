@@ -2,9 +2,9 @@ import { memo } from 'react'
 
 import type { JellyfinClient } from '@/jellyfin/client.ts'
 import type { Season } from '@/jellyfin/series.ts'
+import { HeadedRow } from '@/titles/headed-row.tsx'
 
 import { EpisodeRow } from './episode-row.tsx'
-import { HeadedRow } from './headed-row.tsx'
 
 interface Props {
   readonly client: Pick<JellyfinClient, 'posterUrl'>

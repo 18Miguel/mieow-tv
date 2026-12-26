@@ -1,12 +1,14 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 
+import { placesAtEpisode } from '@/details/details-rows.ts'
 import { useVersions } from '@/details/use-versions.ts'
 import { FocusProvider } from '@/focus/focus-context.ts'
 import { useScreenStack } from '@/focus/use-screen-stack.ts'
+import type { HomeCards } from '@/home/home-rows.ts'
 import type { CastPerson } from '@/jellyfin/cast.ts'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
 import type { UsedTracks } from '@/jellyfin/kept-tracks.ts'
-import { isSeries } from '@/jellyfin/series.ts'
+import { isSeries, seriesOf } from '@/jellyfin/series.ts'
 import { rememberSimilar } from '@/jellyfin/similar.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import type { MainScreen } from '@/main/main-screens.ts'
@@ -53,12 +55,18 @@ function SignedInScreens({ client, onSignedOut }: Props) {
     closeScreen
   } = useScreenStack<Screen>({ kind: 'main', name: 'home' })
   const { versionOf, chooseVersion } = useVersions()
+  const [homeCards, setHomeCards] = useState<HomeCards | null>(null)
   const similarTo = useMemo(
     () => rememberSimilar(client, SIMILAR_SHOWN),
     [client]
   )
   const play = (item: MediaItem) => openScreen({ kind: 'player', item })
   const openTitle = (title: MediaItem) => openScreen(detailsOf(title))
+  const openVideo = (video: MediaItem) => {
+    const series = seriesOf(video)
+    if (series) openScreen(detailsOf(series), placesAtEpisode(video))
+    else openTitle(video)
+  }
   const openPerson = (person: CastPerson) =>
     openScreen({ kind: 'person', person })
 
@@ -73,7 +81,9 @@ function SignedInScreens({ client, onSignedOut }: Props) {
           <HomeScreen
             client={client}
             navigation={navigation}
-            onOpen={openTitle}
+            cards={homeCards}
+            onCards={setHomeCards}
+            onOpen={openVideo}
             onPlay={play}
             onSignedOut={onSignedOut}
           />

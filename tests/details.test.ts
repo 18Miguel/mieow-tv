@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 
-import { factsAbout } from '@/details/facts.ts'
 import { saveFavourite } from '@/details/favourite.ts'
 import { JellyfinClient } from '@/jellyfin/client.ts'
 import { canResume, progressOf } from '@/jellyfin/progress.ts'
 import { formatsFor } from '@/language/formats.ts'
+import { factsAbout } from '@/titles/facts.ts'
 
 const realFetch = globalThis.fetch
 afterEach(() => {

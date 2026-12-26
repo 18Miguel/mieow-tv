@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native'
 
 import { useStrings } from '@/language/language-context.ts'
-import { MainPage } from '@/main/main-page.tsx'
+import { MainFrame } from '@/main/main-frame.tsx'
 import { type MainNavigation, useMainFocus } from '@/main/use-main-focus.ts'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
@@ -18,11 +18,11 @@ function UnbuiltScreen({ navigation }: Props) {
     content: { kind: 'column', name: `${current}-content`, children: [] }
   })
   return (
-    <MainPage current={current} isFocused={isFocused}>
+    <MainFrame current={current} isFocused={isFocused}>
       <View style={styles.content}>
         <Text style={styles.name}>{mainScreens[current]}</Text>
       </View>
-    </MainPage>
+    </MainFrame>
   )
 }
 

@@ -46,11 +46,16 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 ## Lists
 
 - **Details is one column moved with `translateY`**, a row at a time (seasons, cast, similar titles), so the focus stays at one height. `row-scroll.ts` has the measures: a change to a row's or a button's height belongs there too. Only the rows near the focus are drawn.
+- **Home moves its rows the same way**, in a window below the focused title's details. Its rows are kept above the screen stack, so coming back shows the last ones while they are read again.
+- **A held key moves focus once unless the screen uses `useHeldMoves`**, which repeats the move on a timer. Home uses it along its rows. It counts ticks, not time held: after a busy moment, a list should go on from where it is instead of leaping.
 - **Lists keep one screen ready on each side** (`windowSize` in `scrolling-row.tsx`). The default keeps ten, and a long series would decode every episode's picture.
 
 ## Pictures
 
 - **`expo-image` has no `contentPosition` here**: `contain` always centres. To line a logo up with the text, `title-logo.tsx` gives it the size `onLoad` reports.
+
+- **A new backdrop is drawn over the last one**, which goes only when the new one has faded in: on its own, a new `source` would leave the screen black until it is decoded. Home also waits for focus to rest before changing it.
+- **An episode has no backdrop or logo of its own.** Jellyfin names its series' ones in the `Parent…` fields, which `backdropUrl` and `logoUrl` fall back to.
 
 ## Saved progress
 

@@ -23,6 +23,11 @@ interface MediaItem {
   readonly PremiereDate?: string
   readonly LocationType?: string
   readonly SeriesId?: string
+  readonly SeriesName?: string
+  readonly ParentBackdropItemId?: string
+  readonly ParentBackdropImageTags?: readonly string[]
+  readonly ParentLogoItemId?: string
+  readonly ParentLogoImageTag?: string
   readonly SeasonId?: string
   readonly IndexNumber?: number
   readonly ParentIndexNumber?: number

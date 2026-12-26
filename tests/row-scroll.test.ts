@@ -6,7 +6,7 @@ import {
   isNearFocus,
   menuLeft,
   scrolledBy
-} from '@/details/row-scroll.ts'
+} from '@/titles/row-scroll.ts'
 
 const SCREEN = 1080
 const BUTTON_ROW_HEIGHT = 82

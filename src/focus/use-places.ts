@@ -1,5 +1,5 @@
 import { useFocusState } from './focus-context.ts'
-import { type FocusGroup, keptIn } from './moves.ts'
+import { type FocusGroup, focusedIn, keptIn } from './moves.ts'
 import { SCREEN_LAYER, placesIn } from './screen-stack.ts'
 
 function usePlaces() {
@@ -7,6 +7,7 @@ function usePlaces() {
   const places = placesIn(stack, SCREEN_LAYER)
   return {
     keptIn: (group: FocusGroup) => keptIn(group, places),
+    focusedIn: (group: FocusGroup) => focusedIn(group, places),
     lastIn: (groupName: string) => places[groupName]?.key ?? null
   }
 }
