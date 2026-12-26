@@ -5,7 +5,7 @@ import type { Segment } from '@/shared/jellyfin/segments.ts'
 import type { MediaItem } from '@/shared/jellyfin/types.ts'
 import { useStrings } from '@/shared/language/language-context.ts'
 
-import type { Offer } from './offer-button.tsx'
+import type { Offer } from './offer.ts'
 import { segmentToSkip, skipTarget } from './skip-segments.ts'
 
 const HIDE_AFTER_MS = 8000

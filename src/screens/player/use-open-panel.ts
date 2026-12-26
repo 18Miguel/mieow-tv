@@ -15,15 +15,15 @@ interface OpenPanel {
 }
 
 function useOpenPanel(
-  optionCounts: Readonly<Record<MenuName, number>>
+  menus: Readonly<Record<MenuName, { readonly options: readonly unknown[] }>>
 ): OpenPanel {
   const { stack } = useFocusState()
-  const openMenu = Object.entries(optionCounts).find(([name]) =>
+  const openMenu = Object.entries(menus).find(([name]) =>
     isLayerOpen(stack, name)
   )
   if (openMenu) {
-    const [, options] = openMenu
-    return { isOpen: true, controlsHeight: heightWithMenu(options) }
+    const [, { options }] = openMenu
+    return { isOpen: true, controlsHeight: heightWithMenu(options.length) }
   }
   if (isLayerOpen(stack, SUMMARY_LAYER))
     return { isOpen: true, controlsHeight: HEIGHT_WITH_CARD }

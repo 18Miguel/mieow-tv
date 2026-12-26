@@ -9,7 +9,6 @@ import { useStrings } from '@/shared/language/language-context.ts'
 import { Button, IconButton } from '@/shared/ui/button.tsx'
 import { DownHint } from '@/shared/ui/down-hint.tsx'
 import { OptionMenu } from '@/shared/ui/option-menu.tsx'
-import type { Option } from '@/shared/ui/option.ts'
 import { Text } from '@/shared/ui/text.tsx'
 import { theme } from '@/shared/ui/theme.ts'
 
@@ -26,7 +25,9 @@ import {
   SUMMARY_LAYER,
   TIMELINE
 } from './controls-layout.ts'
-import { type Offer, OfferButton } from './offer-button.tsx'
+import { OfferButton } from './offer-button.tsx'
+import type { Offer } from './offer.ts'
+import type { Choices, PlayerChoices } from './player-choices.ts'
 import { Slide } from './slide.tsx'
 import { Timeline } from './timeline.tsx'
 import { useScrub } from './use-scrub.ts'
@@ -55,17 +56,11 @@ const WITH_OFFER: FocusGroup = {
   children: [OFFER, ...WITHOUT_OFFER.children]
 }
 
-interface Choices {
-  readonly options: readonly Option[]
-  readonly current: string | null
-  readonly onChoose: (key: string) => void
-}
-
 interface Props {
   readonly title: string
   readonly seconds: number
   readonly duration: number | null
-  readonly choices: Readonly<Record<MenuName, Choices>>
+  readonly choices: PlayerChoices
   readonly trickplay: Trickplay | null
   readonly offer: Offer | null
   readonly statsShown: boolean

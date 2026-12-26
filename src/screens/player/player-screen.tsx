@@ -6,7 +6,7 @@ import { usePressHandler } from '@/shared/focus/use-press-handler.ts'
 import { castOf } from '@/shared/jellyfin/cast.ts'
 import type { JellyfinClient } from '@/shared/jellyfin/client.ts'
 import { type UsedTracks, usedTracks } from '@/shared/jellyfin/kept-tracks.ts'
-import { qualityFor, qualityKey } from '@/shared/jellyfin/quality.ts'
+import { qualityFor } from '@/shared/jellyfin/quality.ts'
 import { secondsFromTicks } from '@/shared/jellyfin/time.ts'
 import type { MediaItem } from '@/shared/jellyfin/types.ts'
 import { useFormats, useStrings } from '@/shared/language/language-context.ts'
@@ -20,13 +20,7 @@ import { useMessage } from '@/shared/ui/use-message.ts'
 
 import { badges } from './badges.ts'
 import { CAST_SHOWN, PORTRAIT_SIZE } from './cast-card.tsx'
-import {
-  AUDIO_TRACKS,
-  HEIGHT_WITH_CARD,
-  QUALITY,
-  SUBTITLES,
-  SUMMARY_LAYER
-} from './controls-layout.ts'
+import { HEIGHT_WITH_CARD, SUMMARY_LAYER } from './controls-layout.ts'
 import { ControlsShade } from './controls-shade.tsx'
 import { Controls } from './controls.tsx'
 import { JumpChip } from './jump-chip.tsx'
@@ -35,24 +29,19 @@ import { OfferButton } from './offer-button.tsx'
 import { PausedBadge } from './paused-badge.tsx'
 import { Picture } from './picture.tsx'
 import { FLASH_MS, PlayStateFlash } from './play-state-flash.tsx'
+import { playerChoices } from './player-choices.ts'
 import { type PlayerAction, playerActionFor } from './player-keys.ts'
-import { qualityOptions } from './quality-options.ts'
 import { SimilarAtEndCard } from './similar-at-end-card.tsx'
 import { type PlayState } from './state-disc.tsx'
 import { Stats } from './stats.tsx'
 import { SummaryCards } from './summary-cards.tsx'
-import { OFF, audioOptions, subtitleOptions } from './track-options.ts'
 import { useAwakeWhile } from './use-awake-while.ts'
 import { useControls } from './use-controls.ts'
-import { useEpisodeAfter } from './use-episode-after.ts'
 import { useFullItem } from './use-full-item.ts'
-import { useNextEpisode } from './use-next-episode.ts'
+import { useOffers } from './use-offers.ts'
 import { useOpenPanel } from './use-open-panel.ts'
 import { usePlayback } from './use-playback.ts'
-import { useSegments } from './use-segments.ts'
-import { useSimilarAtEnd } from './use-similar-at-end.ts'
 import { useSimilarTitles } from './use-similar-titles.ts'
-import { useSkip } from './use-skip.ts'
 import { useSubtitleText } from './use-subtitle-text.ts'
 import { useTrickplay } from './use-trickplay.ts'
 
@@ -122,44 +111,26 @@ function PlayerScreen({
   const duration = plan?.duration ?? secondsFromTicks(item.RunTimeTicks)
   const isLoadingLong = useLasting(loading, LOADING_SHOWN_AFTER_MS)
   const controls = useControls(playing)
-  const segments = useSegments(client, plan?.sourceId)
-  const next = useEpisodeAfter(client, item)
-  const { skip, forgetSkipped } = useSkip({
+  const { offer, similarAtEnd, forgetSkipped } = useOffers({
+    client,
     item,
-    hasNext: next !== null,
-    segments,
-    seconds,
-    duration,
-    controlsShown: controls.areShown,
-    onSeek: playback.seekTo
-  })
-  const playNext = () => {
-    if (!next || !plan) return
-    playback.countAsFinished()
-    onPlayNext(next, usedTracks(plan))
-  }
-  const similarAtEnd = useSimilarAtEnd({
-    item,
+    sourceId: plan?.sourceId,
     similar,
-    hasEnded,
-    controlsShown: controls.areShown,
-    onHideControls: controls.hide,
-    onClose
-  })
-  const nextEpisode = useNextEpisode({
-    hasNext: next !== null,
     playsNext,
-    segments,
     seconds,
     duration,
     playing,
     hasEnded,
     controlsShown: controls.areShown,
     onHideControls: controls.hide,
-    onPlayNext: playNext,
-    onEnd: similarAtEnd.settleEnd
+    onSeek: playback.seekTo,
+    onPlayNext: (next) => {
+      if (!plan) return
+      playback.countAsFinished()
+      onPlayNext(next, usedTracks(plan))
+    },
+    onClose
   })
-  const offer = similarAtEnd.isShown ? null : (nextEpisode ?? skip)
   useAwakeWhile(playing)
 
   const play = () => {
@@ -212,37 +183,8 @@ function PlayerScreen({
     if (action) actions[action]()
   })
 
-  const choices = {
-    [AUDIO_TRACKS]: {
-      options: audioOptions(plan?.audio ?? [], strings),
-      current: plan?.audioIndex === undefined ? null : String(plan.audioIndex),
-      onChoose: (key: string) => playback.chooseAudio(Number(key))
-    },
-    [SUBTITLES]: {
-      options: subtitleOptions(plan?.subtitles ?? [], strings),
-      current: plan?.subtitle ? String(plan.subtitle.Index) : OFF,
-      onChoose: (key: string) =>
-        playback.chooseSubtitle(
-          plan?.subtitles.find(({ Index }) => String(Index) === key) ?? null
-        )
-    },
-    [QUALITY]: {
-      options: qualityOptions(
-        plan?.pictureSize ?? null,
-        plan?.file.bitrate,
-        strings,
-        formats
-      ),
-      current: qualityKey(plan?.quality ?? null),
-      onChoose: (key: string) => playback.chooseQuality(qualityFor(key))
-    }
-  }
-
-  const { isOpen: isPanelOpen, controlsHeight } = useOpenPanel({
-    [AUDIO_TRACKS]: choices[AUDIO_TRACKS].options.length,
-    [SUBTITLES]: choices[SUBTITLES].options.length,
-    [QUALITY]: choices[QUALITY].options.length
-  })
+  const choices = playerChoices(plan, playback, strings, formats)
+  const { isOpen: isPanelOpen, controlsHeight } = useOpenPanel(choices)
 
   return (
     <View style={styles.page}>

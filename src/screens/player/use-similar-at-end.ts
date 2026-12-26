@@ -51,4 +51,4 @@ function useSimilarAtEnd({
   }
 }
 
-export { useSimilarAtEnd }
+export { useSimilarAtEnd, type SimilarAtEnd }

@@ -12,7 +12,7 @@ import {
   nextEpisodeLabel,
   nextStage
 } from './next-episode-stage.ts'
-import type { Offer } from './offer-button.tsx'
+import type { Offer } from './offer.ts'
 import { useCountdown } from './use-countdown.ts'
 
 const COUNTDOWN_SECONDS = 10

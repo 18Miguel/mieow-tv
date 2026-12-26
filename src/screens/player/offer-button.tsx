@@ -4,11 +4,6 @@ import { Button } from '@/shared/ui/button.tsx'
 
 import { CONTROLS_GAP, CONTROLS_HEIGHT } from './controls-layout.ts'
 
-interface Offer {
-  readonly label: string
-  readonly press: () => void
-}
-
 interface Props {
   readonly label: string
   readonly focused: boolean
@@ -31,4 +26,4 @@ const styles = StyleSheet.create({
   }
 })
 
-export { OfferButton, type Offer }
+export { OfferButton }
