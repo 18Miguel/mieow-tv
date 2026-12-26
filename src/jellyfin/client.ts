@@ -1,5 +1,11 @@
 import { DEVICE_PROFILE } from './device-profile.ts'
-import type { MediaItem, PlaybackInfo, QuickConnect, Session } from './types.ts'
+import type {
+  MediaItem,
+  PlaybackInfo,
+  QuickConnect,
+  Session,
+  TranscodingInfo
+} from './types.ts'
 
 const VERSION = '0.1.0'
 const TIMEOUT_MS = 15_000
@@ -188,6 +194,17 @@ export class JellyfinClient {
           SubtitleStreamIndex: tracks.burnIndex ?? NO_SUBTITLES
         })
       }
+    )
+  }
+
+  async transcoding(): Promise<TranscodingInfo | null> {
+    const query = new URLSearchParams({ deviceId: this.deviceId })
+    const sessions = await this.#json<
+      readonly { readonly TranscodingInfo?: TranscodingInfo | null }[]
+    >('GET', `/Sessions?${query.toString()}`)
+    return (
+      sessions.find(({ TranscodingInfo: info }) => info)?.TranscodingInfo ??
+      null
     )
   }
 

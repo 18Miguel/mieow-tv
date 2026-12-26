@@ -8,6 +8,7 @@ export interface Session {
 export interface MediaItem {
   readonly Id: string
   readonly Name: string
+  readonly Overview?: string
   readonly ProductionYear?: number
   readonly RunTimeTicks?: number
   readonly ImageTags?: { readonly Primary?: string }
@@ -35,11 +36,21 @@ export interface MediaStream {
   readonly IsTextSubtitleStream?: boolean
   readonly Width?: number
   readonly Height?: number
+  readonly Profile?: string
+  readonly BitRate?: number
+  readonly BitDepth?: number
+  readonly ReferenceFrameRate?: number
+  readonly VideoRangeType?: string
+  readonly Channels?: number
+  readonly ChannelLayout?: string
+  readonly SampleRate?: number
 }
 
 export interface MediaSource {
   readonly Id: string
   readonly Container?: string
+  readonly Size?: number
+  readonly Bitrate?: number
   readonly SupportsDirectPlay?: boolean
   readonly TranscodingUrl?: string
   readonly DefaultAudioStreamIndex?: number
@@ -51,6 +62,14 @@ export interface PlaybackInfo {
   readonly PlaySessionId?: string
   readonly ErrorCode?: string
   readonly MediaSources?: readonly MediaSource[]
+}
+
+export interface TranscodingInfo {
+  readonly VideoCodec?: string
+  readonly AudioCodec?: string
+  readonly Width?: number
+  readonly Height?: number
+  readonly Bitrate?: number
 }
 
 export interface QuickConnect {

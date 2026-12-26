@@ -7,6 +7,7 @@ import type { MediaItem } from '@/jellyfin/types.ts'
 import { useStrings } from '@/language/language-context.ts'
 import { ControlsShade } from '@/player/controls-shade.tsx'
 import { CONTROLS_HEIGHT, Controls } from '@/player/controls.tsx'
+import { InfoPanel } from '@/player/info-panel.tsx'
 import { JumpChip } from '@/player/jump-chip.tsx'
 import { addJump } from '@/player/jumps.ts'
 import { Picture } from '@/player/picture.tsx'
@@ -14,6 +15,7 @@ import { type PlayerAction, playerActionFor } from '@/player/player-keys.ts'
 import { OFF, audioOptions, subtitleOptions } from '@/player/track-options.ts'
 import { useAwakeWhile } from '@/player/use-awake-while.ts'
 import { useControls } from '@/player/use-controls.ts'
+import { useDescription } from '@/player/use-description.ts'
 import { usePlayback } from '@/player/use-playback.ts'
 import { useSubtitleText } from '@/player/use-subtitle-text.ts'
 import { useTrickplay } from '@/player/use-trickplay.ts'
@@ -50,6 +52,8 @@ export function PlayerScreen({ client, item, onClose }: Props) {
     showProblem
   )
   const trickplay = useTrickplay(client, item.Id, plan?.sourceId)
+  const description = useDescription(client, item.Id)
+  const duration = secondsFromTicks(item.RunTimeTicks)
   const isLoadingLong = useLasting(loading, LOADING_SHOWN_AFTER_MS)
   const controls = useControls(playing)
   useAwakeWhile(playing)
@@ -109,10 +113,20 @@ export function PlayerScreen({ client, item, onClose }: Props) {
         <Controls
           title={item.Name}
           seconds={seconds}
-          duration={secondsFromTicks(item.RunTimeTicks)}
+          duration={duration}
           audio={audio}
           subtitles={subtitles}
           trickplay={trickplay}
+          infoPanel={
+            <InfoPanel
+              client={client}
+              player={player}
+              plan={plan}
+              description={description}
+              seconds={seconds}
+              duration={duration}
+            />
+          }
           onTogglePlay={togglePlay}
           onSeek={playback.seekTo}
           onHide={controls.hide}

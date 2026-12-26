@@ -29,3 +29,15 @@ test('a length is rounded to the nearest minute', () => {
   assert.equal(withPlainSpaces(portuguese.duration(3599)), '1 h')
   assert.equal(withPlainSpaces(portuguese.duration(10)), '0 min')
 })
+
+test('a file size is in gigabytes, or megabytes when it is small', () => {
+  assert.equal(english.fileSize(24_360_000_000), '24.4 GB')
+  assert.equal(portuguese.fileSize(24_360_000_000), '24,4 GB')
+  assert.equal(english.fileSize(734_000_000), '734 MB')
+})
+
+test('a bitrate is in megabits, or kilobits when it is small', () => {
+  assert.equal(english.bitrate(25_430_000), '25.4 Mbps')
+  assert.equal(portuguese.bitrate(25_430_000), '25,4 Mbps')
+  assert.equal(english.bitrate(640_000), '640 kbps')
+})

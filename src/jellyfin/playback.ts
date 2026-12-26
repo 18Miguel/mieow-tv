@@ -3,6 +3,12 @@ import type { Size } from '@/size.ts'
 import type { JellyfinClient } from './client.ts'
 import type { MediaSource, MediaStream } from './types.ts'
 
+export interface FileFacts {
+  readonly container: string | undefined
+  readonly bytes: number | undefined
+  readonly bitrate: number | undefined
+}
+
 export interface PlaybackPlan {
   readonly url: string
   readonly method: 'DirectPlay' | 'Transcode'
@@ -14,7 +20,12 @@ export interface PlaybackPlan {
   readonly subtitle: MediaStream | null
   readonly audioTrackPosition: number | null
   readonly pictureSize: Size | null
+  readonly file: FileFacts
+  readonly video: MediaStream | null
+  readonly conversionReasons: readonly string[]
 }
+
+const PICTURE_SUBTITLES_REASON = 'SubtitleCodecNotSupported'
 
 export interface TrackChoice {
   readonly sourceId: string
@@ -43,8 +54,7 @@ function ofType(source: MediaSource, type: string): MediaStream[] {
   return (source.MediaStreams ?? []).filter((stream) => stream.Type === type)
 }
 
-function pictureSize(source: MediaSource): Size | null {
-  const video = ofType(source, 'Video')[0]
+function pictureSize(video: MediaStream | null): Size | null {
   return video?.Width && video.Height
     ? { width: video.Width, height: video.Height }
     : null
@@ -69,6 +79,17 @@ function defaultSubtitle(source: MediaSource): MediaStream | null {
   )
 }
 
+function conversionReasons(
+  transcodingUrl: string,
+  subtitle: MediaStream | null
+): readonly string[] {
+  const [, reasons] = /[?&]TranscodeReasons=([^&]+)/.exec(transcodingUrl) ?? []
+  const fromServer = reasons?.split(',') ?? []
+  return isPicture(subtitle)
+    ? [...new Set([...fromServer, PICTURE_SUBTITLES_REASON])]
+    : fromServer
+}
+
 function streamTracks({ sourceId, audioIndex, subtitle }: TrackChoice) {
   return {
     sourceId,
@@ -90,6 +111,7 @@ export async function planPlayback(
   const audioIndex =
     choice?.audioIndex ?? source.DefaultAudioStreamIndex ?? audio[0]?.Index
   const subtitle = choice ? choice.subtitle : defaultSubtitle(source)
+  const video = ofType(source, 'Video')[0] ?? null
   const shared = {
     sourceId: source.Id,
     playSessionId: info.PlaySessionId,
@@ -97,7 +119,13 @@ export async function planPlayback(
     subtitles: ofType(source, 'Subtitle'),
     audioIndex,
     subtitle,
-    pictureSize: pictureSize(source)
+    pictureSize: pictureSize(video),
+    file: {
+      container: source.Container,
+      bytes: source.Size,
+      bitrate: source.Bitrate
+    },
+    video
   }
 
   if (source.SupportsDirectPlay && !isPicture(subtitle)) {
@@ -113,7 +141,8 @@ export async function planPlayback(
       ...shared,
       method: 'DirectPlay',
       url: `${client.server}/Videos/${itemId}/stream?${query.toString()}`,
-      audioTrackPosition: track < 0 ? null : track
+      audioTrackPosition: track < 0 ? null : track,
+      conversionReasons: []
     }
   }
   if (!source.TranscodingUrl) throw new CannotConvertError()
@@ -121,6 +150,7 @@ export async function planPlayback(
     ...shared,
     method: 'Transcode',
     url: client.server + source.TranscodingUrl,
-    audioTrackPosition: null
+    audioTrackPosition: null,
+    conversionReasons: conversionReasons(source.TranscodingUrl, subtitle)
   }
 }

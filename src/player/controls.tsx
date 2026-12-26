@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import { type FocusGroup, startingAt } from '@/focus/moves.ts'
@@ -51,6 +52,7 @@ interface Props {
   readonly audio: Tracks
   readonly subtitles: Tracks
   readonly trickplay: Trickplay | null
+  readonly infoPanel: ReactNode
   readonly onTogglePlay: () => void
   readonly onSeek: (seconds: number) => void
   readonly onHide: () => void
@@ -63,6 +65,7 @@ export function Controls({
   audio,
   subtitles,
   trickplay,
+  infoPanel,
   onTogglePlay,
   onSeek,
   onHide
@@ -70,10 +73,12 @@ export function Controls({
   const strings = useStrings()
   const audioMenu = useTrackMenu(AUDIO_TRACKS, audio)
   const subtitlesMenu = useTrackMenu(SUBTITLES, subtitles)
+  const infoLayer = useLayer(INFO)
   const presses: Readonly<Partial<Record<string, () => void>>> = {
     [TIMELINE]: onTogglePlay,
     [AUDIO_TRACKS]: audioMenu.open,
-    [SUBTITLES]: subtitlesMenu.open
+    [SUBTITLES]: subtitlesMenu.open,
+    [INFO]: () => infoLayer.open()
   }
   const { isFocused, moveTo } = useFocus({
     group: GROUP,
@@ -113,6 +118,7 @@ export function Controls({
           trickplay={trickplay}
         />
         <View style={styles.buttons}>
+          {infoLayer.isOpen && infoPanel}
           <View>
             {audioMenu.menu}
             <Button

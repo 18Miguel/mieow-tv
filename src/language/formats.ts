@@ -4,6 +4,8 @@ export interface Formats {
   readonly date: (date: Date) => string
   readonly number: (value: number) => string
   readonly duration: (seconds: number) => string
+  readonly fileSize: (bytes: number) => string
+  readonly bitrate: (bitsPerSecond: number) => string
 }
 
 export function formatsFor(language: Language): Formats {
@@ -13,6 +15,13 @@ export function formatsFor(language: Language): Formats {
     year: 'numeric'
   })
   const numbers = new Intl.NumberFormat(language)
+  const oneDecimal = new Intl.NumberFormat(language, {
+    maximumFractionDigits: 1
+  })
+  const scaled = (value: number, large: string, small: string, limit: number) =>
+    value >= limit
+      ? `${oneDecimal.format(value / limit)} ${large}`
+      : `${numbers.format(Math.round((value / limit) * 1000))} ${small}`
   const unit = (name: 'hour' | 'minute') =>
     new Intl.NumberFormat(language, {
       style: 'unit',
@@ -25,6 +34,9 @@ export function formatsFor(language: Language): Formats {
   return {
     date: (date) => dates.format(date),
     number: (value) => numbers.format(value),
+    fileSize: (bytes) => scaled(bytes, 'GB', 'MB', 1_000_000_000),
+    bitrate: (bitsPerSecond) =>
+      scaled(bitsPerSecond, 'Mbps', 'kbps', 1_000_000),
     duration: (seconds) => {
       const total = Math.round(seconds / 60)
       const h = Math.floor(total / 60)

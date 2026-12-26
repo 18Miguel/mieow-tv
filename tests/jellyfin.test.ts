@@ -185,6 +185,71 @@ test('the plan carries the size of the picture when the server knows it', async 
   assert.equal(unknown.pictureSize, null)
 })
 
+test('the plan carries what the server knows about the file', async () => {
+  answer({
+    MediaSources: [
+      { ...source, Container: 'mkv', Size: 5_000, Bitrate: 800, Path: '/films' }
+    ]
+  })
+  const known = await planPlayback(client, 'i')
+  assert.deepEqual(known.file, { container: 'mkv', bytes: 5_000, bitrate: 800 })
+  assert.deepEqual(known.video, streams[0])
+  assert.deepEqual(known.conversionReasons, [])
+  answer({ MediaSources: [{ Id: 'm', SupportsDirectPlay: true }] })
+  const unknown = await planPlayback(client, 'i')
+  assert.deepEqual(unknown.file, {
+    container: undefined,
+    bytes: undefined,
+    bitrate: undefined
+  })
+  assert.equal(unknown.video, null)
+})
+
+const convertedBecause = (reasons: string) => ({
+  ...converted,
+  TranscodingUrl: `/videos/i/master.m3u8?ApiKey=tok${reasons}`
+})
+
+test('a converted video carries the reasons the server gave', async () => {
+  const reasonsFor = async (reasons: string) => {
+    answer({ MediaSources: [convertedBecause(reasons)] })
+    return (await planPlayback(client, 'i')).conversionReasons
+  }
+  assert.deepEqual(
+    await reasonsFor(
+      '&TranscodeReasons=ContainerNotSupported,AudioCodecNotSupported'
+    ),
+    ['ContainerNotSupported', 'AudioCodecNotSupported']
+  )
+  assert.deepEqual(
+    await reasonsFor('&TranscodeReasons=VideoCodecNotSupported&x=1'),
+    ['VideoCodecNotSupported']
+  )
+  assert.deepEqual(await reasonsFor(''), [])
+})
+
+test('picture subtitles are a reason to convert even when the server names none', async () => {
+  const reasonsFor = async (reasons: string) => {
+    answer({ MediaSources: [convertedBecause(reasons)] })
+    const choice = { sourceId: 'm', audioIndex: 1, subtitle: picture }
+    return (await planPlayback(client, 'i', choice)).conversionReasons
+  }
+  assert.deepEqual(await reasonsFor(''), ['SubtitleCodecNotSupported'])
+  assert.deepEqual(
+    await reasonsFor('&TranscodeReasons=SubtitleCodecNotSupported'),
+    ['SubtitleCodecNotSupported']
+  )
+})
+
+test('what is being sent comes from the session of this TV', async () => {
+  const sent = { VideoCodec: 'hevc', Width: 1920, Height: 800, Bitrate: 8_000 }
+  const calls = answer([{ Id: 's1' }, { Id: 's2', TranscodingInfo: sent }])
+  assert.deepEqual(await client.transcoding(), sent)
+  assert.equal(calls[0]?.url, 'http://tv/Sessions?deviceId=dev1')
+  answer([{ Id: 's1', TranscodingInfo: null }])
+  assert.equal(await client.transcoding(), null)
+})
+
 test('only Dolby Vision without a fallback is refused, whatever the codec', async () => {
   const calls = answer({
     MediaSources: [{ Id: 'm', SupportsDirectPlay: true }]
