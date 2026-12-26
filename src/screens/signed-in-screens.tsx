@@ -5,6 +5,7 @@ import { FocusProvider } from '@/focus/focus-context.ts'
 import { useScreenStack } from '@/focus/use-screen-stack.ts'
 import type { CastPerson } from '@/jellyfin/cast.ts'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
+import type { UsedTracks } from '@/jellyfin/kept-tracks.ts'
 import { isSeries } from '@/jellyfin/series.ts'
 import { rememberSimilar } from '@/jellyfin/similar.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
@@ -22,7 +23,11 @@ type Screen =
   | { readonly kind: 'film'; readonly title: MediaItem }
   | { readonly kind: 'series'; readonly title: MediaItem }
   | { readonly kind: 'person'; readonly person: CastPerson }
-  | { readonly kind: 'player'; readonly item: MediaItem }
+  | {
+      readonly kind: 'player'
+      readonly item: MediaItem
+      readonly tracksToKeep?: UsedTracks
+    }
 
 const detailsOf = (title: MediaItem): Screen => ({
   kind: isSeries(title) ? 'series' : 'film',
@@ -110,6 +115,10 @@ function SignedInScreens({ client, onSignedOut }: Props) {
               replaceScreen(
                 isSeries(item) ? detailsOf(item) : { kind: 'player', item }
               )
+            }
+            tracksToKeep={screen.tracksToKeep}
+            onPlayNext={(item, tracksToKeep) =>
+              replaceScreen({ kind: 'player', item, tracksToKeep })
             }
             onClose={closeScreen}
           />

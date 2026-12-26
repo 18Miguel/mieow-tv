@@ -10,7 +10,12 @@ const adverts: Segment = { kind: 'adverts', start: 600, end: 630 }
 const moreAdverts: Segment = { kind: 'adverts', start: 1200, end: 1230 }
 const credits: Segment = { kind: 'credits', start: 2400, end: 2500 }
 
-const episode = { duration: 2700, isFilm: false, skipped: null }
+const episode = {
+  duration: 2700,
+  isFilm: false,
+  hasNext: false,
+  skipped: null
+}
 const film = { ...episode, isFilm: true }
 
 test('a segment can be skipped from its start until its end', () => {
@@ -56,11 +61,23 @@ test('the credits of a film can be skipped only when something follows them', ()
   assert.equal(at(null), null)
 })
 
-test('the credits of an episode can be skipped even when they end it', () => {
+test('the credits that end the last episode can be skipped', () => {
   assert.equal(
     segmentToSkip([credits], { ...episode, duration: 2500, seconds: 2450 }),
     credits
   )
+})
+
+test('the credits of an episode with another one after it can be skipped only when something follows them', () => {
+  const at = (duration: number) =>
+    segmentToSkip([credits], {
+      ...episode,
+      hasNext: true,
+      duration,
+      seconds: 2450
+    })
+  assert.equal(at(2700), credits)
+  assert.equal(at(2502), null)
 })
 
 test('a skip that lands before the end of the segment does not offer it again', () => {

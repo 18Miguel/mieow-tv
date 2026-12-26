@@ -1,23 +1,26 @@
 import type { Segment } from '@/jellyfin/segments.ts'
 
-const END_OF_VIDEO_TOLERANCE_SECONDS = 2
+import { closingCredits, reaches } from './closing-credits.ts'
 
 interface Moment {
   readonly seconds: number
   readonly duration: number | null
   readonly isFilm: boolean
+  readonly hasNext: boolean
   readonly skipped: Segment | null
 }
 
 function segmentToSkip(
   segments: readonly Segment[],
-  { seconds, duration, isFilm, skipped }: Moment
+  { seconds, duration, isFilm, hasNext, skipped }: Moment
 ): Segment | null {
   const reached = skipped && isPlaying(skipped, seconds) ? skipped.end : seconds
+  const beforeNext = hasNext ? closingCredits(segments, duration) : null
   const skippable = segments.filter(
     (segment) =>
       isPlaying(segment, reached) &&
-      !(isFilm && isClosingCredits(segment, duration))
+      segment !== beforeNext &&
+      !(isFilm && endsFilm(segment, duration))
   )
   return skippable.at(-1) ?? null
 }
@@ -33,12 +36,9 @@ function isPlaying({ start, end }: Segment, seconds: number): boolean {
   return start <= seconds && seconds < end
 }
 
-function isClosingCredits(
-  { kind, end }: Segment,
-  duration: number | null
-): boolean {
+function endsFilm({ kind, end }: Segment, duration: number | null): boolean {
   if (kind !== 'credits') return false
-  return duration === null || duration - end <= END_OF_VIDEO_TOLERANCE_SECONDS
+  return duration === null || reaches(end, duration)
 }
 
 export { segmentToSkip, skipTarget }

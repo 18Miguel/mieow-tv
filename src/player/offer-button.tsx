@@ -1,26 +1,23 @@
 import { StyleSheet, View } from 'react-native'
 
-import type { SegmentKind } from '@/jellyfin/segments.ts'
-import { useStrings } from '@/language/language-context.ts'
 import { Button } from '@/ui/button.tsx'
 
 import { CONTROLS_GAP, CONTROLS_HEIGHT } from './controls-layout.ts'
 
+interface Offer {
+  readonly label: string
+  readonly press: () => void
+}
+
 interface Props {
-  readonly kind: SegmentKind
+  readonly label: string
   readonly focused: boolean
 }
 
-function SkipButton({ kind, focused }: Props) {
-  const strings = useStrings()
+function OfferButton({ label, focused }: Props) {
   return (
     <View style={styles.place}>
-      <Button
-        look="alone"
-        icon="skip"
-        label={strings.skip[kind]}
-        focused={focused}
-      />
+      <Button look="alone" icon="skip" label={label} focused={focused} />
     </View>
   )
 }
@@ -34,4 +31,4 @@ const styles = StyleSheet.create({
   }
 })
 
-export { SkipButton }
+export { OfferButton, type Offer }

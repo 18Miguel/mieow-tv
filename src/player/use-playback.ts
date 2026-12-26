@@ -2,6 +2,7 @@ import { type VideoPlayer, createVideoPlayer } from 'expo-video'
 import { useEffect, useRef, useState } from 'react'
 
 import { type JellyfinClient, NO_SUBTITLES } from '@/jellyfin/client.ts'
+import { type UsedTracks, planKeepingTracks } from '@/jellyfin/kept-tracks.ts'
 import {
   type PlaybackPlan,
   type StreamChoice,
@@ -24,10 +25,12 @@ interface Playback {
   readonly seconds: number
   readonly playing: boolean
   readonly loading: boolean
+  readonly hasEnded: boolean
   readonly play: () => void
   readonly pause: () => void
   readonly jump: (by: number) => void
   readonly seekTo: (seconds: number) => void
+  readonly countAsFinished: () => void
   readonly chooseAudio: (index: number) => void
   readonly chooseSubtitle: (subtitle: MediaStream | null) => void
   readonly chooseQuality: (quality: Quality | null) => void
@@ -37,7 +40,7 @@ function usePlayback(
   client: JellyfinClient,
   item: Pick<MediaItem, 'Id' | 'UserData'>,
   versionId: string | undefined,
-  onEnd: () => void,
+  tracksToKeep: UsedTracks | undefined,
   onProblem: (problem: string) => void
 ): Playback {
   const strings = useStrings()
@@ -51,6 +54,7 @@ function usePlayback(
   const [seconds, setSeconds] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [hasEnded, setHasEnded] = useState(false)
   const active = useRef<PlaybackPlan | null>(null)
   const opening = useRef<StreamChoice | null>(null)
   const resumeAt = useRef(0)
@@ -95,13 +99,20 @@ function usePlayback(
       )
   }
 
+  const firstPlan = () =>
+    tracksToKeep
+      ? planKeepingTracks(client, item.Id, tracksToKeep)
+      : planPlayback(client, item.Id, version)
+
   const open = async (from: number, choice?: StreamChoice) => {
     const id = ++request.current
     opening.current = choice ?? null
     setLoading(true)
     moveTo(from)
     try {
-      const next = await planPlayback(client, item.Id, choice ?? version)
+      const next = await (choice
+        ? planPlayback(client, item.Id, choice)
+        : firstPlan())
       if (id !== request.current) return
       opening.current = null
       if (active.current) report('stop')
@@ -152,6 +163,14 @@ function usePlayback(
   const jump = (by: number) =>
     seekTo(jumpTarget(position.current, by, player.duration))
 
+  const countAsFinished = () => {
+    cancelSeek()
+    position.current = Math.max(
+      position.current,
+      active.current?.duration ?? player.duration
+    )
+  }
+
   const changeStream = (change: StreamChange) => {
     const current = active.current
     if (!current) return
@@ -200,7 +219,10 @@ function usePlayback(
           )
         }
       }),
-      player.addListener('playToEnd', onEnd)
+      player.addListener('playToEnd', () => {
+        cancelSeek()
+        setHasEnded(true)
+      })
     ]
     const timer = setInterval(() => report('progress'), REPORT_EVERY_MS)
     void open(secondsFromTicks(item.UserData?.PlaybackPositionTicks) ?? 0)
@@ -220,10 +242,12 @@ function usePlayback(
     seconds,
     playing,
     loading,
+    hasEnded,
     play,
     pause,
     jump,
     seekTo,
+    countAsFinished,
     chooseAudio,
     chooseSubtitle,
     chooseQuality

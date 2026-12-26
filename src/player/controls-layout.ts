@@ -7,6 +7,7 @@ const AUDIO_TRACKS = 'audio-tracks'
 const SUBTITLES = 'subtitles'
 const QUALITY = 'quality'
 const SUMMARY_LAYER = 'player-summary'
+const NEXT_EPISODE_LAYER = 'next-episode'
 
 type MenuName = typeof AUDIO_TRACKS | typeof SUBTITLES | typeof QUALITY
 
@@ -36,6 +37,7 @@ export {
   CONTROLS_HEIGHT,
   CONTROLS_LAYER,
   HEIGHT_WITH_CARD,
+  NEXT_EPISODE_LAYER,
   QUALITY,
   SUBTITLES,
   SUMMARY_LAYER,

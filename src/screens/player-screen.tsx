@@ -5,6 +5,7 @@ import { useLayer } from '@/focus/use-layer.ts'
 import { usePressHandler } from '@/focus/use-press-handler.ts'
 import { castOf } from '@/jellyfin/cast.ts'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
+import { type UsedTracks, usedTracks } from '@/jellyfin/kept-tracks.ts'
 import { secondsFromTicks } from '@/jellyfin/time.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { useFormats, useStrings } from '@/language/language-context.ts'
@@ -20,6 +21,7 @@ import { ControlsShade } from '@/player/controls-shade.tsx'
 import { Controls } from '@/player/controls.tsx'
 import { JumpChip } from '@/player/jump-chip.tsx'
 import { addJump } from '@/player/jumps.ts'
+import { OfferButton } from '@/player/offer-button.tsx'
 import { Picture } from '@/player/picture.tsx'
 import { type PlayerAction, playerActionFor } from '@/player/player-keys.ts'
 import {
@@ -27,15 +29,17 @@ import {
   qualityKey,
   qualityOptions
 } from '@/player/quality-options.ts'
-import { SkipButton } from '@/player/skip-button.tsx'
 import { Stats } from '@/player/stats.tsx'
 import { SummaryCards } from '@/player/summary-cards.tsx'
 import { OFF, audioOptions, subtitleOptions } from '@/player/track-options.ts'
 import { useAwakeWhile } from '@/player/use-awake-while.ts'
 import { useControls } from '@/player/use-controls.ts'
+import { useEpisodeAfter } from '@/player/use-episode-after.ts'
 import { useFullItem } from '@/player/use-full-item.ts'
+import { useNextEpisode } from '@/player/use-next-episode.ts'
 import { useOpenPanel } from '@/player/use-open-panel.ts'
 import { usePlayback } from '@/player/use-playback.ts'
+import { useSegments } from '@/player/use-segments.ts'
 import { useSimilarTitles } from '@/player/use-similar-titles.ts'
 import { useSkip } from '@/player/use-skip.ts'
 import { useSubtitleText } from '@/player/use-subtitle-text.ts'
@@ -57,7 +61,9 @@ interface Props {
   readonly client: JellyfinClient
   readonly item: MediaItem
   readonly versionId: string | undefined
+  readonly tracksToKeep: UsedTracks | undefined
   readonly onChooseSimilar: (title: MediaItem) => void
+  readonly onPlayNext: (episode: MediaItem, tracks: UsedTracks) => void
   readonly onClose: () => void
 }
 
@@ -65,16 +71,24 @@ function PlayerScreen({
   client,
   item,
   versionId,
+  tracksToKeep,
   onChooseSimilar,
+  onPlayNext,
   onClose
 }: Props) {
   const strings = useStrings()
   const formats = useFormats()
   const [problem, showProblem] = useProblem()
   const [jumped, showJumped] = useBriefly<number>(JUMP_SHOWN_MS)
-  const playback = usePlayback(client, item, versionId, onClose, showProblem)
-  const { player, plan, seconds, playing, loading, play, pause, jump } =
-    playback
+  const playback = usePlayback(
+    client,
+    item,
+    versionId,
+    tracksToKeep,
+    showProblem
+  )
+  const { player, plan, seconds, playing, loading, hasEnded } = playback
+  const { play, pause, jump } = playback
   const subtitleText = useSubtitleText(
     client,
     item.Id,
@@ -94,15 +108,35 @@ function PlayerScreen({
   const duration = plan?.duration ?? secondsFromTicks(item.RunTimeTicks)
   const isLoadingLong = useLasting(loading, LOADING_SHOWN_AFTER_MS)
   const controls = useControls(playing)
+  const segments = useSegments(client, plan?.sourceId)
+  const next = useEpisodeAfter(client, item)
   const { skip, forgetSkipped } = useSkip({
-    client,
     item,
-    sourceId: plan?.sourceId,
+    hasNext: next !== null,
+    segments,
     seconds,
     duration,
     controlsShown: controls.areShown,
     onSeek: playback.seekTo
   })
+  const playNext = () => {
+    if (!next || !plan) return
+    playback.countAsFinished()
+    onPlayNext(next, usedTracks(plan))
+  }
+  const nextEpisode = useNextEpisode({
+    hasNext: next !== null,
+    segments,
+    seconds,
+    duration,
+    playing,
+    hasEnded,
+    controlsShown: controls.areShown,
+    onHideControls: controls.hide,
+    onPlayNext: playNext,
+    onClose
+  })
+  const offer = nextEpisode ?? skip
   useAwakeWhile(playing)
 
   const pauseAndShowControls = () => {
@@ -137,14 +171,15 @@ function PlayerScreen({
     showControls: controls.show,
     jumpBack,
     jumpForward,
-    skipSegment: () => skip?.press()
+    takeOffer: () => offer?.press()
   }
 
   usePressHandler((key) => {
     controls.keepShown()
     const action = playerActionFor(key, {
       controlsShown: controls.areShown,
-      skipShown: skip !== null
+      offerShown: offer !== null,
+      hasEnded
     })
     if (action) actions[action]()
   })
@@ -217,7 +252,7 @@ function PlayerScreen({
           duration={duration}
           choices={choices}
           trickplay={trickplay}
-          skip={skip}
+          offer={offer}
           onTogglePlay={togglePlay}
           onSeek={seekTo}
           onToggleStats={() => setShowsStats((shown) => !shown)}
@@ -235,7 +270,9 @@ function PlayerScreen({
           onChooseSimilar={onChooseSimilar}
         />
       )}
-      {skip && !controls.areShown && <SkipButton kind={skip.kind} focused />}
+      {offer && !controls.areShown && (
+        <OfferButton label={offer.label} focused />
+      )}
       {jumped !== null && !controls.areShown && (
         <JumpChip total={jumped} seconds={seconds} />
       )}

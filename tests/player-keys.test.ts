@@ -3,8 +3,8 @@ import { test } from 'node:test'
 
 import { playerActionFor } from '@/player/player-keys.ts'
 
-const HIDDEN = { controlsShown: false, skipShown: false }
-const SHOWN = { controlsShown: true, skipShown: false }
+const HIDDEN = { controlsShown: false, offerShown: false, hasEnded: false }
+const SHOWN = { ...HIDDEN, controlsShown: true }
 
 test('with the controls hidden, Left and Right jump and OK pauses and shows them', () => {
   assert.equal(playerActionFor('left', HIDDEN), 'jumpBack')
@@ -17,18 +17,15 @@ test('with the controls hidden, Up and Down show them without pausing', () => {
   assert.equal(playerActionFor('down', HIDDEN), 'showControls')
 })
 
-test('with the controls hidden, OK presses the skip button while it is there', () => {
-  const withSkip = { controlsShown: false, skipShown: true }
-  assert.equal(playerActionFor('select', withSkip), 'skipSegment')
-  assert.equal(playerActionFor('left', withSkip), 'jumpBack')
-  assert.equal(playerActionFor('playPause', withSkip), 'togglePlay')
+test('with the controls hidden, OK presses the button on offer', () => {
+  const withOffer = { ...HIDDEN, offerShown: true }
+  assert.equal(playerActionFor('select', withOffer), 'takeOffer')
+  assert.equal(playerActionFor('left', withOffer), 'jumpBack')
+  assert.equal(playerActionFor('playPause', withOffer), 'togglePlay')
 })
 
-test('with the controls shown, OK is left to the focused control even while a segment can be skipped', () => {
-  assert.equal(
-    playerActionFor('select', { controlsShown: true, skipShown: true }),
-    null
-  )
+test('with the controls shown, OK is left to the focused control even while a button is on offer', () => {
+  assert.equal(playerActionFor('select', { ...SHOWN, offerShown: true }), null)
 })
 
 test('with the controls shown, the arrows and OK are left to the focused control', () => {
@@ -49,4 +46,11 @@ test('Play, Pause, Play/Pause, rewind and fast forward work with the controls hi
 test('any other key does nothing', () => {
   assert.equal(playerActionFor('red', HIDDEN), null)
   assert.equal(playerActionFor('red', SHOWN), null)
+})
+
+test('once the video has ended, only OK does something', () => {
+  const ended = { ...HIDDEN, offerShown: true, hasEnded: true }
+  assert.equal(playerActionFor('select', ended), 'takeOffer')
+  for (const key of ['left', 'right', 'up', 'down', 'playPause', 'rewind'])
+    assert.equal(playerActionFor(key, ended), null)
 })

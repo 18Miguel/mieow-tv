@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react'
 
-import type { JellyfinClient } from '@/jellyfin/client.ts'
 import { isFilm } from '@/jellyfin/film.ts'
-import type { Segment, SegmentKind } from '@/jellyfin/segments.ts'
+import type { Segment } from '@/jellyfin/segments.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
+import { useStrings } from '@/language/language-context.ts'
 
+import type { Offer } from './offer-button.tsx'
 import { segmentToSkip, skipTarget } from './skip-segments.ts'
-import { useSegments } from './use-segments.ts'
 
 const HIDE_AFTER_MS = 8000
 
 interface Options {
-  readonly client: Pick<JellyfinClient, 'mediaSegments'>
   readonly item: Pick<MediaItem, 'Type'>
-  readonly sourceId: string | undefined
+  readonly hasNext: boolean
+  readonly segments: readonly Segment[]
   readonly seconds: number
   readonly duration: number | null
   readonly controlsShown: boolean
@@ -21,31 +21,27 @@ interface Options {
 }
 
 interface SkipState {
-  readonly skip: Skip | null
+  readonly skip: Offer | null
   readonly forgetSkipped: () => void
 }
 
-interface Skip {
-  readonly kind: SegmentKind
-  readonly press: () => void
-}
-
 function useSkip({
-  client,
   item,
-  sourceId,
+  hasNext,
+  segments,
   seconds,
   duration,
   controlsShown,
   onSeek
 }: Options): SkipState {
-  const segments = useSegments(client, sourceId)
+  const strings = useStrings()
   const [skipped, setSkipped] = useState<Segment | null>(null)
   const [timedOut, setTimedOut] = useState<Segment | null>(null)
   const segment = segmentToSkip(segments, {
     seconds,
     duration,
     isFilm: isFilm(item),
+    hasNext,
     skipped
   })
 
@@ -63,7 +59,7 @@ function useSkip({
     skip:
       segment && isShown
         ? {
-            kind: segment.kind,
+            label: strings.skip[segment.kind],
             press: () => {
               setSkipped(segment)
               onSeek(skipTarget(segment, duration))
@@ -74,4 +70,4 @@ function useSkip({
   }
 }
 
-export { useSkip, type Skip }
+export { useSkip }

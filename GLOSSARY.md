@@ -60,6 +60,10 @@ _Avoid_: Thumbnails, storyboard
 A marked stretch of a video on the Jellyfin server: intro, recap, preview, credits or adverts. The viewer can skip one.
 _Avoid_: Chapter, marker
 
+**Offer**:
+The button over a playing video for what suits this moment: skip the segment, or play the next episode.
+_Avoid_: Prompt, suggestion
+
 **Quality**:
 The highest resolution the viewer accepts, named by resolution. "Original" means the file as it is.
 _Avoid_: Bitrate, bandwidth

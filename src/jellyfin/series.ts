@@ -38,9 +38,13 @@ async function seasonsOf(
 
 function specialsLast(seasons: readonly MediaItem[]): readonly MediaItem[] {
   return [
-    ...seasons.filter(({ IndexNumber }) => IndexNumber !== SPECIALS),
-    ...seasons.filter(({ IndexNumber }) => IndexNumber === SPECIALS)
+    ...seasons.filter((season) => !isSpecials(season)),
+    ...seasons.filter(isSpecials)
   ]
+}
+
+function isSpecials({ IndexNumber }: Pick<MediaItem, 'IndexNumber'>): boolean {
+  return IndexNumber === SPECIALS
 }
 
 function inOrder(episodes: readonly MediaItem[]): readonly MediaItem[] {
@@ -71,9 +75,29 @@ async function firstEpisode(
   )
 }
 
+async function episodeAfter(
+  client: Pick<JellyfinClient, 'seasons' | 'episodes'>,
+  { Id, SeriesId }: Pick<MediaItem, 'Id' | 'SeriesId'>
+): Promise<MediaItem | null> {
+  if (SeriesId === undefined) return null
+  const seasons = await seasonsOf(client, SeriesId)
+  const current = seasons.find(({ episodes }) =>
+    episodes.some((episode) => episode.Id === Id)
+  )
+  if (!current) return null
+  const episodes = seasons
+    .filter(({ season }) => isSpecials(season) === isSpecials(current.season))
+    .flatMap((season) => season.episodes)
+  const place = episodes.findIndex((episode) => episode.Id === Id)
+  return (
+    episodes.slice(place + 1).find((episode) => !isMissing(episode)) ?? null
+  )
+}
+
 export {
   type Season,
   type SeriesReader,
+  episodeAfter,
   isMissing,
   isSeries,
   seasonsOf,

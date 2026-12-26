@@ -4,7 +4,7 @@ import { afterEach, test } from 'node:test'
 import { episodeCaption } from '@/details/episode-caption.ts'
 import { mainLabel } from '@/details/main-label.ts'
 import { JellyfinClient } from '@/jellyfin/client.ts'
-import { seasonsOf, videoToPlay } from '@/jellyfin/series.ts'
+import { episodeAfter, seasonsOf, videoToPlay } from '@/jellyfin/series.ts'
 import { formatsFor } from '@/language/formats.ts'
 import { STRINGS } from '@/language/strings.ts'
 
@@ -99,6 +99,52 @@ test('a series with nothing next plays its first episode on the server', async (
 test('a series without any episode on the server has nothing to play', async () => {
   answer([], [first], [])
   assert.equal(await videoToPlay(client, series), null)
+})
+
+const show = [
+  [specials, first, second],
+  [
+    { Id: 'pilot', Name: 'Pilot', SeasonId: 's0', IndexNumber: 1 },
+    { Id: 'extra', Name: 'Extra', SeasonId: 's0', IndexNumber: 2 },
+    { Id: 'e1', Name: 'One', SeasonId: 's1', IndexNumber: 1 },
+    { Id: 'e2', Name: 'Two', SeasonId: 's1', IndexNumber: 2 },
+    {
+      Id: 'f1',
+      Name: 'One',
+      SeasonId: 's2',
+      IndexNumber: 1,
+      LocationType: 'Virtual'
+    },
+    { Id: 'f2', Name: 'Two', SeasonId: 's2', IndexNumber: 2 }
+  ]
+]
+
+const idAfter = async (Id: string) => {
+  answer(...show)
+  return (await episodeAfter(client, { Id, SeriesId: 'show' }))?.Id ?? null
+}
+
+test('an episode is followed by the next one of its season', async () => {
+  assert.equal(await idAfter('e1'), 'e2')
+})
+
+test('the end of a season leads to the next season, past an episode the server does not have', async () => {
+  assert.equal(await idAfter('e2'), 'f2')
+})
+
+test('nothing follows the last episode of a series, not even its specials', async () => {
+  assert.equal(await idAfter('f2'), null)
+})
+
+test('a special is followed only by another special', async () => {
+  assert.equal(await idAfter('pilot'), 'extra')
+  assert.equal(await idAfter('extra'), null)
+})
+
+test('nothing follows a film, and the server is not asked', async () => {
+  const calls = answer()
+  assert.equal(await episodeAfter(client, { Id: 'f' }), null)
+  assert.deepEqual(calls, [])
 })
 
 test('a film plays itself without asking the server', async () => {

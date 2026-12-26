@@ -25,19 +25,18 @@ import {
   SUMMARY_LAYER,
   TIMELINE
 } from './controls-layout.ts'
-import { SkipButton } from './skip-button.tsx'
+import { type Offer, OfferButton } from './offer-button.tsx'
 import { Slide } from './slide.tsx'
 import { Timeline } from './timeline.tsx'
 import { useScrub } from './use-scrub.ts'
-import type { Skip } from './use-skip.ts'
 
 const BUTTON_ROW = 'player-buttons'
-const SKIP = 'skip'
+const OFFER = 'offer'
 const INFO = 'info'
 
 const BUTTONS = [AUDIO_TRACKS, SUBTITLES, QUALITY, INFO]
 
-const WITHOUT_SKIP: FocusGroup = {
+const WITHOUT_OFFER: FocusGroup = {
   kind: 'column',
   name: CONTROLS_COLUMN,
   children: [
@@ -50,9 +49,9 @@ const WITHOUT_SKIP: FocusGroup = {
   ]
 }
 
-const WITH_SKIP: FocusGroup = {
-  ...WITHOUT_SKIP,
-  children: [SKIP, ...WITHOUT_SKIP.children]
+const WITH_OFFER: FocusGroup = {
+  ...WITHOUT_OFFER,
+  children: [OFFER, ...WITHOUT_OFFER.children]
 }
 
 interface Choices {
@@ -67,7 +66,7 @@ interface Props {
   readonly duration: number | null
   readonly choices: Readonly<Record<MenuName, Choices>>
   readonly trickplay: Trickplay | null
-  readonly skip: Skip | null
+  readonly offer: Offer | null
   readonly onTogglePlay: () => void
   readonly onSeek: (seconds: number) => void
   readonly onToggleStats: () => void
@@ -80,7 +79,7 @@ function Controls({
   duration,
   choices,
   trickplay,
-  skip,
+  offer,
   onTogglePlay,
   onSeek,
   onToggleStats,
@@ -97,20 +96,20 @@ function Controls({
   ] as const
   const summary = useLayer(SUMMARY_LAYER)
   const presses: Readonly<Partial<Record<string, (() => void) | undefined>>> = {
-    [SKIP]: skip?.press,
+    [OFFER]: offer?.press,
     [TIMELINE]: onTogglePlay,
     ...Object.fromEntries(menus.map(({ name, open }) => [name, open])),
     [INFO]: onToggleStats
   }
   const { isFocused, moveTo } = useFocus({
-    group: skip ? WITH_SKIP : WITHOUT_SKIP,
+    group: offer ? WITH_OFFER : WITHOUT_OFFER,
     layer: CONTROLS_LAYER,
     onSelect: ({ item }) => presses[item]?.()
   })
 
   const isTimelineFocused = isFocused(CONTROLS_COLUMN, TIMELINE)
-  const isSkipFocused = isFocused(CONTROLS_COLUMN, SKIP)
-  const isTopFocused = skip ? isSkipFocused : isTimelineFocused
+  const isOfferFocused = isFocused(CONTROLS_COLUMN, OFFER)
+  const isTopFocused = offer ? isOfferFocused : isTimelineFocused
   const isButtonFocused = BUTTONS.some((name) => isFocused(BUTTON_ROW, name))
   const { scrub, cancel } = useScrub({
     seconds,
@@ -135,8 +134,8 @@ function Controls({
       <Text style={styles.title} numberOfLines={1}>
         {title}
       </Text>
-      {skip && !scrub && (
-        <SkipButton kind={skip.kind} focused={isSkipFocused} />
+      {offer && !scrub && (
+        <OfferButton label={offer.label} focused={isOfferFocused} />
       )}
       <View style={styles.bottom}>
         <Timeline

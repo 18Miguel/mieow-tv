@@ -52,6 +52,7 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 ## Saved progress
 
 - **The player reports where it stopped while the next screen is already loading.** So the Jellyfin client holds reads of films and progress until what it is saving has been answered, or a screen would show the old position.
+- **Jellyfin counts a video as watched from 90% by default, and the credits can start before that.** So going on to the next episode reports the current one as played to its end, or its series would offer to resume it.
 
 ## Resolution
 

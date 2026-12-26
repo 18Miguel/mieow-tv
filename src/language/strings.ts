@@ -42,6 +42,8 @@ const english = {
     credits: 'Skip credits',
     adverts: 'Skip adverts'
   },
+  nextEpisode: 'Next episode',
+  nextEpisodeIn: (seconds: number) => `Next episode in ${seconds}`,
   playbackFailed: 'Playback failed.',
   playbackFailedBecause: (detail: string) => `Playback failed (${detail}).`,
   subtitlesFailed: 'Subtitles failed.',
@@ -182,6 +184,8 @@ const portuguese: Strings = {
     credits: 'Saltar créditos',
     adverts: 'Saltar anúncios'
   },
+  nextEpisode: 'Próximo episódio',
+  nextEpisodeIn: (seconds) => `Próximo episódio em ${seconds}`,
   playbackFailed: 'A reprodução falhou.',
   playbackFailedBecause: (detail) => `A reprodução falhou (${detail}).`,
   subtitlesFailed: 'As legendas falharam.',

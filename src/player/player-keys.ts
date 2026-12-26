@@ -5,7 +5,7 @@ type PlayerAction =
   | 'jumpForward'
   | 'pauseAndShowControls'
   | 'showControls'
-  | 'skipSegment'
+  | 'takeOffer'
 
 type KeyActions = Readonly<Partial<Record<string, PlayerAction>>>
 
@@ -25,25 +25,32 @@ const WITH_CONTROLS_HIDDEN: KeyActions = {
   down: 'showControls'
 }
 
-const WITH_ONLY_SKIP_SHOWN: KeyActions = {
+const WITH_ONLY_OFFER_SHOWN: KeyActions = {
   ...WITH_CONTROLS_HIDDEN,
-  select: 'skipSegment'
+  select: 'takeOffer'
 }
 
 const WITH_CONTROLS_SHOWN: KeyActions = {}
 
+const AFTER_THE_END: KeyActions = { select: 'takeOffer' }
+
 interface Shown {
   readonly controlsShown: boolean
-  readonly skipShown: boolean
+  readonly offerShown: boolean
+  readonly hasEnded: boolean
 }
 
 function playerActionFor(key: string, shown: Shown): PlayerAction | null {
+  if (shown.hasEnded) return AFTER_THE_END[key] ?? null
   return ALWAYS[key] ?? actionsWith(shown)[key] ?? null
 }
 
-function actionsWith({ controlsShown, skipShown }: Shown): KeyActions {
+function actionsWith({
+  controlsShown,
+  offerShown
+}: Omit<Shown, 'hasEnded'>): KeyActions {
   if (controlsShown) return WITH_CONTROLS_SHOWN
-  return skipShown ? WITH_ONLY_SKIP_SHOWN : WITH_CONTROLS_HIDDEN
+  return offerShown ? WITH_ONLY_OFFER_SHOWN : WITH_CONTROLS_HIDDEN
 }
 
 export { playerActionFor, type PlayerAction }
