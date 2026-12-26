@@ -7,7 +7,7 @@ import { useStrings } from '@/language/language-context.ts'
 import { ControlsShade } from '@/player/controls-shade.tsx'
 import { CONTROLS_HEIGHT, Controls } from '@/player/controls.tsx'
 import { JumpChip } from '@/player/jump-chip.tsx'
-import { addJump } from '@/player/jump-total.ts'
+import { addJump } from '@/player/jumps.ts'
 import { Picture } from '@/player/picture.tsx'
 import { type PlayerAction, playerActionFor } from '@/player/player-keys.ts'
 import { OFF, audioOptions, subtitleOptions } from '@/player/track-options.ts'
@@ -19,11 +19,13 @@ import { Chip } from '@/ui/chip.tsx'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
 import { useBriefly } from '@/ui/use-briefly.ts'
+import { useLasting } from '@/ui/use-lasting.ts'
 
 const JUMP_BACK_SECONDS = -10
 const JUMP_FORWARD_SECONDS = 30
 const PROBLEM_SHOWN_MS = 6000
 const JUMP_SHOWN_MS = 1500
+const LOADING_SHOWN_AFTER_MS = 700
 
 interface Props {
   readonly client: JellyfinClient
@@ -45,6 +47,7 @@ export function PlayerScreen({ client, item, onClose }: Props) {
     seconds,
     showProblem
   )
+  const isLoadingLong = useLasting(loading, LOADING_SHOWN_AFTER_MS)
   const controls = useControls(playing)
   useAwakeWhile(playing)
 
@@ -117,7 +120,7 @@ export function PlayerScreen({ client, item, onClose }: Props) {
       {jumped !== null && !controls.areShown && (
         <JumpChip total={jumped} seconds={seconds} />
       )}
-      {loading && (
+      {isLoadingLong && (
         <View style={styles.centre}>
           <Chip text={strings.loading} />
         </View>

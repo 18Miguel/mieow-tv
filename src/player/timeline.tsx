@@ -1,4 +1,5 @@
-import { StyleSheet, View } from 'react-native'
+import { useEffect, useState } from 'react'
+import { Animated, StyleSheet, View } from 'react-native'
 
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
@@ -6,6 +7,7 @@ import { theme } from '@/ui/theme.ts'
 import { timelineTimes } from './timeline-times.ts'
 
 const MARKER = { width: 6, height: 28 }
+const GLIDE_MS = 160
 
 interface Props {
   readonly seconds: number
@@ -18,21 +20,21 @@ export function Timeline({ seconds, duration, focused }: Props) {
     seconds,
     duration
   )
-  const playedWidth = `${playedFraction * 100}%` as const
+  const [width, setWidth] = useState(0)
 
   return (
     <View style={styles.timeline}>
-      <View style={styles.line}>
-        <View style={styles.bar}>
-          <View
-            style={[
-              styles.played,
-              focused && styles.focusedPlayed,
-              { width: playedWidth }
-            ]}
+      <View
+        style={styles.line}
+        onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
+      >
+        {width > 0 && (
+          <Line
+            width={width}
+            played={playedFraction * width}
+            focused={focused}
           />
-        </View>
-        {focused && <View style={[styles.marker, { left: playedWidth }]} />}
+        )}
       </View>
       <View style={styles.times}>
         <Text style={styles.time}>{elapsed}</Text>
@@ -40,6 +42,46 @@ export function Timeline({ seconds, duration, focused }: Props) {
       </View>
     </View>
   )
+}
+
+interface LineProps {
+  readonly width: number
+  readonly played: number
+  readonly focused: boolean
+}
+
+function Line({ width, played, focused }: LineProps) {
+  const transform = [{ translateX: useGlide(played) }]
+  return (
+    <>
+      <View style={styles.bar}>
+        <Animated.View
+          style={[
+            styles.played,
+            focused && styles.focusedPlayed,
+            { width, left: -width, transform }
+          ]}
+        />
+      </View>
+      {focused && <Animated.View style={[styles.marker, { transform }]} />}
+    </>
+  )
+}
+
+function useGlide(to: number): Animated.Value {
+  const [value] = useState(() => new Animated.Value(to))
+
+  useEffect(() => {
+    const glide = Animated.timing(value, {
+      toValue: to,
+      duration: GLIDE_MS,
+      useNativeDriver: true
+    })
+    glide.start()
+    return () => glide.stop()
+  }, [value, to])
+
+  return value
 }
 
 const styles = StyleSheet.create({
@@ -56,6 +98,7 @@ const styles = StyleSheet.create({
   marker: {
     ...MARKER,
     position: 'absolute',
+    left: 0,
     marginLeft: -MARKER.width / 2,
     borderRadius: MARKER.width / 2,
     backgroundColor: theme.text

@@ -13,7 +13,10 @@ import type { MediaItem, MediaStream } from '@/jellyfin/types.ts'
 import { useStrings } from '@/language/language-context.ts'
 import { problemText } from '@/language/problem-text.ts'
 
+import { jumpTarget } from './jumps.ts'
+
 const REPORT_EVERY_MS = 10_000
+const JUMPS_SETTLE_MS = 250
 
 export interface Playback {
   readonly player: VideoPlayer
@@ -49,6 +52,7 @@ export function usePlayback(
   const position = useRef(0)
   const request = useRef(0)
   const wantsToPlay = useRef(true)
+  const settling = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const follow = (next: PlaybackPlan) => {
     active.current = next
@@ -119,8 +123,13 @@ export function usePlayback(
       resumeAt.current = Math.max(0, resumeAt.current + by)
       return moveTo(resumeAt.current)
     }
-    player.seekBy(by)
-    moveTo(player.currentTime)
+    const target = jumpTarget(position.current, by, player.duration)
+    moveTo(target)
+    if (settling.current) clearTimeout(settling.current)
+    settling.current = setTimeout(() => {
+      settling.current = null
+      player.currentTime = target
+    }, JUMPS_SETTLE_MS)
   }
 
   const chooseAudio = (audioIndex: number) => {
@@ -148,7 +157,8 @@ export function usePlayback(
         resumeAt.current = 0
       }),
       player.addListener('timeUpdate', ({ currentTime }) => {
-        if (resumeAt.current === 0) moveTo(currentTime)
+        const isSettled = resumeAt.current === 0 && settling.current === null
+        if (isSettled) moveTo(currentTime)
       }),
       player.addListener('playingChange', ({ isPlaying }) => {
         setPlaying(isPlaying)
@@ -173,6 +183,7 @@ export function usePlayback(
     return () => {
       request.current++
       clearInterval(timer)
+      if (settling.current) clearTimeout(settling.current)
       for (const subscription of subscriptions) subscription.remove()
       report('stop')
       player.release()
