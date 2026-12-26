@@ -2,7 +2,7 @@ import { type Dispatch, type SetStateAction, useEffect, useState } from 'react'
 
 import { useStrings } from '@/language/language-context.ts'
 import { problemText } from '@/language/problem-text.ts'
-import { useProblem } from '@/ui/use-problem.ts'
+import { useMessage } from '@/ui/use-message.ts'
 
 import { type SearchState, withFailure, withFound } from './search-state.ts'
 import { type SearchReader, startSearch } from './start-search.ts'
@@ -21,7 +21,7 @@ function useSearch(
 ) {
   const strings = useStrings()
   const [failure, setFailure] = useState<Failure | null>(null)
-  const [notice, showNotice] = useProblem()
+  const [notice, showNotice] = useMessage()
 
   useEffect(() => {
     if (term === '') return

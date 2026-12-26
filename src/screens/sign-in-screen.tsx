@@ -11,6 +11,7 @@ import { useStrings } from '@/language/language-context.ts'
 import { problemText } from '@/language/problem-text.ts'
 import { useFont } from '@/ui/font-context.ts'
 import { glyphStyle } from '@/ui/font.ts'
+import { PawTrack, TRACK } from '@/ui/paw-track.tsx'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
 
@@ -34,21 +35,24 @@ function SignInScreen({ deviceId, onSignedIn }: Props) {
   const [address, setAddress] = useState('')
   const [pending, setPending] = useState<Pending | null>(null)
   const [message, setMessage] = useState('')
+  const [isConnecting, setIsConnecting] = useState(false)
 
   const connect = async () => {
     if (address.trim() === '') return
-    setMessage(strings.connecting)
+    setMessage('')
+    setIsConnecting(true)
     try {
       const client = new JellyfinClient(normalizeServer(address), deviceId)
       const { Code, Secret } = await client.startQuickConnect()
       setPending({ client, code: Code, secret: Secret })
-      setMessage('')
     } catch (error) {
       setMessage(
         error instanceof JellyfinError && error.status === 401
           ? strings.quickConnectOff
           : problemText(error, strings)
       )
+    } finally {
+      setIsConnecting(false)
     }
   }
 
@@ -106,7 +110,13 @@ function SignInScreen({ deviceId, onSignedIn }: Props) {
           />
         </>
       )}
-      <Text style={styles.message}>{message}</Text>
+      <View style={styles.status}>
+        {isConnecting ? (
+          <PawTrack />
+        ) : (
+          <Text style={styles.message}>{message}</Text>
+        )}
+      </View>
     </View>
   )
 }
@@ -128,7 +138,8 @@ const styles = StyleSheet.create({
     backgroundColor: theme.surface,
     color: theme.text
   },
-  message: { color: theme.dim, fontSize: 26, minHeight: 36 }
+  status: { minHeight: TRACK.height, alignItems: 'center' },
+  message: { color: theme.dim, fontSize: 26 }
 })
 
 export { SignInScreen }

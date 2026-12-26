@@ -15,7 +15,7 @@ import { isMissing } from '@/jellyfin/series.ts'
 import type { SimilarTo } from '@/jellyfin/similar.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { usePlayTitle } from '@/titles/use-play-title.ts'
-import { useProblem } from '@/ui/use-problem.ts'
+import { useMessage } from '@/ui/use-message.ts'
 
 interface Props {
   readonly client: JellyfinClient
@@ -37,7 +37,7 @@ function SeriesDetailsScreen({
   const details = useSeries(client, listed)
   const { series = null, toPlay = null } = details.value ?? {}
   const seasons = useSeasons(client, listed.Id)
-  const [saveProblem, showSaveProblem] = useProblem()
+  const [saveProblem, showSaveProblem] = useMessage()
   const favourite = useFavourite(client, series, showSaveProblem)
   const { playTitle, problem: playProblem } = usePlayTitle(client, onPlay)
 

@@ -4,7 +4,7 @@ import type { JellyfinClient } from '@/jellyfin/client.ts'
 import type { Listing } from '@/jellyfin/listing.ts'
 import { useStrings } from '@/language/language-context.ts'
 import { problemText } from '@/language/problem-text.ts'
-import { useProblem } from '@/ui/use-problem.ts'
+import { useMessage } from '@/ui/use-message.ts'
 
 import {
   PAGE,
@@ -27,7 +27,7 @@ interface Options {
 
 function useShelf({ client, listing, shelf, index, onShelf }: Options) {
   const strings = useStrings()
-  const [problem, showProblem] = useProblem()
+  const [problem, showProblem] = useMessage()
   const isShown = useRef(false)
   const isReading = useRef(false)
   const freshPages = useRef(new Set<number>())

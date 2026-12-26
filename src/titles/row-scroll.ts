@@ -6,6 +6,7 @@ const SCREEN_WIDTH = 1920
 const MARGIN = 80
 const ROW_HEIGHT = 324
 const BUTTONS_BOTTOM = 147
+const ROOM_ABOVE_BUTTONS = 62
 const DRAWN_ABOVE = 4
 const DRAWN_BELOW = 2
 
@@ -26,4 +27,11 @@ function menuLeft(index: number, cards: number): number {
   return Math.min(cardLeft, SCREEN_WIDTH - MARGIN - MENU_WIDTH - MENU_LEFT)
 }
 
-export { BUTTONS_BOTTOM, ROW_HEIGHT, isNearFocus, menuLeft, scrolledBy }
+export {
+  BUTTONS_BOTTOM,
+  ROOM_ABOVE_BUTTONS,
+  ROW_HEIGHT,
+  isNearFocus,
+  menuLeft,
+  scrolledBy
+}

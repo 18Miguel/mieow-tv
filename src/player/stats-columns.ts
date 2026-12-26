@@ -62,15 +62,17 @@ function statsColumns(
   return [
     [
       section(strings.playback, playbackFacts(facts, strings, formats)),
+      section(strings.file, plan ? fileFacts(plan.file, strings, formats) : [])
+    ],
+    [
+      section(strings.sentToTv, sent ? sentFacts(sent, strings, formats) : []),
       section(strings.environment, environmentFacts(facts.environment, strings))
     ],
-    [section(strings.sentToTv, sent ? sentFacts(sent, strings, formats) : [])],
     [
       section(
         strings.video,
         plan?.video ? videoFacts(plan.video, strings, formats) : []
-      ),
-      section(strings.file, plan ? fileFacts(plan.file, strings, formats) : [])
+      )
     ],
     [
       section(strings.audio, plan ? audioFacts(plan, strings, formats) : []),

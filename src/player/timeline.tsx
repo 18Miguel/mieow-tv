@@ -16,11 +16,19 @@ interface Props {
   readonly seconds: number
   readonly duration: number | null
   readonly focused: boolean
+  readonly showsRemaining: boolean
   readonly scrub: Scrub | null
   readonly trickplay: Trickplay | null
 }
 
-function Timeline({ seconds, duration, focused, scrub, trickplay }: Props) {
+function Timeline({
+  seconds,
+  duration,
+  focused,
+  showsRemaining,
+  scrub,
+  trickplay
+}: Props) {
   const { elapsed, remaining, playedFraction } = timelineTimes(
     seconds,
     duration
@@ -55,7 +63,9 @@ function Timeline({ seconds, duration, focused, scrub, trickplay }: Props) {
       </View>
       <View style={styles.times}>
         <Text style={styles.time}>{elapsed}</Text>
-        {remaining !== null && <Text style={styles.time}>{remaining}</Text>}
+        {showsRemaining && remaining !== null && (
+          <Text style={styles.time}>{remaining}</Text>
+        )}
       </View>
     </View>
   )

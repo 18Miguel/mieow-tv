@@ -1,5 +1,6 @@
 import { Animated, StyleSheet } from 'react-native'
 
+import { theme } from '@/ui/theme.ts'
 import { PANEL_GLIDE_MS, useGlide } from '@/ui/use-glide.ts'
 
 import { TALLEST_CONTROLS } from './controls-layout.ts'
@@ -31,13 +32,12 @@ const styles = StyleSheet.create({
   top: {
     top: 0,
     height: 220,
-    experimental_backgroundImage:
-      'linear-gradient(to bottom, rgba(0, 0, 0, 0.8) 40%, transparent)'
+    experimental_backgroundImage: `linear-gradient(to bottom, ${theme.playerShade} 40%, transparent)`
   },
   bottom: {
     bottom: 0,
     height: SHADE_HEIGHT,
-    experimental_backgroundImage: `linear-gradient(to top, rgba(0, 0, 0, 0.8) ${SOLID_PERCENT}%, transparent)`
+    experimental_backgroundImage: `linear-gradient(to top, ${theme.playerShade} ${SOLID_PERCENT}%, transparent)`
   }
 })
 

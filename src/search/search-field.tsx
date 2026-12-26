@@ -19,7 +19,6 @@ const RING_GAP = 4
 const RING_WIDTH = 3
 const FIELD_RING = RING_GAP + RING_WIDTH
 const FIELD_HEIGHT = PILL.height + 2 * FIELD_RING
-const FOCUSED_PLACEHOLDER = 'rgba(0, 0, 0, 0.55)'
 
 interface Props {
   readonly input: RefObject<TextInputInstance | null>
@@ -43,7 +42,7 @@ function SearchField({ input, text, focused, onChangeText, onTyped }: Props) {
           value={text}
           onChangeText={onChangeText}
           placeholder={strings.searchFor}
-          placeholderTextColor={focused ? FOCUSED_PLACEHOLDER : theme.dim}
+          placeholderTextColor={focused ? theme.dimOnAccent : theme.dim}
           autoCapitalize="none"
           autoCorrect={false}
           returnKeyType="search"

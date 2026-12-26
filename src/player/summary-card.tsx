@@ -64,7 +64,7 @@ function SummaryCard({ client, item, badges, isButtonFocused }: Props) {
 
 const styles = StyleSheet.create({
   summary: { flex: 1, flexDirection: 'row', gap: 28 },
-  side: { gap: 13 },
+  side: { gap: 11 },
   picture: {
     ...PICTURE,
     borderRadius: theme.radius,
@@ -72,14 +72,14 @@ const styles = StyleSheet.create({
     overflow: 'hidden'
   },
   image: { flex: 1 },
-  badges: { height: 32, flexDirection: 'row', gap: 8 },
+  badges: { height: 36, flexDirection: 'row', gap: 8 },
   badge: {
     justifyContent: 'center',
     paddingHorizontal: 10,
     borderRadius: 8,
     backgroundColor: theme.surface
   },
-  badgeText: { color: theme.text, fontSize: 18, fontWeight: '600' },
+  badgeText: { color: theme.text, fontSize: 24, fontWeight: '600' },
   texts: { flex: 1, justifyContent: 'center', gap: 4 },
   name: { color: theme.text, fontSize: 36, fontWeight: '700' },
   year: { color: theme.dim, fontSize: 24 },

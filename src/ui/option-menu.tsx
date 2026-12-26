@@ -21,6 +21,9 @@ import { theme } from './theme.ts'
 
 const SURFACES = { shaded: glass, alone: glassAlone, blurred: glassEdge }
 const RADIUS = 32
+const ROW_RADIUS = 18
+const RING_GAP = 2
+const RING_WIDTH = 2
 const NONE: readonly string[] = []
 
 interface Props {
@@ -86,14 +89,18 @@ function OptionMenu({
           const color = isFocused(layer, key) ? theme.onAccent : theme.text
           return (
             <View
-              style={[styles.row, isFocused(layer, key) && styles.focusedRow]}
+              style={[styles.ring, isFocused(layer, key) && styles.focusedRing]}
             >
-              <Text style={[styles.label, { color }]} numberOfLines={2}>
-                {label}
-              </Text>
-              {ticked.includes(key) && (
-                <Icon name="tick" size={30} color={color} />
-              )}
+              <View
+                style={[styles.row, isFocused(layer, key) && styles.focusedRow]}
+              >
+                <Text style={[styles.label, { color }]} numberOfLines={2}>
+                  {label}
+                </Text>
+                {ticked.includes(key) && (
+                  <Icon name="tick" size={30} color={color} />
+                )}
+              </View>
             </View>
           )
         }}
@@ -111,13 +118,21 @@ const styles = StyleSheet.create({
   },
   above: { left: MENU_LEFT, bottom: '100%', marginBottom: 12 },
   below: { right: MENU_LEFT, top: '100%', marginTop: 12 },
-  row: {
+  ring: {
     height: MENU_ROW_HEIGHT,
+    padding: RING_GAP,
+    borderRadius: ROW_RADIUS + RING_GAP + RING_WIDTH,
+    borderWidth: RING_WIDTH,
+    borderColor: 'transparent'
+  },
+  focusedRing: { borderColor: theme.accent },
+  row: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 16,
-    paddingHorizontal: 24,
-    borderRadius: 22
+    paddingHorizontal: 20,
+    borderRadius: ROW_RADIUS
   },
   focusedRow: { backgroundColor: theme.accent },
   label: { flex: 1, fontSize: 26 }

@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center'
   },
-  role: { color: theme.dim, fontSize: 22 }
+  role: { color: theme.dim, fontSize: 24 }
 })
 
 export { CastRow, PORTRAIT_SIZE, type CastCard }

@@ -23,7 +23,9 @@ import { Controls } from '@/player/controls.tsx'
 import { JumpChip } from '@/player/jump-chip.tsx'
 import { addJump } from '@/player/jumps.ts'
 import { OfferButton } from '@/player/offer-button.tsx'
+import { PausedBadge } from '@/player/paused-badge.tsx'
 import { Picture } from '@/player/picture.tsx'
+import { FLASH_MS, PlayStateFlash } from '@/player/play-state-flash.tsx'
 import { type PlayerAction, playerActionFor } from '@/player/player-keys.ts'
 import {
   qualityFor,
@@ -31,6 +33,7 @@ import {
   qualityOptions
 } from '@/player/quality-options.ts'
 import { SimilarAtEndCard } from '@/player/similar-at-end-card.tsx'
+import { type PlayState } from '@/player/state-disc.tsx'
 import { Stats } from '@/player/stats.tsx'
 import { SummaryCards } from '@/player/summary-cards.tsx'
 import { OFF, audioOptions, subtitleOptions } from '@/player/track-options.ts'
@@ -48,17 +51,20 @@ import { useSkip } from '@/player/use-skip.ts'
 import { useSubtitleText } from '@/player/use-subtitle-text.ts'
 import { useTrickplay } from '@/player/use-trickplay.ts'
 import type { Settings } from '@/settings/settings.ts'
-import { Chip } from '@/ui/chip.tsx'
 import { Notice } from '@/ui/notice.tsx'
+import { PawTrack } from '@/ui/paw-track.tsx'
 import { Subtitle } from '@/ui/subtitle.tsx'
 import { useBriefly } from '@/ui/use-briefly.ts'
 import { useLasting } from '@/ui/use-lasting.ts'
-import { useProblem } from '@/ui/use-problem.ts'
+import { useMessage } from '@/ui/use-message.ts'
 
 const JUMP_BACK_SECONDS = -10
 const JUMP_FORWARD_SECONDS = 30
-const JUMP_SHOWN_MS = 1500
+const MESSAGE_TOP = 130
 const LOADING_SHOWN_AFTER_MS = 700
+
+const jumpShownMs = () => 2000
+const flashShownMs = () => FLASH_MS
 
 interface Props {
   readonly client: JellyfinClient
@@ -86,23 +92,25 @@ function PlayerScreen({
 }: Props) {
   const strings = useStrings()
   const formats = useFormats()
-  const [problem, showProblem] = useProblem()
-  const [jumped, showJumped] = useBriefly<number>(JUMP_SHOWN_MS)
+  const [message, showMessage] = useMessage()
+  const [jumped, showJumped] = useBriefly<number>(jumpShownMs)
+  const [flashed, flash] = useBriefly<PlayState>(flashShownMs)
   const playback = usePlayback(
     client,
     item,
     { versionId, tracksToKeep, defaultQuality: qualityFor(defaultQuality) },
     subtitlesDrawnBy === 'tv',
-    showProblem
+    showMessage
   )
-  const { player, plan, seconds, playing, loading, hasEnded } = playback
-  const { play, pause, jump, tvDrawsSubtitle } = playback
+  const { player, plan, seconds, playing, isPaused, loading, hasEnded } =
+    playback
+  const { jump, tvDrawsSubtitle } = playback
   const subtitleText = useSubtitleText(
     client,
     item.Id,
     plan,
     seconds,
-    showProblem
+    showMessage
   )
   const trickplay = useTrickplay(client, item.Id, plan?.sourceId)
   const fullItem = useFullItem(client, item)
@@ -156,8 +164,13 @@ function PlayerScreen({
   const offer = similarAtEnd.isShown ? null : (nextEpisode ?? skip)
   useAwakeWhile(playing)
 
+  const play = () => {
+    playback.play()
+    flash('play')
+  }
   const pauseAndShowControls = () => {
-    pause()
+    playback.pause()
+    flash('pause')
     controls.show()
   }
   const togglePlay = () => (player.playing ? pauseAndShowControls() : play())
@@ -251,7 +264,7 @@ function PlayerScreen({
           plan={plan}
           seconds={seconds}
           duration={duration}
-          visible={!isPanelOpen && !similarAtEnd.isShown}
+          visible={!isPanelOpen && !similarAtEnd.isShown && message === null}
         />
       )}
       {subtitleText !== '' && !tvDrawsSubtitle && !similarAtEnd.isShown && (
@@ -272,6 +285,8 @@ function PlayerScreen({
           choices={choices}
           trickplay={trickplay}
           offer={offer}
+          statsShown={showsStats}
+          onChosen={showMessage}
           onTogglePlay={togglePlay}
           onSeek={seekTo}
           onToggleStats={() => setShowsStats((shown) => !shown)}
@@ -300,15 +315,21 @@ function PlayerScreen({
       {offer && !controls.areShown && (
         <OfferButton label={offer.label} focused />
       )}
-      {jumped !== null && !controls.areShown && (
-        <JumpChip total={jumped} seconds={seconds} />
+      {jumped !== null && (
+        <JumpChip
+          total={jumped}
+          seconds={seconds}
+          bottom={controls.areShown ? controlsHeight : 0}
+        />
       )}
-      {isLoadingLong && (
+      {isPaused && !controls.areShown && <PausedBadge />}
+      {flashed !== null && <PlayStateFlash key={flashed} state={flashed} />}
+      {isLoadingLong && flashed === null && (
         <View style={styles.centre}>
-          <Chip text={strings.loading} />
+          <PawTrack />
         </View>
       )}
-      {problem !== null && <Notice text={problem} />}
+      {message !== null && <Notice text={message} top={MESSAGE_TOP} />}
     </View>
   )
 }

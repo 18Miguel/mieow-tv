@@ -25,6 +25,7 @@ interface Playback {
   readonly plan: PlaybackPlan | null
   readonly seconds: number
   readonly playing: boolean
+  readonly isPaused: boolean
   readonly loading: boolean
   readonly hasEnded: boolean
   readonly tvDrawsSubtitle: boolean
@@ -54,6 +55,7 @@ function usePlayback(
   const [plan, setPlan] = useState<PlaybackPlan | null>(null)
   const [seconds, setSeconds] = useState(0)
   const [playing, setPlaying] = useState(false)
+  const [isPaused, setIsPaused] = useState(false)
   const [loading, setLoading] = useState(true)
   const [hasEnded, setHasEnded] = useState(false)
   const [tvDrawsSubtitle, setTvDrawsSubtitle] = useState(false)
@@ -137,13 +139,18 @@ function usePlayback(
     }
   }
 
+  const wantToPlay = (wants: boolean) => {
+    wantsToPlay.current = wants
+    setIsPaused(!wants)
+  }
+
   const play = () => {
-    wantsToPlay.current = true
+    wantToPlay(true)
     player.play()
   }
 
   const pause = () => {
-    wantsToPlay.current = false
+    wantToPlay(false)
     player.pause()
   }
 
@@ -252,6 +259,7 @@ function usePlayback(
     plan,
     seconds,
     playing,
+    isPaused,
     loading,
     hasEnded,
     tvDrawsSubtitle,

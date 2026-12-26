@@ -39,7 +39,7 @@ import { CHOICE_RING, ChoicePill } from '@/ui/choice-pill.tsx'
 import { RING } from '@/ui/glass-pill.tsx'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
-import { useProblem } from '@/ui/use-problem.ts'
+import { useMessage } from '@/ui/use-message.ts'
 
 const SCREEN_HEIGHT = 1080
 const CHOICES_TOP = NAV_BAR_BOTTOM + 24
@@ -72,7 +72,7 @@ function LibraryScreen({
   const strings = useStrings()
   const { problem } = useLibraries(client, onChange)
   const { playTitle, problem: playProblem } = usePlayTitle(client, onPlay)
-  const [genresProblem, showGenresProblem] = useProblem()
+  const [genresProblem, showGenresProblem] = useMessage()
   const libraries = state.libraries ?? []
   const library = currentLibrary(state)
   const arranging = useArranging(library, state, onChange)

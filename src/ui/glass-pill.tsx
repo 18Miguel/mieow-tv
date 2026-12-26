@@ -11,6 +11,8 @@ const RING_GAP = 4
 const RING_WIDTH = 3
 const RING = RING_GAP + RING_WIDTH
 
+const ROUND_WIDTH = HEIGHT + 2 * RING
+
 const SURFACES = { shaded: glass, alone: glassAlone, blurred: glassEdge }
 
 type GlassLook = keyof typeof SURFACES
@@ -60,4 +62,4 @@ const styles = StyleSheet.create({
   focused: { backgroundColor: theme.accent }
 })
 
-export { GlassPill, RING, type GlassLook }
+export { GlassPill, RING, ROUND_WIDTH, type GlassLook }

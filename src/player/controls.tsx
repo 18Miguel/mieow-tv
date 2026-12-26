@@ -6,13 +6,14 @@ import { useLayer } from '@/focus/use-layer.ts'
 import { usePressHandler } from '@/focus/use-press-handler.ts'
 import type { Trickplay } from '@/jellyfin/trickplay.ts'
 import { useStrings } from '@/language/language-context.ts'
-import { Button } from '@/ui/button.tsx'
+import { Button, IconButton } from '@/ui/button.tsx'
 import { DownHint } from '@/ui/down-hint.tsx'
 import { OptionMenu } from '@/ui/option-menu.tsx'
 import type { Option } from '@/ui/option.ts'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
 
+import { choiceText } from './choice-text.ts'
 import {
   AUDIO_TRACKS,
   CONTROLS_BOTTOM,
@@ -67,6 +68,8 @@ interface Props {
   readonly choices: Readonly<Record<MenuName, Choices>>
   readonly trickplay: Trickplay | null
   readonly offer: Offer | null
+  readonly statsShown: boolean
+  readonly onChosen: (text: string) => void
   readonly onTogglePlay: () => void
   readonly onSeek: (seconds: number) => void
   readonly onToggleStats: () => void
@@ -80,15 +83,32 @@ function Controls({
   choices,
   trickplay,
   offer,
+  statsShown,
+  onChosen,
   onTogglePlay,
   onSeek,
   onToggleStats,
   onHide
 }: Props) {
   const strings = useStrings()
-  const audioMenu = useOptionMenu(AUDIO_TRACKS, choices[AUDIO_TRACKS])
-  const subtitlesMenu = useOptionMenu(SUBTITLES, choices[SUBTITLES])
-  const qualityMenu = useOptionMenu(QUALITY, choices[QUALITY])
+  const audioMenu = useOptionMenu(
+    AUDIO_TRACKS,
+    strings.audio,
+    choices[AUDIO_TRACKS],
+    onChosen
+  )
+  const subtitlesMenu = useOptionMenu(
+    SUBTITLES,
+    strings.subtitles,
+    choices[SUBTITLES],
+    onChosen
+  )
+  const qualityMenu = useOptionMenu(
+    QUALITY,
+    strings.quality,
+    choices[QUALITY],
+    onChosen
+  )
   const menus = [
     { ...audioMenu, icon: 'audio', label: strings.audioTracks },
     { ...subtitlesMenu, icon: 'subtitles', label: strings.subtitles },
@@ -142,6 +162,7 @@ function Controls({
           seconds={seconds}
           duration={duration}
           focused={isTimelineFocused || scrub !== null}
+          showsRemaining={!isFocused(BUTTON_ROW, INFO)}
           scrub={scrub}
           trickplay={trickplay}
         />
@@ -157,7 +178,12 @@ function Controls({
             </View>
           ))}
           <View style={styles.space} />
-          <Button icon="info" focused={isFocused(BUTTON_ROW, INFO)} />
+          <IconButton
+            icon="info"
+            hint={statsShown ? strings.hideStats : strings.showStats}
+            besideEdge="right"
+            focused={isFocused(BUTTON_ROW, INFO)}
+          />
         </View>
       </View>
       <DownHint height={CONTROLS_BOTTOM} opensNext={isButtonFocused} />
@@ -167,11 +193,14 @@ function Controls({
 
 function useOptionMenu(
   name: MenuName,
-  { options, current, onChoose }: Choices
+  title: string,
+  { options, current, onChoose }: Choices,
+  onChosen: (text: string) => void
 ) {
   const layer = useLayer(name)
   const choose = (key: string) => {
     layer.close()
+    onChosen(choiceText(title, options, key))
     onChoose(key)
   }
   return {

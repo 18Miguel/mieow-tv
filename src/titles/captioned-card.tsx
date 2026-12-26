@@ -26,15 +26,17 @@ function CaptionedCard({
   focused
 }: Props) {
   return (
-    <View style={[styles.card, faded && styles.faded]}>
-      <Poster
-        size={CARD_PICTURE}
-        name={video.Name}
-        uri={uri}
-        playedFraction={playedFractionOf(video)}
-        watched={isWatched(video)}
-        focused={focused}
-      />
+    <View style={styles.card}>
+      <View style={faded && styles.faded}>
+        <Poster
+          size={CARD_PICTURE}
+          name={video.Name}
+          uri={uri}
+          playedFraction={playedFractionOf(video)}
+          watched={isWatched(video)}
+          focused={focused}
+        />
+      </View>
       <Text style={styles.name} numberOfLines={1}>
         {name}
       </Text>
@@ -55,7 +57,7 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: '600'
   },
-  caption: { marginHorizontal: 5, color: theme.dim, fontSize: 22 }
+  caption: { marginHorizontal: 5, color: theme.dim, fontSize: 24 }
 })
 
 export { CaptionedCard }

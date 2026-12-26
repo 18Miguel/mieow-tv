@@ -3,7 +3,7 @@ import { type Dispatch, type SetStateAction, useEffect, useState } from 'react'
 import { JellyfinError } from '@/jellyfin/client.ts'
 import { useStrings } from '@/language/language-context.ts'
 import { problemText } from '@/language/problem-text.ts'
-import { useProblem } from '@/ui/use-problem.ts'
+import { useMessage } from '@/ui/use-message.ts'
 
 import {
   type HomeCards,
@@ -23,7 +23,7 @@ interface Options {
 function useHomeRows({ client, onCards, onSignedOut }: Options) {
   const strings = useStrings()
   const [problem, setProblem] = useState<string | null>(null)
-  const [notice, showNotice] = useProblem()
+  const [notice, showNotice] = useMessage()
 
   useEffect(() => {
     let wanted = true

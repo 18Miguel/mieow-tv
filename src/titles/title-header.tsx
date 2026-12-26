@@ -54,7 +54,7 @@ function TitleTexts({
 const styles = StyleSheet.create({
   header: { width: 1100, gap: 14 },
   facts: { color: theme.text, fontSize: 28, fontWeight: '600' },
-  genres: { color: theme.dim, fontSize: 26 },
+  genres: { maxWidth: 1020, color: theme.dim, fontSize: 26 },
   overview: { color: theme.text, fontSize: 26, lineHeight: 36 }
 })
 

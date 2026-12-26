@@ -1,9 +1,8 @@
-import { Animated, StyleSheet, View } from 'react-native'
+import { Animated, StyleSheet } from 'react-native'
 
 import { formatTime } from '@/jellyfin/time.ts'
 import type { Trickplay } from '@/jellyfin/trickplay.ts'
-import { Text } from '@/ui/text.tsx'
-import { theme } from '@/ui/theme.ts'
+import { Bubble } from '@/ui/bubble.tsx'
 import { useGlide } from '@/ui/use-glide.ts'
 
 import { PREVIEW_WIDTH, type Scrub, previewLeft } from './scrub.ts'
@@ -21,9 +20,7 @@ function ScrubPreview({ scrub, trickplay, marker, timelineWidth }: Props) {
   return (
     <Animated.View style={[styles.preview, { transform: [{ translateX }] }]}>
       {trickplay && <TrickplayPicture trickplay={trickplay} scrub={scrub} />}
-      <View style={styles.time}>
-        <Text style={styles.timeText}>{formatTime(scrub.target)}</Text>
-      </View>
+      <Bubble text={formatTime(scrub.target)} />
     </Animated.View>
   )
 }
@@ -37,14 +34,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     alignItems: 'center',
     gap: 10
-  },
-  time: {
-    paddingHorizontal: 20,
-    paddingVertical: 6,
-    borderRadius: 22,
-    backgroundColor: theme.glassAlone
-  },
-  timeText: { color: theme.text, fontSize: 28, fontWeight: '700' }
+  }
 })
 
 export { ScrubPreview }

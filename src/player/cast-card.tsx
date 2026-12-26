@@ -5,7 +5,7 @@ import { Portrait } from '@/ui/portrait.tsx'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
 
-const PORTRAIT_SIZE = 180
+const PORTRAIT_SIZE = 170
 const CAST_SHOWN = 8
 
 interface Props {
@@ -46,11 +46,11 @@ const styles = StyleSheet.create({
   portrait: { marginBottom: 14 },
   name: {
     color: theme.text,
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: '600',
     textAlign: 'center'
   },
-  role: { color: theme.dim, fontSize: 20 }
+  role: { color: theme.dim, fontSize: 24 }
 })
 
 export { CAST_SHOWN, CastCard, PORTRAIT_SIZE }

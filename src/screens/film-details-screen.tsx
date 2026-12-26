@@ -12,7 +12,7 @@ import type { SimilarTo } from '@/jellyfin/similar.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { useStrings } from '@/language/language-context.ts'
 import { usePlayTitle } from '@/titles/use-play-title.ts'
-import { useProblem } from '@/ui/use-problem.ts'
+import { useMessage } from '@/ui/use-message.ts'
 
 interface Props {
   readonly client: JellyfinClient
@@ -42,7 +42,7 @@ function FilmDetailsScreen({
     isLoading,
     reload
   } = useFilm(client, listed.Id)
-  const [saveProblem, showSaveProblem] = useProblem()
+  const [saveProblem, showSaveProblem] = useMessage()
   const favourite = useFavourite(client, film, showSaveProblem)
   const { playTitle, problem: playProblem } = usePlayTitle(client, onPlay)
   const more = useMoreMenu({

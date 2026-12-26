@@ -5,6 +5,8 @@ import { Animated, StyleSheet, View } from 'react-native'
 import { theme } from '@/ui/theme.ts'
 import { PANEL_GLIDE_MS, useGlide } from '@/ui/use-glide.ts'
 
+import { BACKDROP_SHADE } from './backdrop-shade.ts'
+
 const BACKDROP_HEIGHT = 1080
 const FADE_MS = 300
 const DIMNESS = 0.7
@@ -66,10 +68,7 @@ function useCrossfade(wanted: string | null) {
 const styles = StyleSheet.create({
   whole: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   dim: { backgroundColor: theme.background },
-  shade: {
-    experimental_backgroundImage:
-      'linear-gradient(to right, rgba(0, 0, 0, 0.8) 20%, transparent 85%), linear-gradient(to top, rgba(0, 0, 0, 0.8) 10%, transparent 70%)'
-  }
+  shade: { experimental_backgroundImage: BACKDROP_SHADE }
 })
 
 export { Backdrop, BACKDROP_HEIGHT }

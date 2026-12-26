@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 
-function useBriefly<Value>(milliseconds: number) {
+function useBriefly<Value>(timeFor: (value: Value) => number) {
   const [value, setValue] = useState<Value | null>(null)
 
   useEffect(() => {
     if (value === null) return
-    const timer = setTimeout(() => setValue(null), milliseconds)
+    const timer = setTimeout(() => setValue(null), timeFor(value))
     return () => clearTimeout(timer)
-  }, [value, milliseconds])
+  }, [value, timeFor])
 
   return [value, setValue] as const
 }

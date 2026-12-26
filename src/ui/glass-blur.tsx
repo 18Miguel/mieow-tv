@@ -1,17 +1,15 @@
 import { BlurView } from 'expo-blur'
 import { StyleSheet } from 'react-native'
 
+import { glassBlur } from './glass.ts'
+
 interface Props {
   readonly radius: number
 }
 
 function GlassBlur({ radius }: Props) {
   return (
-    <BlurView
-      intensity={50}
-      tint="default"
-      style={[styles.blur, { borderRadius: radius }]}
-    />
+    <BlurView {...glassBlur} style={[styles.blur, { borderRadius: radius }]} />
   )
 }
 

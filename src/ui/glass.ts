@@ -6,4 +6,10 @@ const glass = { ...glassEdge, backgroundColor: theme.glass } as const
 
 const glassAlone = { ...glassEdge, backgroundColor: theme.glassAlone } as const
 
-export { glass, glassAlone, glassEdge }
+const glassBlur = {
+  tint: 'systemThickMaterialDark',
+  intensity: 72,
+  blurReductionFactor: 5.76
+} as const
+
+export { glass, glassBlur, glassAlone, glassEdge }

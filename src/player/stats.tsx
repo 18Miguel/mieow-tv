@@ -98,12 +98,12 @@ const styles = StyleSheet.create({
   title: {
     marginBottom: 4,
     color: theme.text,
-    fontSize: 22,
+    fontSize: 26,
     fontWeight: '700'
   },
   row: { flexDirection: 'row', gap: 12 },
-  label: { width: 160, color: theme.dim, fontSize: 19 },
-  value: { flex: 1, color: theme.text, fontSize: 19 }
+  label: { width: 176, color: theme.dim, fontSize: 24 },
+  value: { flex: 1, color: theme.text, fontSize: 24 }
 })
 
 export { Stats }

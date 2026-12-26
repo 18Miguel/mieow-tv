@@ -1,9 +1,6 @@
 import type { Language } from './language.ts'
 
 const english = {
-  loading: 'Loading…',
-  connecting: 'Connecting…',
-
   yourServer: 'Your Jellyfin server',
   enterCode: 'In Jellyfin, open your profile, then Quick Connect, and enter',
   quickConnectOff: 'Quick Connect is turned off on this server.',
@@ -88,6 +85,9 @@ const english = {
   markAsWatched: 'Mark as watched',
   markAsUnwatched: 'Mark as unwatched',
   trailer: 'Trailer',
+  addToFavourites: 'Add to favourites',
+  removeFromFavourites: 'Remove from favourites',
+  moreOptions: 'More options',
   chooseVersion: 'Choose version',
   version: (place: number) => `Version ${place}`,
 
@@ -110,6 +110,8 @@ const english = {
   playbackFailedBecause: (detail: string) => `Playback failed (${detail}).`,
   subtitlesFailed: 'Subtitles failed.',
 
+  showStats: 'Show stats',
+  hideStats: 'Hide stats',
   file: 'File',
   video: 'Video',
   audio: 'Audio',
@@ -204,9 +206,6 @@ const english = {
 type Strings = typeof english
 
 const portuguese: Strings = {
-  loading: 'A carregar…',
-  connecting: 'A ligar…',
-
   yourServer: 'O seu servidor Jellyfin',
   enterCode:
     'No Jellyfin, abra o seu perfil, depois Ligação rápida, e introduza',
@@ -294,6 +293,9 @@ const portuguese: Strings = {
   markAsWatched: 'Marcar como visto',
   markAsUnwatched: 'Marcar como não visto',
   trailer: 'Trailer',
+  addToFavourites: 'Adicionar aos favoritos',
+  removeFromFavourites: 'Remover dos favoritos',
+  moreOptions: 'Mais opções',
   chooseVersion: 'Escolher versão',
   version: (place) => `Versão ${place}`,
 
@@ -316,6 +318,8 @@ const portuguese: Strings = {
   playbackFailedBecause: (detail) => `A reprodução falhou (${detail}).`,
   subtitlesFailed: 'As legendas falharam.',
 
+  showStats: 'Mostrar estatísticas',
+  hideStats: 'Ocultar estatísticas',
   file: 'Ficheiro',
   video: 'Vídeo',
   audio: 'Áudio',

@@ -3,7 +3,8 @@ import { StyleSheet, View } from 'react-native'
 import { progressOf } from '@/jellyfin/progress.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { useFormats, useStrings } from '@/language/language-context.ts'
-import { Button } from '@/ui/button.tsx'
+import { ROOM_ABOVE_BUTTONS } from '@/titles/row-scroll.ts'
+import { Button, IconButton } from '@/ui/button.tsx'
 import { RING } from '@/ui/glass-pill.tsx'
 import { ProgressBar } from '@/ui/progress-bar.tsx'
 import { Text } from '@/ui/text.tsx'
@@ -45,21 +46,33 @@ function DetailsButtons({ video, isFavourite, isFocused, more }: Props) {
             focused={isFocused(BUTTONS, MAIN)}
           />
         )}
-        <Button
+        <IconButton
           look="blurred"
           icon="heart"
           iconFilled={isFavourite}
+          hint={
+            isFavourite ? strings.removeFromFavourites : strings.addToFavourites
+          }
+          besideEdge={video ? undefined : 'left'}
           focused={isFocused(BUTTONS, FAVOURITE)}
         />
         <View>
           {more.menu}
-          <Button
-            look="blurred"
-            {...(more.onlyLabel === null
-              ? { icon: 'more' }
-              : { icon: 'tick', label: more.onlyLabel })}
-            focused={isFocused(BUTTONS, MORE)}
-          />
+          {more.onlyLabel === null ? (
+            <IconButton
+              look="blurred"
+              icon="more"
+              hint={strings.moreOptions}
+              focused={isFocused(BUTTONS, MORE)}
+            />
+          ) : (
+            <Button
+              look="blurred"
+              icon="tick"
+              label={more.onlyLabel}
+              focused={isFocused(BUTTONS, MORE)}
+            />
+          )}
         </View>
       </View>
     </>
@@ -79,7 +92,7 @@ const styles = StyleSheet.create({
     height: 82,
     flexDirection: 'row',
     gap: 10,
-    marginTop: 20,
+    marginTop: ROOM_ABOVE_BUTTONS,
     marginHorizontal: -RING
   }
 })

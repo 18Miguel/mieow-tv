@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native'
 
+import { ROOM_ABOVE_BUTTONS } from '@/titles/row-scroll.ts'
 import { Bone, Skeleton } from '@/ui/skeleton.tsx'
 
 const LINE = 22
@@ -41,7 +42,11 @@ function ButtonsSkeleton() {
 
 const styles = StyleSheet.create({
   texts: { gap: 14, paddingVertical: 4 },
-  buttons: { height: 82, marginTop: 20, justifyContent: 'center' },
+  buttons: {
+    height: 82,
+    marginTop: ROOM_ABOVE_BUTTONS,
+    justifyContent: 'center'
+  },
   row: { flexDirection: 'row', gap: 24 }
 })
 
