@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     borderWidth: RING,
     borderColor: 'transparent'
   },
-  focusedRing: { borderColor: theme.accent },
+  focusedRing: { borderColor: theme.highlight },
   name: {
     marginTop: 6,
     color: theme.text,

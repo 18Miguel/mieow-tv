@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
     borderWidth: RING_WIDTH,
     borderColor: 'transparent'
   },
-  focusedRing: { borderColor: theme.accent },
+  focusedRing: { borderColor: theme.highlight },
   pill: {
     height: HEIGHT,
     flexDirection: 'row',
@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS
   },
   round: { width: HEIGHT, justifyContent: 'center', paddingHorizontal: 0 },
-  focused: { backgroundColor: theme.accent }
+  focused: { backgroundColor: theme.highlight }
 })
 
 export { GlassPill, RING, ROUND_WIDTH, type GlassLook }

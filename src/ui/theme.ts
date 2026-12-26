@@ -1,9 +1,10 @@
 const theme = {
   background: '#000000',
   surface: 'rgba(255, 255, 255, 0.14)',
-  accent: '#e6e6e6',
-  onAccent: '#000000',
-  dimOnAccent: 'rgba(0, 0, 0, 0.6)',
+  accent: '#f5a3b7',
+  highlight: '#e6e6e6',
+  onHighlight: '#000000',
+  dimOnHighlight: 'rgba(0, 0, 0, 0.6)',
   text: '#ffffff',
   dim: 'rgba(255, 255, 255, 0.7)',
   glass: 'rgba(255, 255, 255, 0.16)',

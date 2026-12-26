@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
     width: PILL.height,
     height: PILL.height,
     borderRadius: RADIUS,
-    backgroundColor: theme.accent
+    backgroundColor: theme.highlight
   },
   left: { left: 0 },
   right: { right: 0 },
@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
     left: RADIUS,
     width: FULL_MIDDLE,
     height: PILL.height,
-    backgroundColor: theme.accent
+    backgroundColor: theme.highlight
   }
 })
 

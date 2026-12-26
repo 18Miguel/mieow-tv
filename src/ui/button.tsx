@@ -22,6 +22,7 @@ interface LabelledProps extends Look {
 interface IconProps extends Look {
   readonly icon: IconName
   readonly iconFilled?: boolean
+  readonly iconColor?: string | undefined
   readonly hint: string
   readonly besideEdge?: ScreenEdge | undefined
 }
@@ -43,6 +44,7 @@ function Button({ icon, label, focused, look = 'shaded' }: LabelledProps) {
 function IconButton({
   icon,
   iconFilled = false,
+  iconColor,
   hint,
   besideEdge,
   focused,
@@ -54,7 +56,7 @@ function IconButton({
         <Icon
           name={icon}
           size={ICON_SIZE}
-          color={colorOf(focused)}
+          color={colorOf(focused, iconColor)}
           filled={iconFilled}
         />
       </GlassPill>
@@ -63,8 +65,8 @@ function IconButton({
   )
 }
 
-function colorOf(focused: boolean): string {
-  return focused ? theme.onAccent : theme.text
+function colorOf(focused: boolean, unfocused: string = theme.text): string {
+  return focused ? theme.onHighlight : unfocused
 }
 
 const styles = StyleSheet.create({

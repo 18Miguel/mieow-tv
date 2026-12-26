@@ -50,6 +50,7 @@ function DetailsButtons({ video, isFavourite, isFocused, more }: Props) {
           look="blurred"
           icon="heart"
           iconFilled={isFavourite}
+          iconColor={isFavourite ? theme.accent : undefined}
           hint={
             isFavourite ? strings.removeFromFavourites : strings.addToFavourites
           }

@@ -37,7 +37,7 @@ function SearchField({
   onTyped
 }: Props) {
   const font = useFont()
-  const color = focused ? theme.onAccent : theme.text
+  const color = focused ? theme.onHighlight : theme.text
   return (
     <View style={[styles.ring, focused && styles.focusedRing]}>
       <View style={[styles.field, focused && styles.focused]}>
@@ -48,7 +48,7 @@ function SearchField({
           value={text}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor={focused ? theme.dimOnAccent : theme.dim}
+          placeholderTextColor={focused ? theme.dimOnHighlight : theme.dim}
           autoCapitalize="none"
           autoCorrect={false}
           returnKeyType="search"
@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
     borderWidth: RING_WIDTH,
     borderColor: 'transparent'
   },
-  focusedRing: { borderColor: theme.accent },
+  focusedRing: { borderColor: theme.highlight },
   field: {
     ...PILL,
     flexDirection: 'row',
@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
     borderRadius: PILL.height / 2,
     ...glass
   },
-  focused: { backgroundColor: theme.accent },
+  focused: { backgroundColor: theme.highlight },
   text: {
     flex: 1,
     height: PILL.height,

@@ -17,7 +17,7 @@ interface Props {
 }
 
 function ChoicePill({ icon, label, isCurrent, focused }: Props) {
-  const color = focused ? theme.onAccent : theme.text
+  const color = focused ? theme.onHighlight : theme.text
   return (
     <View style={[styles.ring, focused && styles.focusedRing]}>
       <View
@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     borderWidth: RING_WIDTH,
     borderColor: 'transparent'
   },
-  focusedRing: { borderColor: theme.accent },
+  focusedRing: { borderColor: theme.highlight },
   pill: {
     height: HEIGHT,
     flexDirection: 'row',
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     borderRadius: HEIGHT / 2
   },
   current: { backgroundColor: theme.surface },
-  focused: { backgroundColor: theme.accent },
+  focused: { backgroundColor: theme.highlight },
   label: { flexShrink: 1, fontSize: 26, fontWeight: '600' }
 })
 

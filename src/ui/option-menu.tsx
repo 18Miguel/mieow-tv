@@ -110,7 +110,7 @@ function OptionMenu({
 }
 
 function labelColor(focused: boolean, isOff: boolean): string {
-  if (focused) return isOff ? theme.dimOnAccent : theme.onAccent
+  if (focused) return isOff ? theme.dimOnHighlight : theme.onHighlight
   return isOff ? theme.dim : theme.text
 }
 
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
     borderWidth: RING_WIDTH,
     borderColor: 'transparent'
   },
-  focusedRing: { borderColor: theme.accent },
+  focusedRing: { borderColor: theme.highlight },
   row: {
     flex: 1,
     flexDirection: 'row',
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     borderRadius: ROW_RADIUS
   },
-  focusedRow: { backgroundColor: theme.accent },
+  focusedRow: { backgroundColor: theme.highlight },
   label: { flex: 1, fontSize: 26 }
 })
 

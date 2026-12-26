@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.35)',
     overflow: 'hidden'
   },
-  played: { height: '100%', backgroundColor: theme.accent }
+  played: { height: '100%', backgroundColor: theme.highlight }
 })
 
 export { ProgressBar }

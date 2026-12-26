@@ -13,8 +13,8 @@ interface Props {
 }
 
 function SettingLine({ label, value, icon, focused }: Props) {
-  const color = focused ? theme.onAccent : theme.text
-  const quiet = focused ? theme.dimOnAccent : theme.dim
+  const color = focused ? theme.onHighlight : theme.text
+  const quiet = focused ? theme.dimOnHighlight : theme.dim
   return (
     <GlassPill look="alone" focused={focused}>
       <Text style={[styles.label, { color }]} numberOfLines={1}>

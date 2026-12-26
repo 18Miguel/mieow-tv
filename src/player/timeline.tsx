@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden'
   },
   played: { height: '100%', backgroundColor: theme.dim },
-  focusedPlayed: { backgroundColor: theme.accent },
+  focusedPlayed: { backgroundColor: theme.highlight },
   marker: {
     ...MARKER,
     position: 'absolute',

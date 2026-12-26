@@ -42,7 +42,7 @@ const Poster = memo(function Poster({
         )}
         {watched && (
           <View style={styles.watched}>
-            <Icon name="tick" size={26} color={theme.onAccent} />
+            <Icon name="tick" size={26} color={theme.onHighlight} />
           </View>
         )}
         {!watched && unwatched !== null && (
@@ -75,7 +75,7 @@ const badge = {
   alignItems: 'center',
   justifyContent: 'center',
   borderRadius: 20,
-  backgroundColor: theme.accent
+  backgroundColor: theme.highlight
 } as const
 
 const styles = StyleSheet.create({
@@ -90,13 +90,13 @@ const styles = StyleSheet.create({
     backgroundColor: theme.surface,
     overflow: 'hidden'
   },
-  focused: { borderColor: theme.accent },
+  focused: { borderColor: theme.highlight },
   image: { flex: 1 },
   watched: { ...badge, width: 40 },
   unwatched: { ...badge, minWidth: 40, paddingHorizontal: 10 },
   mark: { ...badge, maxWidth: '90%', paddingHorizontal: 16 },
-  markText: { color: theme.onAccent, fontSize: 24, fontWeight: '600' },
-  count: { color: theme.onAccent, fontSize: 24, fontWeight: '700' },
+  markText: { color: theme.onHighlight, fontSize: 24, fontWeight: '600' },
+  count: { color: theme.onHighlight, fontSize: 24, fontWeight: '700' },
   progress: { position: 'absolute', right: 14, bottom: 14, left: 14 },
   fallback: { color: theme.text, fontSize: 24, padding: 16 }
 })
