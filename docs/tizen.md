@@ -10,6 +10,7 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. Eac
 
 - **Video sits on a hardware plane under the UI.** The package cuts a hole over the whole video view, and whatever the picture leaves uncovered shows the TV's home screen. Size video through layout: transforms and rounded corners do not reach the plane. Screenshots show it as transparent.
 - **The video view uses `contentFit="fill"`** at the picture's own shape. `contain` can round the picture a pixel smaller than the hole and leave a bright line.
+- **The picture can stop a few pixels short of the area it was given**, seen above and below a wide film on the S93D, though the hole and the plane get the same rectangle. So the black bars are drawn over the video and overlap its edges by 8 pixels.
 - **Stream tokens go in the URL.** The player drops every header except Cookie and User-Agent. Keep stream URLs out of logs.
 - **Audio tracks match by position.** In direct play, the nth Jellyfin audio stream is the player's nth track.
 - **Text subtitles are drawn by the app** from Jellyfin's JSON cues, because the player reads few formats. ASS loses its styling. Picture subtitles (PGS) are burned in by the server, so choosing one reopens the stream as a transcode. Ask for subtitle -1 when none should be burned in: otherwise the server may pick one.
