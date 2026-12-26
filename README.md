@@ -12,6 +12,7 @@ Quick Connect sign-in, rows of films and series, their details, and a player.
 | `pnpm format` | Formats the code with Oxfmt | anything |
 | `pnpm format:check` | Checks the format without changing files | anything |
 | `pnpm bundle` | Bundles the JavaScript to `dist/` | anything |
+| `pnpm icon` | Draws `assets/icon.png` again from the shapes in `src/ui/brand-shapes.ts` | anything |
 | `pnpm run doctor` | Lists what the native build still needs | anything |
 | `pnpm run package` | Builds the `.tpk` | Linux or macOS |
 | `pnpm tizen` | Builds, installs and starts it on the TV | Linux or macOS |

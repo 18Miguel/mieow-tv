@@ -12,6 +12,7 @@ interface Letter {
 }
 
 const PAW_MIDDLE = { x: 50, y: 52 }
+const PAW_LEAN = 30
 
 const PAD =
   'M50 50C62 50 77 66 77 78C77 87 69 90.5 61 88.5C54 86.7 46 86.7 39 88.5C31 90.5 23 87 23 78C23 66 38 50 50 50z'
@@ -24,7 +25,6 @@ const TOES: readonly Toe[] = [
 ]
 
 const SYMBOL = {
-  lean: `rotate(30 ${PAW_MIDDLE.x} ${PAW_MIDDLE.y})`,
   left: 11.95,
   top: 11.26,
   width: 79.55,
@@ -50,14 +50,15 @@ const TV: readonly Letter[] = [
   { x: 438, path: 'M0 -3L23.5 73L47 -3' }
 ]
 
-const LOGO = { left: -161, top: -34.5, width: 651, height: 132 }
+const BRAND_LOGO = { left: -161, top: -34.5, width: 651, height: 132 }
 
 export {
   DOT,
-  LOGO,
+  BRAND_LOGO,
   NAME,
   NAME_STROKE,
   PAD,
+  PAW_LEAN,
   PAW_MIDDLE,
   SYMBOL,
   TOES,

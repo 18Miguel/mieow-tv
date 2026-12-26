@@ -2,10 +2,12 @@ import Svg, { Circle, G, Path } from 'react-native-svg'
 
 import {
   DOT,
-  LOGO,
+  BRAND_LOGO,
   type Letter,
   NAME,
   NAME_STROKE,
+  PAW_LEAN,
+  PAW_MIDDLE,
   SYMBOL,
   TV,
   TV_STROKE
@@ -13,7 +15,7 @@ import {
 import { Paw } from './paw.tsx'
 import { theme } from './theme.ts'
 
-const SYMBOL_SCALE = LOGO.height / SYMBOL.height
+const SYMBOL_SCALE = BRAND_LOGO.height / SYMBOL.height
 
 interface Props {
   readonly height: number
@@ -22,9 +24,9 @@ interface Props {
 function BrandLogo({ height }: Props) {
   return (
     <Svg
-      width={(height * LOGO.width) / LOGO.height}
+      width={(height * BRAND_LOGO.width) / BRAND_LOGO.height}
       height={height}
-      viewBox={`${LOGO.left} ${LOGO.top} ${LOGO.width} ${LOGO.height}`}
+      viewBox={`${BRAND_LOGO.left} ${BRAND_LOGO.top} ${BRAND_LOGO.width} ${BRAND_LOGO.height}`}
     >
       <LeaningPaw />
       <Lettering />
@@ -35,7 +37,7 @@ function BrandLogo({ height }: Props) {
 function LeaningPaw() {
   return (
     <G
-      transform={`translate(${LOGO.left} ${LOGO.top}) scale(${SYMBOL_SCALE}) translate(${-SYMBOL.left} ${-SYMBOL.top}) ${SYMBOL.lean}`}
+      transform={`translate(${BRAND_LOGO.left} ${BRAND_LOGO.top}) scale(${SYMBOL_SCALE}) translate(${-SYMBOL.left} ${-SYMBOL.top}) rotate(${PAW_LEAN} ${PAW_MIDDLE.x} ${PAW_MIDDLE.y})`}
     >
       <Paw color={theme.accent} />
     </G>
