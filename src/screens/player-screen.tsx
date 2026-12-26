@@ -13,6 +13,7 @@ import { badges } from '@/player/badges.ts'
 import { CAST_SHOWN, PORTRAIT_SIZE } from '@/player/cast-card.tsx'
 import {
   AUDIO_TRACKS,
+  HEIGHT_WITH_CARD,
   QUALITY,
   SUBTITLES,
   SUMMARY_LAYER
@@ -29,6 +30,7 @@ import {
   qualityKey,
   qualityOptions
 } from '@/player/quality-options.ts'
+import { SimilarAtEndCard } from '@/player/similar-at-end-card.tsx'
 import { Stats } from '@/player/stats.tsx'
 import { SummaryCards } from '@/player/summary-cards.tsx'
 import { OFF, audioOptions, subtitleOptions } from '@/player/track-options.ts'
@@ -40,6 +42,7 @@ import { useNextEpisode } from '@/player/use-next-episode.ts'
 import { useOpenPanel } from '@/player/use-open-panel.ts'
 import { usePlayback } from '@/player/use-playback.ts'
 import { useSegments } from '@/player/use-segments.ts'
+import { useSimilarAtEnd } from '@/player/use-similar-at-end.ts'
 import { useSimilarTitles } from '@/player/use-similar-titles.ts'
 import { useSkip } from '@/player/use-skip.ts'
 import { useSubtitleText } from '@/player/use-subtitle-text.ts'
@@ -129,6 +132,14 @@ function PlayerScreen({
     playback.countAsFinished()
     onPlayNext(next, usedTracks(plan))
   }
+  const similarAtEnd = useSimilarAtEnd({
+    item,
+    similar,
+    hasEnded,
+    controlsShown: controls.areShown,
+    onHideControls: controls.hide,
+    onClose
+  })
   const nextEpisode = useNextEpisode({
     hasNext: next !== null,
     playsNext,
@@ -140,9 +151,9 @@ function PlayerScreen({
     controlsShown: controls.areShown,
     onHideControls: controls.hide,
     onPlayNext: playNext,
-    onClose
+    onEnd: similarAtEnd.settleEnd
   })
-  const offer = nextEpisode ?? skip
+  const offer = similarAtEnd.isShown ? null : (nextEpisode ?? skip)
   useAwakeWhile(playing)
 
   const pauseAndShowControls = () => {
@@ -225,10 +236,12 @@ function PlayerScreen({
   return (
     <View style={styles.page}>
       <Picture player={player} sizeUntilLoaded={plan?.pictureSize ?? null} />
-      {controls.areShown && (
+      {(controls.areShown || similarAtEnd.isShown) && (
         <ControlsShade
-          controlsHeight={controlsHeight}
-          showsTitle={!summary.isOpen}
+          controlsHeight={
+            similarAtEnd.isShown ? HEIGHT_WITH_CARD : controlsHeight
+          }
+          showsTitle={!summary.isOpen && !similarAtEnd.isShown}
         />
       )}
       {showsStats && (
@@ -238,10 +251,10 @@ function PlayerScreen({
           plan={plan}
           seconds={seconds}
           duration={duration}
-          visible={!isPanelOpen}
+          visible={!isPanelOpen && !similarAtEnd.isShown}
         />
       )}
-      {subtitleText !== '' && !tvDrawsSubtitle && (
+      {subtitleText !== '' && !tvDrawsSubtitle && !similarAtEnd.isShown && (
         <View
           style={[
             styles.subtitles,
@@ -274,6 +287,14 @@ function PlayerScreen({
           similar={similar}
           onPlayFromBeginning={playFromBeginning}
           onChooseSimilar={onChooseSimilar}
+        />
+      )}
+      {similarAtEnd.isShown && (
+        <SimilarAtEndCard
+          client={client}
+          titles={similar}
+          startsAt={similarAtEnd.startsAt}
+          onChoose={onChooseSimilar}
         />
       )}
       {offer && !controls.areShown && (

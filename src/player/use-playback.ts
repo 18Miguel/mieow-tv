@@ -81,6 +81,12 @@ function usePlayback(
     settling.current = null
   }
 
+  const dropOpening = () => {
+    request.current++
+    opening.current = null
+    setLoading(false)
+  }
+
   const report = (event: 'start' | 'progress' | 'stop') => {
     const current = active.current
     if (!current) return
@@ -225,6 +231,7 @@ function usePlayback(
       }),
       player.addListener('playToEnd', () => {
         cancelSeek()
+        dropOpening()
         setHasEnded(true)
       })
     ]

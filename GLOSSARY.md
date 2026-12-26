@@ -57,7 +57,7 @@ The technical lines about the video and how it is being played, which stay over 
 _Avoid_: Info panel, debug info
 
 **Summary**:
-The cards about the title being played, which take the place of the controls, one at a time: one describes it, with a button to play it from the beginning, one shows its cast, and one offers similar titles.
+The cards about the title being played, which take the place of the controls, one at a time: one describes it, with a button to play it from the beginning, one shows its cast, and one offers similar titles. The last one also appears alone when a film ends.
 _Avoid_: Metadata, info card
 
 **Jump**:

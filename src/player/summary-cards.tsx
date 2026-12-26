@@ -8,14 +8,13 @@ import type { MediaItem } from '@/jellyfin/types.ts'
 
 import { Card } from './card.tsx'
 import { CastCard } from './cast-card.tsx'
-import { SUMMARY_LAYER } from './controls-layout.ts'
+import { SIMILAR, SUMMARY_LAYER } from './controls-layout.ts'
 import { SimilarCard } from './similar-card.tsx'
 import type { Place } from './slide.tsx'
 import { SummaryCard } from './summary-card.tsx'
 
 const PLAY_FROM_BEGINNING = 'play-from-beginning'
 const CAST = 'cast'
-const SIMILAR = 'similar'
 
 interface Props {
   readonly client: Pick<JellyfinClient, 'landscapeUrl' | 'backdropUrl'>

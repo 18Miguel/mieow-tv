@@ -28,7 +28,7 @@ interface Options {
   readonly controlsShown: boolean
   readonly onHideControls: () => void
   readonly onPlayNext: () => void
-  readonly onClose: () => void
+  readonly onEnd: () => void
 }
 
 function useNextEpisode({
@@ -42,7 +42,7 @@ function useNextEpisode({
   controlsShown,
   onHideControls,
   onPlayNext,
-  onClose
+  onEnd
 }: Options): Offer | null {
   const strings = useStrings()
   const { isOpen, open, close } = useLayer(NEXT_EPISODE_LAYER)
@@ -72,7 +72,7 @@ function useNextEpisode({
   }, [stage, isNear, controlsShown, isOpen, restart, open, close])
 
   const settleEnd = useEffectEvent(() => {
-    if (leavesAtEnd(stage, hasNext)) onClose()
+    if (leavesAtEnd(stage, hasNext)) onEnd()
     else if (controlsShown) onHideControls()
   })
 
