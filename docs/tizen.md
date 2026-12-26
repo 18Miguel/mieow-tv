@@ -1,0 +1,23 @@
+# How the TV differs from other React Native targets
+
+The package's own reference is `node_modules/@kromatv/react-native-tizen/docs/`. Check there that an Expo module, prop or React Native API works on Tizen before using it.
+
+## Focus
+
+Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. Each screen keeps its focused index in state and moves it from `useTVEventHandler`.
+
+## Playback
+
+- **Video sits on a hardware plane under the UI.** The package cuts a hole over the whole video view, and whatever the picture leaves uncovered shows the TV's home screen. Size video through layout: transforms and rounded corners do not reach the plane. Screenshots show it as transparent.
+- **The video view uses `contentFit="fill"`** at the picture's own shape. `contain` can round the picture a pixel smaller than the hole and leave a bright line.
+- **Stream tokens go in the URL.** The player drops every header except Cookie and User-Agent. Keep stream URLs out of logs.
+- **Audio tracks match by position.** In direct play, the nth Jellyfin audio stream is the player's nth track.
+- **Text subtitles are drawn by the app** from Jellyfin's JSON cues, because the player reads few formats. ASS loses its styling. Picture subtitles (PGS) are burned in by the server, so choosing one reopens the stream as a transcode. Ask for subtitle -1 when none should be burned in: otherwise the server may pick one.
+- **DTS, TrueHD and FLAC are transcoded**: the TV cannot decode them. `src/jellyfin/device-profile.ts` tells the server what the TV plays.
+- **Dolby Vision is not supported.** Files with an HDR10, HLG or SDR fallback are sent as they are. Jellyfin calls the ones without a fallback `DOVI` (profile 5, and AV1 profile 10.0), and only those are converted.
+
+## Dependencies
+
+- Expo, React Native and the Tizen package move together. Before upgrading one, match all of them to the Tizen package's example app.
+- pnpm overrides live in `pnpm-workspace.yaml`, the only place pnpm 11+ reads them. They keep one React Native in the app, the TV fork. `nodeLinker: hoisted` is there because Metro and Babel expect a flat `node_modules`.
+- The app id stays `org.mieow.tv`, so it installs beside the Litefin-based MiEOW app.

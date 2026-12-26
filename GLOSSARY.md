@@ -1,0 +1,65 @@
+# MiEOW TV
+
+A Jellyfin client for one Samsung TV. These are the words the app, its code and its docs use for what is on screen.
+
+## Language
+
+**Title**:
+A film or a series, as a person browses it. An episode belongs to a title and is not one.
+_Avoid_: Media, item, content
+
+**Main screen**:
+A screen reached from the nav bar, such as Home or Library.
+_Avoid_: Tab, page
+
+**Nav bar**:
+The pill at the top of every main screen that switches between them.
+_Avoid_: Sidebar, menu, tab bar
+
+**Details**:
+The screen about one title, where playback starts from.
+_Avoid_: Info page, item page
+
+**Backdrop**:
+The full-screen picture of a title behind Home and Details.
+_Avoid_: Hero, banner, background
+
+**Favourite**:
+A title the user marked on the Jellyfin server, shared with every other Jellyfin client.
+_Avoid_: Watchlist, My list
+
+**Controls**:
+Everything drawn over a playing video: the title, the timeline and the buttons.
+_Avoid_: OSD, overlay
+
+**Timeline**:
+The bar in the controls that shows the position in the video and is used to scrub.
+_Avoid_: Seekbar, progress bar
+
+**Jump**:
+Moving playback by a fixed number of seconds at once.
+_Avoid_: Skip
+
+**Scrub**:
+Choosing a new position on the timeline without moving playback until the choice is confirmed.
+_Avoid_: Seek, drag
+
+**Trickplay**:
+The preview pictures the Jellyfin server makes for a video, shown while scrubbing.
+_Avoid_: Thumbnails, storyboard
+
+**Segment**:
+A marked stretch of a video on the Jellyfin server: intro, recap, preview, credits or adverts. The viewer can skip one.
+_Avoid_: Chapter, marker
+
+**Quality**:
+The highest resolution the viewer accepts, named by resolution. "Original" means the file as it is.
+_Avoid_: Bitrate, bandwidth
+
+**Discover**:
+The main screen for titles that Seerr knows about, whether or not the library has them.
+_Avoid_: Explore, Seerr tab
+
+**Request**:
+Asking Seerr to add a film, or chosen seasons of a series, to the library.
+_Avoid_: Download, order

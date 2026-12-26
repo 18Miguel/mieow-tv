@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "MiEOW TV",
+    "slug": "mieow-tv",
+    "version": "0.1.0",
+    "orientation": "landscape",
+    "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
+    "plugins": [
+      [
+        "@kromatv/react-native-tizen",
+        { "package": "org.mieow.tv", "label": "MiEOW TV", "locales": ["en", "pt-PT"] }
+      ],
+      "expo-video"
+    ]
+  }
+}

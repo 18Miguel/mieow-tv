@@ -1,0 +1,8 @@
+node_modules/
+.expo/
+dist/
+build/
+*.tpk
+*.p12
+*.log
+expo-env.d.ts

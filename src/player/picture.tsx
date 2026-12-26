@@ -1,0 +1,32 @@
+import { useEvent } from 'expo';
+import { type VideoPlayer, VideoView } from 'expo-video';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import type { Size } from '../size.ts';
+import { fitPicture } from './fit-picture.ts';
+
+interface Props {
+  readonly player: VideoPlayer;
+  readonly sizeUntilLoaded: Size | null;
+}
+
+export function Picture({ player, sizeUntilLoaded }: Props) {
+  const screen = useWindowDimensions();
+  const { videoTrack } = useEvent(player, 'videoTrackChange', { videoTrack: player.videoTrack });
+  const size = videoTrack?.size ?? sizeUntilLoaded ?? screen;
+
+  return (
+    <View style={styles.page}>
+      <VideoView
+        player={player}
+        contentFit="fill"
+        nativeControls={false}
+        style={[styles.video, fitPicture(size, screen)]}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: '#000' },
+  video: { position: 'absolute' },
+});

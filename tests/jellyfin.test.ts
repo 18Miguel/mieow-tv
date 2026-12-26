@@ -1,0 +1,144 @@
+import assert from 'node:assert/strict';
+import { afterEach, test } from 'node:test';
+import { JellyfinClient, normalizeServer } from '../src/jellyfin/client.ts';
+import { planPlayback } from '../src/jellyfin/playback.ts';
+import { parseCues, textAt } from '../src/jellyfin/subtitles.ts';
+import { formatTime } from '../src/jellyfin/time.ts';
+
+const realFetch = globalThis.fetch;
+afterEach(() => {
+  globalThis.fetch = realFetch;
+});
+
+interface Call {
+  url: string;
+  headers: Record<string, string>;
+  body: Record<string, unknown> | undefined;
+}
+
+function answer(...bodies: unknown[]): Call[] {
+  const calls: Call[] = [];
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    calls.push({
+      url,
+      headers: init.headers as Record<string, string>,
+      body: init.body ? JSON.parse(init.body as string) : undefined,
+    });
+    return new Response(JSON.stringify(bodies.shift()), { status: 200 });
+  }) as typeof fetch;
+  return calls;
+}
+
+const session = { server: 'http://tv', token: 'tok', userId: 'u1', userName: 'Someone' };
+const client = new JellyfinClient('http://tv', 'dev1', session);
+const streams = [
+  { Index: 0, Type: 'Video' },
+  { Index: 1, Type: 'Audio', Codec: 'eac3' },
+  { Index: 2, Type: 'Audio', Codec: 'aac' },
+  { Index: 3, Type: 'Subtitle', IsTextSubtitleStream: true },
+];
+
+test('a server address needs no scheme or trailing slash', () => {
+  assert.equal(normalizeServer(' 192.168.1.10:8096/ '), 'http://192.168.1.10:8096');
+  assert.equal(normalizeServer('https://tv.test/jelly/'), 'https://tv.test/jelly');
+});
+
+test('Quick Connect waits until the code is approved', async () => {
+  const guest = new JellyfinClient('http://tv', 'dev1');
+  answer({ Authenticated: false });
+  assert.equal(await guest.finishQuickConnect('s'), null);
+  const calls = answer({ Authenticated: true }, { AccessToken: 't', User: { Id: 'u', Name: 'N' } });
+  assert.deepEqual(await guest.finishQuickConnect('s'), {
+    server: 'http://tv', token: 't', userId: 'u', userName: 'N',
+  });
+  assert.deepEqual(calls[1]?.body, { Secret: 's' });
+  assert.ok(!calls[0]?.headers.Authorization?.includes('Token='));
+});
+
+test('direct play carries the token in the address and picks the track by position', async () => {
+  const calls = answer({
+    PlaySessionId: 'p',
+    MediaSources: [{ Id: 'm', SupportsDirectPlay: true, MediaStreams: streams }],
+  });
+  const plan = await planPlayback(client, 'i', 2);
+  const url = new URL(plan.url);
+  assert.equal(plan.method, 'DirectPlay');
+  assert.equal(url.pathname, '/Videos/i/stream');
+  assert.equal(url.searchParams.get('ApiKey'), 'tok');
+  assert.equal(url.searchParams.get('static'), 'true');
+  assert.equal(plan.audioTrackPosition, 1);
+  assert.equal(calls[0]?.body?.SubtitleStreamIndex, -1);
+});
+
+test('picture subtitles make the server convert', async () => {
+  const calls = answer({
+    MediaSources: [
+      { Id: 'm', SupportsDirectPlay: true, TranscodingUrl: '/videos/i/master.m3u8?x=1', MediaStreams: streams },
+    ],
+  });
+  const plan = await planPlayback(client, 'i', 1, 4);
+  assert.equal(plan.method, 'Transcode');
+  assert.equal(plan.url, 'http://tv/videos/i/master.m3u8?x=1');
+  assert.equal(plan.audioTrackPosition, null);
+  assert.equal(calls[0]?.body?.EnableDirectPlay, false);
+  assert.equal(calls[0]?.body?.SubtitleStreamIndex, 4);
+});
+
+test('the plan carries the size of the picture when the server knows it', async () => {
+  const planFor = (video: object) => {
+    answer({ MediaSources: [{ Id: 'm', SupportsDirectPlay: true, MediaStreams: [video] }] });
+    return planPlayback(client, 'i');
+  };
+  const known = await planFor({ Index: 0, Type: 'Video', Width: 3840, Height: 1600 });
+  assert.deepEqual(known.pictureSize, { width: 3840, height: 1600 });
+  const unknown = await planFor({ Index: 0, Type: 'Video' });
+  assert.equal(unknown.pictureSize, null);
+});
+
+test('only Dolby Vision without a fallback is refused, whatever the codec', async () => {
+  const calls = answer({ MediaSources: [{ Id: 'm', SupportsDirectPlay: true }] });
+  await planPlayback(client, 'i');
+  const profile = calls[0]?.body?.DeviceProfile as { CodecProfiles: unknown };
+  assert.deepEqual(profile.CodecProfiles, [
+    {
+      Type: 'Video',
+      Conditions: [
+        { Condition: 'NotEquals', Property: 'VideoRangeType', Value: 'DOVI', IsRequired: false },
+      ],
+    },
+  ]);
+});
+
+test('a file the server refuses to send as it is plays converted', async () => {
+  answer({
+    MediaSources: [{ Id: 'm', SupportsDirectPlay: false, TranscodingUrl: '/videos/i/master.m3u8' }],
+  });
+  const plan = await planPlayback(client, 'i');
+  assert.equal(plan.method, 'Transcode');
+  assert.equal(plan.url, 'http://tv/videos/i/master.m3u8');
+});
+
+test('an unplayable item is an error', async () => {
+  answer({ ErrorCode: 'NoCompatibleStream', MediaSources: [] });
+  await assert.rejects(planPlayback(client, 'i'), /NoCompatibleStream/);
+});
+
+test('subtitles lose their markup and follow the clock', () => {
+  const cues = parseCues({
+    TrackEvents: [
+      { StartPositionTicks: 10_000_000, EndPositionTicks: 30_000_000, Text: '{\\an8}<i>Olá</i>\\Nmundo' },
+      { StartPositionTicks: 20_000_000, EndPositionTicks: 40_000_000, Text: 'two' },
+      { StartPositionTicks: 0, EndPositionTicks: 10_000_000, Text: '{\\p1}' },
+    ],
+  });
+  assert.equal(cues.length, 2);
+  assert.equal(textAt(cues, 0.5), '');
+  assert.equal(textAt(cues, 1), 'Olá\nmundo');
+  assert.equal(textAt(cues, 2.5), 'Olá\nmundo\ntwo');
+  assert.equal(textAt(cues, 4), '');
+});
+
+test('times are short under an hour', () => {
+  assert.equal(formatTime(65), '1:05');
+  assert.equal(formatTime(3725.9), '1:02:05');
+});

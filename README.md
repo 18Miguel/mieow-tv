@@ -1,0 +1,20 @@
+# MiEOW TV
+
+A native Jellyfin client for Samsung TVs, in TypeScript and React Native, on the
+alpha package `@kromatv/react-native-tizen`. This first version is a playback
+test: Quick Connect sign-in, one row of films, and a player.
+
+| Command | Does | Runs on |
+|---|---|---|
+| `pnpm test` | Tests the Jellyfin code | anything |
+| `pnpm typecheck` | Checks the types | anything |
+| `pnpm bundle` | Bundles the JavaScript to `dist/` | anything |
+| `pnpm run doctor` | Lists what the native build still needs | anything |
+| `pnpm run package` | Builds the `.tpk` | Linux or macOS |
+| `pnpm tizen` | Builds, installs and starts it on the TV | Linux or macOS |
+
+To build it and put it on the TV, see [docs/tv-build.md](docs/tv-build.md).
+
+- `src/jellyfin/`: the server's API, what the TV can play, subtitles
+- `src/player/`: how a video is placed on screen
+- `src/screens/`: sign-in, home, player
