@@ -20,9 +20,9 @@ const KINDS: Readonly<Partial<Record<string, SegmentKind>>> = {
 
 async function findSegments(
   client: Pick<JellyfinClient, 'mediaSegments'>,
-  itemId: string
+  sourceId: string
 ): Promise<readonly Segment[]> {
-  const marked = await client.mediaSegments(itemId)
+  const marked = await client.mediaSegments(sourceId)
   return marked
     .flatMap(segmentFrom)
     .sort((one, other) => one.start - other.start)

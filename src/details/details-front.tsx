@@ -16,6 +16,7 @@ const OVERVIEW_LINES = 5
 interface Props {
   readonly client: Pick<JellyfinClient, 'logoUrl'>
   readonly title: MediaItem
+  readonly versionName?: string | null
   readonly isLoading: boolean
   readonly bottom?: number
   readonly children: ReactNode
@@ -24,12 +25,16 @@ interface Props {
 function DetailsFront({
   client,
   title,
+  versionName = null,
   isLoading,
   bottom = 60,
   children
 }: Props) {
   const { height } = useWindowDimensions()
-  const facts = factsAbout(title, useFormats())
+  const facts = [
+    ...factsAbout(title, useFormats()),
+    ...(versionName === null ? [] : [versionName])
+  ]
   return (
     <View style={[styles.front, { height, paddingBottom: bottom }]}>
       <View style={styles.header}>

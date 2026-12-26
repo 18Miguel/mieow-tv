@@ -27,6 +27,8 @@ interface MediaItem {
   readonly IndexNumber?: number
   readonly ParentIndexNumber?: number
   readonly People?: readonly Person[]
+  readonly LocalTrailerCount?: number
+  readonly MediaSources?: readonly MediaSource[]
   readonly BackdropImageTags?: readonly string[]
   readonly OfficialRating?: string
   readonly CommunityRating?: number
@@ -89,6 +91,8 @@ interface MediaStream {
 
 interface MediaSource {
   readonly Id: string
+  readonly Name?: string
+  readonly RunTimeTicks?: number
   readonly Container?: string
   readonly Size?: number
   readonly Bitrate?: number

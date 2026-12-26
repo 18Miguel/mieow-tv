@@ -18,8 +18,7 @@ const LATEST_SHOWN = '30'
 
 type Method = 'GET' | 'POST' | 'DELETE'
 
-interface StreamRequest {
-  readonly sourceId: string
+interface TracksRequest {
   readonly audioIndex: number | undefined
   readonly burnIndex: number | undefined
   readonly quality: Quality | null
@@ -225,6 +224,19 @@ class JellyfinClient {
     )
   }
 
+  async setWatched(itemId: string, isWatched: boolean): Promise<void> {
+    const { userId } = this.signedIn()
+    await this.save(
+      isWatched ? 'POST' : 'DELETE',
+      `/UserPlayedItems/${itemId}?userId=${userId}`
+    )
+  }
+
+  localTrailers(itemId: string): Promise<readonly MediaItem[]> {
+    const { userId } = this.signedIn()
+    return this.json('GET', `/Items/${itemId}/LocalTrailers?userId=${userId}`)
+  }
+
   async similarTitles(itemId: string, limit: number): Promise<MediaItem[]> {
     const { userId } = this.signedIn()
     const { Items = [] } = await this.json<{ Items?: MediaItem[] }>(
@@ -237,11 +249,11 @@ class JellyfinClient {
     ]
   }
 
-  async mediaSegments(itemId: string): Promise<readonly MediaSegment[]> {
+  async mediaSegments(sourceId: string): Promise<readonly MediaSegment[]> {
     this.signedIn()
     const { Items = [] } = await this.json<{ Items?: MediaSegment[] }>(
       'GET',
-      `/MediaSegments/${itemId}`
+      `/MediaSegments/${sourceId}`
     )
     return Items
   }
@@ -309,21 +321,25 @@ class JellyfinClient {
     return this.imageUrl(item.Id, 'Thumb', tag, height)
   }
 
-  playbackInfo(itemId: string, stream?: StreamRequest): Promise<PlaybackInfo> {
+  playbackInfo(
+    itemId: string,
+    sourceId?: string,
+    tracks?: TracksRequest
+  ): Promise<PlaybackInfo> {
     const { userId } = this.signedIn()
-    const profile = deviceProfile(stream?.quality ?? null)
+    const profile = deviceProfile(tracks?.quality ?? null)
     return this.json('POST', `/Items/${itemId}/PlaybackInfo?userId=${userId}`, {
       UserId: userId,
       DeviceProfile: profile,
       MaxStreamingBitrate: profile.MaxStreamingBitrate,
-      EnableDirectPlay: stream?.burnIndex === undefined,
-      EnableDirectStream: stream?.burnIndex === undefined,
+      EnableDirectPlay: tracks?.burnIndex === undefined,
+      EnableDirectStream: tracks?.burnIndex === undefined,
       EnableTranscoding: true,
       AutoOpenLiveStream: true,
-      ...(stream && {
-        MediaSourceId: stream.sourceId,
-        AudioStreamIndex: stream.audioIndex,
-        SubtitleStreamIndex: stream.burnIndex ?? NO_SUBTITLES
+      ...(sourceId !== undefined && { MediaSourceId: sourceId }),
+      ...(tracks && {
+        AudioStreamIndex: tracks.audioIndex,
+        SubtitleStreamIndex: tracks.burnIndex ?? NO_SUBTITLES
       })
     })
   }
@@ -368,5 +384,5 @@ export {
   JellyfinError,
   ServerUnreachableError,
   JellyfinClient,
-  type StreamRequest
+  type TracksRequest
 }

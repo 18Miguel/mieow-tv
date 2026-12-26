@@ -8,6 +8,8 @@ import type { Trickplay } from '@/jellyfin/trickplay.ts'
 import { useStrings } from '@/language/language-context.ts'
 import { Button } from '@/ui/button.tsx'
 import { DownHint } from '@/ui/down-hint.tsx'
+import { OptionMenu } from '@/ui/option-menu.tsx'
+import type { Option } from '@/ui/option.ts'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
 
@@ -23,8 +25,6 @@ import {
   SUMMARY_LAYER,
   TIMELINE
 } from './controls-layout.ts'
-import { OptionMenu } from './option-menu.tsx'
-import type { Option } from './option.ts'
 import { SkipButton } from './skip-button.tsx'
 import { Slide } from './slide.tsx'
 import { Timeline } from './timeline.tsx'

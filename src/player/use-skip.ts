@@ -12,7 +12,8 @@ const HIDE_AFTER_MS = 8000
 
 interface Options {
   readonly client: Pick<JellyfinClient, 'mediaSegments'>
-  readonly item: Pick<MediaItem, 'Id' | 'Type'>
+  readonly item: Pick<MediaItem, 'Type'>
+  readonly sourceId: string | undefined
   readonly seconds: number
   readonly duration: number | null
   readonly controlsShown: boolean
@@ -32,12 +33,13 @@ interface Skip {
 function useSkip({
   client,
   item,
+  sourceId,
   seconds,
   duration,
   controlsShown,
   onSeek
 }: Options): SkipState {
-  const segments = useSegments(client, item.Id)
+  const segments = useSegments(client, sourceId)
   const [skipped, setSkipped] = useState<Segment | null>(null)
   const [timedOut, setTimedOut] = useState<Segment | null>(null)
   const segment = segmentToSkip(segments, {

@@ -12,6 +12,7 @@ const PATHS = {
   play: 'M7 5l12 7-12 7z',
   skip: 'M6 5l9 7-9 7zM19 5v14',
   down: 'M6 9l6 6 6-6',
+  more: 'M9 6l6 6-6 6',
   heart: 'M12 20.5l-7.5-7.5a5 5 0 0 1 7.5-6.6a5 5 0 0 1 7.5 6.6z',
   tick: 'M5 12.5l4.5 4.5L19 7.5'
 } as const

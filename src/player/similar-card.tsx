@@ -2,9 +2,9 @@ import { memo } from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import type { JellyfinClient } from '@/jellyfin/client.ts'
-import { playedFractionOf } from '@/jellyfin/progress.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { useStrings } from '@/language/language-context.ts'
+import { posterItem } from '@/titles/poster-item.ts'
 import { PosterRow } from '@/ui/poster-row.tsx'
 import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
@@ -35,12 +35,9 @@ const SimilarCard = memo(function SimilarCard({
       <View style={styles.row}>
         <PosterRow
           size={PICTURE}
-          posters={titles.map((title) => ({
-            id: title.Id,
-            name: title.Name,
-            uri: client.landscapeUrl(title, PICTURE.height),
-            playedFraction: playedFractionOf(title)
-          }))}
+          posters={titles.map((title) =>
+            posterItem(title, client.landscapeUrl(title, PICTURE.height))
+          )}
           current={focused?.Id ?? null}
           isFocused={(id) => id === focused?.Id}
         />

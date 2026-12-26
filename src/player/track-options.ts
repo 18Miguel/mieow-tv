@@ -1,7 +1,6 @@
 import type { MediaStream } from '@/jellyfin/types.ts'
 import type { Strings } from '@/language/strings.ts'
-
-import type { Option } from './option.ts'
+import type { Option } from '@/ui/option.ts'
 
 const OFF = 'off'
 

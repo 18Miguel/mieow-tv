@@ -2,8 +2,8 @@ import { QUALITIES, type Quality } from '@/jellyfin/quality.ts'
 import type { Formats } from '@/language/formats.ts'
 import type { Strings } from '@/language/strings.ts'
 import type { Size } from '@/size.ts'
+import type { Option } from '@/ui/option.ts'
 
-import type { Option } from './option.ts'
 import { resolutionLines, resolutionName } from './resolution.ts'
 
 const ORIGINAL = 'original'

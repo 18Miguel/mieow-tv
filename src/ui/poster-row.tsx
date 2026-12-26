@@ -12,6 +12,7 @@ interface PosterItem {
   readonly name: string
   readonly uri: string | null
   readonly playedFraction: number | null
+  readonly watched: boolean
 }
 
 interface Props {
@@ -28,13 +29,14 @@ function PosterRow({ size, posters, current, isFocused }: Props) {
       step={size.width + POSTER_GAP}
       current={current}
       keyOf={({ id }) => id}
-      renderItem={({ id, name, uri, playedFraction }) => (
+      renderItem={({ id, name, uri, playedFraction, watched }) => (
         <View style={styles.space}>
           <Poster
             size={size}
             name={name}
             uri={uri}
             playedFraction={playedFraction}
+            watched={watched}
             focused={isFocused(id)}
           />
         </View>
@@ -45,4 +47,4 @@ function PosterRow({ size, posters, current, isFocused }: Props) {
 
 const styles = StyleSheet.create({ space: { marginRight: POSTER_GAP } })
 
-export { POSTER_GAP, PosterRow }
+export { POSTER_GAP, PosterRow, type PosterItem }

@@ -5,13 +5,15 @@ import { type Segment, findSegments } from '@/jellyfin/segments.ts'
 
 function useSegments(
   client: Pick<JellyfinClient, 'mediaSegments'>,
-  itemId: string
+  sourceId: string | undefined
 ): readonly Segment[] {
   const [segments, setSegments] = useState<readonly Segment[]>([])
 
   useEffect(() => {
+    setSegments([])
+    if (sourceId === undefined) return
     let wanted = true
-    findSegments(client, itemId).then(
+    findSegments(client, sourceId).then(
       (found) => {
         if (wanted) setSegments(found)
       },
@@ -20,7 +22,7 @@ function useSegments(
     return () => {
       wanted = false
     }
-  }, [client, itemId])
+  }, [client, sourceId])
 
   return segments
 }

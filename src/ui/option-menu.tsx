@@ -2,22 +2,33 @@ import { useEffect, useRef } from 'react'
 import { FlatList, StyleSheet, View } from 'react-native'
 
 import { useFocus } from '@/focus/use-focus.ts'
-import { glass } from '@/ui/glass.ts'
-import { Icon } from '@/ui/icon.tsx'
-import { Text } from '@/ui/text.tsx'
-import { theme } from '@/ui/theme.ts'
 
-import { MENU_PADDING, MENU_ROW_HEIGHT, menuRows } from './controls-layout.ts'
+import { GlassBlur } from './glass-blur.tsx'
+import { glass, glassEdge } from './glass.ts'
+import { Icon } from './icon.tsx'
+import { MENU_PADDING, MENU_ROW_HEIGHT, menuRows } from './menu-size.ts'
 import type { Option } from './option.ts'
+import { Text } from './text.tsx'
+import { theme } from './theme.ts'
+
+const SURFACES = { shaded: glass, blurred: glassEdge }
+const RADIUS = 32
 
 interface Props {
   readonly layer: string
+  readonly look?: keyof typeof SURFACES
   readonly options: readonly Option[]
   readonly current: string | null
   readonly onChoose: (key: string) => void
 }
 
-function OptionMenu({ layer, options, current, onChoose }: Props) {
+function OptionMenu({
+  layer,
+  look = 'shaded',
+  options,
+  current,
+  onChoose
+}: Props) {
   const list = useRef<FlatList<Option>>(null)
   const { focused, isFocused } = useFocus({
     group: {
@@ -43,7 +54,8 @@ function OptionMenu({ layer, options, current, onChoose }: Props) {
   }, [firstRow])
 
   return (
-    <View style={styles.menu}>
+    <View style={[styles.menu, SURFACES[look]]}>
+      {look === 'blurred' && <GlassBlur radius={RADIUS} />}
       <FlatList
         ref={list}
         style={{ height: rows * MENU_ROW_HEIGHT }}
@@ -83,8 +95,7 @@ const styles = StyleSheet.create({
     width: 680,
     marginBottom: 12,
     padding: MENU_PADDING,
-    borderRadius: 32,
-    ...glass
+    borderRadius: RADIUS
   },
   row: {
     height: MENU_ROW_HEIGHT,

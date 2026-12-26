@@ -11,18 +11,21 @@ import { Text } from '@/ui/text.tsx'
 import { theme } from '@/ui/theme.ts'
 
 import { mainLabel } from './main-label.ts'
+import type { More } from './use-more-menu.tsx'
 
 const BUTTONS = 'details-buttons'
 const MAIN = 'main'
 const FAVOURITE = 'favourite'
+const MORE = 'more'
 
 interface Props {
   readonly video: MediaItem | null
   readonly isFavourite: boolean
   readonly isFocused: (group: string, item: string) => boolean
+  readonly more: Pick<More, 'onlyLabel' | 'menu'>
 }
 
-function DetailsButtons({ video, isFavourite, isFocused }: Props) {
+function DetailsButtons({ video, isFavourite, isFocused, more }: Props) {
   const strings = useStrings()
   const formats = useFormats()
   const progress = video && progressOf(video)
@@ -51,11 +54,18 @@ function DetailsButtons({ video, isFavourite, isFocused }: Props) {
           look="blurred"
           icon="heart"
           iconFilled={isFavourite}
-          label={
-            isFavourite ? strings.removeFromFavourites : strings.addToFavourites
-          }
           focused={isFocused(BUTTONS, FAVOURITE)}
         />
+        <View>
+          {more.menu}
+          <Button
+            look="blurred"
+            {...(more.onlyLabel === null
+              ? { icon: 'more' }
+              : { icon: 'tick', label: more.onlyLabel })}
+            focused={isFocused(BUTTONS, MORE)}
+          />
+        </View>
       </View>
     </>
   )
@@ -65,7 +75,7 @@ function buttonRow(canPlay: boolean): FocusGroup {
   return {
     kind: 'row',
     name: BUTTONS,
-    children: canPlay ? [MAIN, FAVOURITE] : [FAVOURITE]
+    children: canPlay ? [MAIN, FAVOURITE, MORE] : [FAVOURITE, MORE]
   }
 }
 
@@ -87,4 +97,4 @@ const styles = StyleSheet.create({
   }
 })
 
-export { DetailsButtons, FAVOURITE, MAIN, buttonRow }
+export { DetailsButtons, FAVOURITE, MAIN, MORE, buttonRow }

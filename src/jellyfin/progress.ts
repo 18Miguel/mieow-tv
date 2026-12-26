@@ -27,4 +27,22 @@ function canResume({ UserData }: Pick<MediaItem, 'UserData'>): boolean {
   return secondsFromTicks(UserData?.PlaybackPositionTicks) !== null
 }
 
-export { canResume, playedFractionOf, progressOf, type Progress }
+function isWatched({ UserData }: Pick<MediaItem, 'UserData'>): boolean {
+  return UserData?.Played ?? false
+}
+
+function fromBeginning(video: MediaItem): MediaItem {
+  return {
+    ...video,
+    UserData: { ...video.UserData, PlaybackPositionTicks: 0 }
+  }
+}
+
+export {
+  canResume,
+  fromBeginning,
+  isWatched,
+  playedFractionOf,
+  progressOf,
+  type Progress
+}

@@ -5,7 +5,11 @@ import { Bone, Skeleton } from '@/ui/skeleton.tsx'
 const LINE = 22
 const LINE_WIDTHS = [1080, 1040, 1100, 620]
 const BUTTON_HEIGHT = 68
-const BUTTON_WIDTHS = [200, 320]
+const BUTTON_WIDTHS = {
+  main: 200,
+  favourite: BUTTON_HEIGHT,
+  more: BUTTON_HEIGHT
+}
 
 function TextsSkeleton() {
   return (
@@ -22,9 +26,9 @@ function ButtonsSkeleton() {
   return (
     <View style={styles.buttons}>
       <Skeleton style={styles.row}>
-        {BUTTON_WIDTHS.map((width) => (
+        {Object.entries(BUTTON_WIDTHS).map(([button, width]) => (
           <Bone
-            key={width}
+            key={button}
             width={width}
             height={BUTTON_HEIGHT}
             radius={BUTTON_HEIGHT / 2}

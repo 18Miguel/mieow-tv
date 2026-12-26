@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import type { JellyfinClient } from '@/jellyfin/client.ts'
-import { playedFractionOf } from '@/jellyfin/progress.ts'
+import { isWatched, playedFractionOf } from '@/jellyfin/progress.ts'
 import { isMissing } from '@/jellyfin/series.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { useFormats, useStrings } from '@/language/language-context.ts'
@@ -39,6 +39,7 @@ function EpisodeRow({ client, episodes, current, focused }: Props) {
             name={episode.Name}
             uri={client.posterUrl(episode, EPISODE_PICTURE.height)}
             playedFraction={playedFractionOf(episode)}
+            watched={isWatched(episode)}
             focused={episode.Id === focused}
           />
           <Text style={styles.name} numberOfLines={1}>

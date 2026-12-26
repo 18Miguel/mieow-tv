@@ -56,16 +56,23 @@ const LOADING_SHOWN_AFTER_MS = 700
 interface Props {
   readonly client: JellyfinClient
   readonly item: MediaItem
+  readonly versionId: string | undefined
   readonly onChooseSimilar: (title: MediaItem) => void
   readonly onClose: () => void
 }
 
-function PlayerScreen({ client, item, onChooseSimilar, onClose }: Props) {
+function PlayerScreen({
+  client,
+  item,
+  versionId,
+  onChooseSimilar,
+  onClose
+}: Props) {
   const strings = useStrings()
   const formats = useFormats()
   const [problem, showProblem] = useProblem()
   const [jumped, showJumped] = useBriefly<number>(JUMP_SHOWN_MS)
-  const playback = usePlayback(client, item, onClose, showProblem)
+  const playback = usePlayback(client, item, versionId, onClose, showProblem)
   const { player, plan, seconds, playing, loading, play, pause, jump } =
     playback
   const subtitleText = useSubtitleText(
@@ -84,12 +91,13 @@ function PlayerScreen({ client, item, onChooseSimilar, onClose }: Props) {
   const similar = useSimilarTitles(client, item.SeriesId ?? item.Id)
   const summary = useLayer(SUMMARY_LAYER)
   const [showsStats, setShowsStats] = useState(false)
-  const duration = secondsFromTicks(item.RunTimeTicks)
+  const duration = plan?.duration ?? secondsFromTicks(item.RunTimeTicks)
   const isLoadingLong = useLasting(loading, LOADING_SHOWN_AFTER_MS)
   const controls = useControls(playing)
   const { skip, forgetSkipped } = useSkip({
     client,
     item,
+    sourceId: plan?.sourceId,
     seconds,
     duration,
     controlsShown: controls.areShown,

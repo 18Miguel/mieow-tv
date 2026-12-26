@@ -1,7 +1,7 @@
-import { BlurView } from 'expo-blur'
 import type { ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 
+import { GlassBlur } from './glass-blur.tsx'
 import { glass, glassAlone, glassEdge } from './glass.ts'
 import { theme } from './theme.ts'
 
@@ -10,7 +10,6 @@ const RADIUS = HEIGHT / 2
 const RING_GAP = 4
 const RING_WIDTH = 3
 const RING = RING_GAP + RING_WIDTH
-const BLUR = { intensity: 50, tint: 'default' } as const
 
 const SURFACES = { shaded: glass, alone: glassAlone, blurred: glassEdge }
 
@@ -34,9 +33,7 @@ function GlassPill({ look, focused, round = false, children }: Props) {
           focused && styles.focused
         ]}
       >
-        {look === 'blurred' && !focused && (
-          <BlurView {...BLUR} style={styles.blur} />
-        )}
+        {look === 'blurred' && !focused && <GlassBlur radius={RADIUS} />}
         {children}
       </View>
     </View>
@@ -60,16 +57,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS
   },
   round: { width: HEIGHT, justifyContent: 'center', paddingHorizontal: 0 },
-  focused: { backgroundColor: theme.accent },
-  blur: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    borderRadius: RADIUS,
-    overflow: 'hidden'
-  }
+  focused: { backgroundColor: theme.accent }
 })
 
 export { GlassPill, RING, type GlassLook }

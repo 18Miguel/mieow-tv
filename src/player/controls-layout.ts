@@ -1,3 +1,5 @@
+import { MENU_ROWS_SHOWN, menuHeight } from '@/ui/menu-size.ts'
+
 const CONTROLS_LAYER = 'player-controls'
 const CONTROLS_COLUMN = 'player-column'
 const TIMELINE = 'timeline'
@@ -13,9 +15,6 @@ const CONTROLS_GAP = 16
 const CONTROLS_HEIGHT = 240
 
 const MENU_BOTTOM = 146
-const MENU_PADDING = 12
-const MENU_ROW_HEIGHT = 72
-const MENU_ROWS_SHOWN = 6
 
 const CARD_HEIGHT = 320
 const CARD_PADDING = 23
@@ -23,13 +22,8 @@ const HEIGHT_WITH_CARD = CONTROLS_BOTTOM + CARD_HEIGHT
 
 const TALLEST_CONTROLS = heightWithMenu(MENU_ROWS_SHOWN)
 
-function menuRows(options: number): number {
-  return Math.min(options, MENU_ROWS_SHOWN)
-}
-
 function heightWithMenu(options: number): number {
-  const menu = menuRows(options) * MENU_ROW_HEIGHT + 2 * MENU_PADDING
-  return Math.max(CONTROLS_HEIGHT, MENU_BOTTOM + menu)
+  return Math.max(CONTROLS_HEIGHT, MENU_BOTTOM + menuHeight(options))
 }
 
 export {
@@ -42,14 +36,11 @@ export {
   CONTROLS_HEIGHT,
   CONTROLS_LAYER,
   HEIGHT_WITH_CARD,
-  MENU_PADDING,
-  MENU_ROW_HEIGHT,
   QUALITY,
   SUBTITLES,
   SUMMARY_LAYER,
   TALLEST_CONTROLS,
   TIMELINE,
   heightWithMenu,
-  menuRows,
   type MenuName
 }

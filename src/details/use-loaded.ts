@@ -1,20 +1,25 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { useStrings } from '@/language/language-context.ts'
 import { problemText } from '@/language/problem-text.ts'
 
-interface Loaded<Value> {
+interface Answer<Value> {
   readonly value: Value | null
   readonly problem: string | null
   readonly isLoading: boolean
+}
+
+interface Loaded<Value> extends Answer<Value> {
+  readonly reload: () => void
 }
 
 const LOADING = { value: null, problem: null, isLoading: true }
 
 function useLoaded<Value>(load: () => Promise<Value>): Loaded<Value> {
   const strings = useStrings()
+  const [reloads, setReloads] = useState(0)
   const [answer, setAnswer] = useState<
-    (Loaded<Value> & { readonly load: () => Promise<Value> }) | null
+    (Answer<Value> & { readonly load: () => Promise<Value> }) | null
   >(null)
 
   useEffect(() => {
@@ -25,20 +30,22 @@ function useLoaded<Value>(load: () => Promise<Value>): Loaded<Value> {
       },
       (error: unknown) => {
         if (wanted)
-          setAnswer({
+          setAnswer((last) => ({
             load,
-            value: null,
+            value: last?.load === load ? last.value : null,
             problem: problemText(error, strings),
             isLoading: false
-          })
+          }))
       }
     )
     return () => {
       wanted = false
     }
-  }, [load, strings])
+  }, [load, strings, reloads])
 
-  return answer?.load === load ? answer : LOADING
+  const reload = useCallback(() => setReloads((count) => count + 1), [])
+
+  return { ...(answer?.load === load ? answer : LOADING), reload }
 }
 
 export { useLoaded }

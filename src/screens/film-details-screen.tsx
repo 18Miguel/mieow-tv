@@ -2,28 +2,42 @@ import {
   DetailsButtons,
   FAVOURITE,
   MAIN,
+  MORE,
   buttonRow
 } from '@/details/details-buttons.tsx'
 import { DetailsFront } from '@/details/details-front.tsx'
 import { DetailsPage } from '@/details/details-page.tsx'
 import { useFavourite } from '@/details/use-favourite.ts'
 import { useFilm } from '@/details/use-film.ts'
+import { useMoreMenu } from '@/details/use-more-menu.tsx'
+import { versionName } from '@/details/version-options.ts'
 import { useFocus } from '@/focus/use-focus.ts'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
+import { useStrings } from '@/language/language-context.ts'
 import { useProblem } from '@/ui/use-problem.ts'
 
 interface Props {
   readonly client: JellyfinClient
   readonly listed: MediaItem
-  readonly onPlay: (film: MediaItem) => void
+  readonly versionId: string | undefined
+  readonly onChooseVersion: (versionId: string) => void
+  readonly onPlay: (video: MediaItem) => void
 }
 
-function FilmDetailsScreen({ client, listed, onPlay }: Props) {
+function FilmDetailsScreen({
+  client,
+  listed,
+  versionId,
+  onChooseVersion,
+  onPlay
+}: Props) {
+  const strings = useStrings()
   const {
     value: film,
     problem: loadProblem,
-    isLoading
+    isLoading,
+    reload
   } = useFilm(client, listed.Id)
   const [saveProblem, showSaveProblem] = useProblem()
   const favourite = useFavourite(client, film, showSaveProblem)
@@ -37,7 +51,20 @@ function FilmDetailsScreen({ client, listed, onPlay }: Props) {
     onSelect: ({ item }) => {
       if (item === MAIN && film) onPlay(film)
       if (item === FAVOURITE) void favourite.toggle()
+      if (item === MORE) more.press()
     }
+  })
+
+  const more = useMoreMenu({
+    client,
+    title: film ?? listed,
+    video: film,
+    versionId,
+    onChooseVersion,
+    onPlay,
+    onPlayTrailer: onPlay,
+    onWatchedSaved: reload,
+    onProblem: showSaveProblem
   })
 
   return (
@@ -49,6 +76,7 @@ function FilmDetailsScreen({ client, listed, onPlay }: Props) {
       <DetailsFront
         client={client}
         title={film ?? listed}
+        versionName={versionName(film?.MediaSources ?? [], versionId, strings)}
         isLoading={isLoading}
       >
         {film && (
@@ -56,6 +84,7 @@ function FilmDetailsScreen({ client, listed, onPlay }: Props) {
             video={film}
             isFavourite={favourite.isFavourite}
             isFocused={isFocused}
+            more={more}
           />
         )}
       </DetailsFront>

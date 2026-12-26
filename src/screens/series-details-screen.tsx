@@ -2,6 +2,7 @@ import {
   DetailsButtons,
   FAVOURITE,
   MAIN,
+  MORE,
   buttonRow
 } from '@/details/details-buttons.tsx'
 import { DetailsFront } from '@/details/details-front.tsx'
@@ -14,6 +15,7 @@ import {
 } from '@/details/season-list.tsx'
 import { BUTTONS_BOTTOM, scrolledBy } from '@/details/season-scroll.ts'
 import { useFavourite } from '@/details/use-favourite.ts'
+import { useMoreMenu } from '@/details/use-more-menu.tsx'
 import { useSeasons, useSeries } from '@/details/use-series.ts'
 import type { FocusGroup } from '@/focus/moves.ts'
 import { rowOf } from '@/focus/row-of.ts'
@@ -72,11 +74,17 @@ function SeriesDetailsScreen({ client, listed, onPlay }: Props) {
     if (episode && !isMissing(episode)) onPlay(episode)
   }
 
-  const { focused, startAgain } = useFocus({
+  const reload = () => {
+    details.reload()
+    loadedSeasons.reload()
+  }
+
+  const { focused, startAgain, isFocused } = useFocus({
     group,
     onSelect: ({ group: row, item, index }) => {
       if (item === MAIN && toPlay) playNext(toPlay)
       else if (item === FAVOURITE) void favourite.toggle()
+      else if (item === MORE) more.press()
       else playListed(row, index)
     }
   })
@@ -86,8 +94,15 @@ function SeriesDetailsScreen({ client, listed, onPlay }: Props) {
     onPlay(episode)
   }
 
-  const isFocused = (row: string, item: string) =>
-    focused?.group === row && focused.item === item
+  const more = useMoreMenu({
+    client,
+    title: series ?? listed,
+    video: toPlay,
+    onPlay: playNext,
+    onPlayTrailer: onPlay,
+    onWatchedSaved: reload,
+    onProblem: showSaveProblem
+  })
 
   return (
     <DetailsPage
@@ -111,6 +126,7 @@ function SeriesDetailsScreen({ client, listed, onPlay }: Props) {
               video={toPlay}
               isFavourite={favourite.isFavourite}
               isFocused={isFocused}
+              more={more}
             />
           )}
         </DetailsFront>

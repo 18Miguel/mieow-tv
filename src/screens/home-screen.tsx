@@ -6,9 +6,9 @@ import { usePlaces } from '@/focus/use-places.ts'
 import { FILMS, SERIES, useLatestTitles } from '@/home/use-latest-titles.ts'
 import { usePlayTitle } from '@/home/use-play-title.ts'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
-import { playedFractionOf } from '@/jellyfin/progress.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { useStrings } from '@/language/language-context.ts'
+import { posterItem } from '@/titles/poster-item.ts'
 import { Notice } from '@/ui/notice.tsx'
 import { POSTER_GAP, PosterRow } from '@/ui/poster-row.tsx'
 import { SkeletonRow } from '@/ui/skeleton-row.tsx'
@@ -81,12 +81,9 @@ function HomeScreen({ client, onOpen, onPlay, onSignedOut }: Props) {
                 ) : (
                   <PosterRow
                     size={POSTER}
-                    posters={titles[name].map((title) => ({
-                      id: title.Id,
-                      name: title.Name,
-                      uri: client.posterUrl(title, POSTER.height),
-                      playedFraction: playedFractionOf(title)
-                    }))}
+                    posters={titles[name].map((title) =>
+                      posterItem(title, client.posterUrl(title, POSTER.height))
+                    )}
                     current={keptIn(rowOf(name, titles[name]))}
                     isFocused={(id) => isFocused(name, id)}
                   />

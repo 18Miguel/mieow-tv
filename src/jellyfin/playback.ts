@@ -1,7 +1,8 @@
 import type { Size } from '@/size.ts'
 
-import type { JellyfinClient, StreamRequest } from './client.ts'
+import type { JellyfinClient, TracksRequest } from './client.ts'
 import type { Quality } from './quality.ts'
+import { secondsFromTicks } from './time.ts'
 import type { MediaSource, MediaStream } from './types.ts'
 
 interface FileFacts {
@@ -22,6 +23,7 @@ interface PlaybackPlan {
   readonly quality: Quality | null
   readonly audioTrackPosition: number | null
   readonly pictureSize: Size | null
+  readonly duration: number | null
   readonly file: FileFacts
   readonly video: MediaStream | null
   readonly conversionReasons: readonly string[]
@@ -35,6 +37,8 @@ interface StreamChoice {
   readonly subtitle: MediaStream | null
   readonly quality: Quality | null
 }
+
+type VersionChoice = Pick<StreamChoice, 'sourceId'>
 
 class CannotPlayError extends Error {
   readonly reason: string | null
@@ -93,14 +97,18 @@ function conversionReasons(
     : fromServer
 }
 
-function streamRequest({
-  sourceId,
+function choosesTracks(
+  choice: StreamChoice | VersionChoice | undefined
+): choice is StreamChoice {
+  return choice !== undefined && 'subtitle' in choice
+}
+
+function tracksRequest({
   audioIndex,
   subtitle,
   quality
-}: StreamChoice): StreamRequest {
+}: StreamChoice): TracksRequest {
   return {
-    sourceId,
     audioIndex,
     burnIndex: isPicture(subtitle) ? subtitle.Index : undefined,
     quality
@@ -110,19 +118,21 @@ function streamRequest({
 async function planPlayback(
   client: JellyfinClient,
   itemId: string,
-  choice?: StreamChoice
+  choice?: StreamChoice | VersionChoice
 ): Promise<PlaybackPlan> {
+  const tracks = choosesTracks(choice) ? choice : undefined
   const info = await client.playbackInfo(
     itemId,
-    choice && streamRequest(choice)
+    choice?.sourceId,
+    tracks && tracksRequest(tracks)
   )
   const source = info.MediaSources?.[0]
   if (!source) throw new CannotPlayError(info.ErrorCode ?? null)
 
   const audio = ofType(source, 'Audio')
   const audioIndex =
-    choice?.audioIndex ?? source.DefaultAudioStreamIndex ?? audio[0]?.Index
-  const subtitle = choice ? choice.subtitle : defaultSubtitle(source)
+    tracks?.audioIndex ?? source.DefaultAudioStreamIndex ?? audio[0]?.Index
+  const subtitle = tracks ? tracks.subtitle : defaultSubtitle(source)
   const video = ofType(source, 'Video')[0] ?? null
   const shared = {
     sourceId: source.Id,
@@ -131,8 +141,9 @@ async function planPlayback(
     subtitles: ofType(source, 'Subtitle'),
     audioIndex,
     subtitle,
-    quality: choice?.quality ?? null,
+    quality: tracks?.quality ?? null,
     pictureSize: pictureSize(video),
+    duration: secondsFromTicks(source.RunTimeTicks),
     file: {
       container: source.Container,
       bytes: source.Size,

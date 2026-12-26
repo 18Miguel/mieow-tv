@@ -36,10 +36,12 @@ interface Playback {
 function usePlayback(
   client: JellyfinClient,
   item: Pick<MediaItem, 'Id' | 'UserData'>,
+  versionId: string | undefined,
   onEnd: () => void,
   onProblem: (problem: string) => void
 ): Playback {
   const strings = useStrings()
+  const version = versionId === undefined ? undefined : { sourceId: versionId }
   const [player] = useState(() => {
     const created = createVideoPlayer(null)
     created.timeUpdateEventInterval = 0.25
@@ -99,7 +101,7 @@ function usePlayback(
     setLoading(true)
     moveTo(from)
     try {
-      const next = await planPlayback(client, item.Id, choice)
+      const next = await planPlayback(client, item.Id, choice ?? version)
       if (id !== request.current) return
       opening.current = null
       if (active.current) report('stop')

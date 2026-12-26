@@ -64,6 +64,10 @@ _Avoid_: Chapter, marker
 The highest resolution the viewer accepts, named by resolution. "Original" means the file as it is.
 _Avoid_: Bitrate, bandwidth
 
+**Version**:
+One of several files of the same film on the Jellyfin server, such as a longer cut or another resolution. The viewer can choose which one plays.
+_Avoid_: Source, edition
+
 **Discover**:
 The main screen for titles that Seerr knows about, whether or not the library has them.
 _Avoid_: Explore, Seerr tab

@@ -1,3 +1,4 @@
+import { useVersions } from '@/details/use-versions.ts'
 import { FocusProvider } from '@/focus/focus-context.ts'
 import { useScreenStack } from '@/focus/use-screen-stack.ts'
 import type { JellyfinClient } from '@/jellyfin/client.ts'
@@ -30,6 +31,7 @@ function SignedInScreens({ client, onSignedOut }: Props) {
     useScreenStack<Screen>({
       kind: 'home'
     })
+  const { versionOf, chooseVersion } = useVersions()
   const play = (item: MediaItem) => openScreen({ kind: 'player', item })
 
   const shown = () => {
@@ -50,6 +52,10 @@ function SignedInScreens({ client, onSignedOut }: Props) {
             key={`${depth} ${screen.title.Id}`}
             client={client}
             listed={screen.title}
+            versionId={versionOf(screen.title.Id)}
+            onChooseVersion={(versionId) =>
+              chooseVersion(screen.title.Id, versionId)
+            }
             onPlay={play}
           />
         )
@@ -68,6 +74,7 @@ function SignedInScreens({ client, onSignedOut }: Props) {
             key={`${depth} ${screen.item.Id}`}
             client={client}
             item={screen.item}
+            versionId={versionOf(screen.item.Id)}
             onChooseSimilar={(item) =>
               replaceScreen(
                 isSeries(item) ? detailsOf(item) : { kind: 'player', item }
