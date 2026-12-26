@@ -184,7 +184,7 @@ function useOptionMenu(
       <OptionMenu
         layer={name}
         options={options}
-        current={current}
+        ticked={current === null ? [] : [current]}
         onChoose={choose}
       />
     )

@@ -1,5 +1,5 @@
 import type { JellyfinClient } from '@/jellyfin/client.ts'
-import type { Library } from '@/jellyfin/library.ts'
+import type { Listing } from '@/jellyfin/listing.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { COLUMNS } from '@/titles/grid-columns.ts'
 
@@ -18,19 +18,19 @@ interface Shelf {
 
 function fillShelf(
   client: TitlesReader,
-  library: Library,
+  listing: Listing,
   limit = PAGE
 ): Promise<Shelf> {
-  return readShelf(client, library, 0, limit)
+  return readShelf(client, listing, 0, limit)
 }
 
 async function readMore(
   client: TitlesReader,
-  library: Library,
+  listing: Listing,
   shelf: Shelf,
   limit = PAGE
 ): Promise<Shelf> {
-  const next = await readShelf(client, library, shelf.read, limit)
+  const next = await readShelf(client, listing, shelf.read, limit)
   const known = new Set(shelf.titles.map(({ Id }) => Id))
   return {
     ...next,
@@ -40,14 +40,14 @@ async function readMore(
 
 async function refreshShelf(
   client: TitlesReader,
-  library: Library,
+  listing: Listing,
   shelf: Shelf,
   at: number
 ): Promise<Shelf> {
   const start = pageOf(at) * PAGE
-  const fresh = await readShelf(client, library, start, PAGE)
+  const fresh = await readShelf(client, listing, start, PAGE)
   if (!isSamePart(shelf, fresh, start))
-    return readAgain(client, library, shelf.read + PAGE)
+    return readAgain(client, listing, shelf.read + PAGE)
   return {
     ...shelf,
     titles: [
@@ -60,26 +60,22 @@ async function refreshShelf(
 
 async function readAgain(
   client: TitlesReader,
-  library: Library,
+  listing: Listing,
   upTo: number
 ): Promise<Shelf> {
-  let shelf = await fillShelf(client, library, READ_AGAIN)
+  let shelf = await fillShelf(client, listing, READ_AGAIN)
   while (shelf.read < Math.min(upTo, shelf.total))
-    shelf = await readMore(client, library, shelf, READ_AGAIN)
+    shelf = await readMore(client, listing, shelf, READ_AGAIN)
   return shelf
 }
 
 async function readShelf(
   client: TitlesReader,
-  { id, holds }: Library,
+  listing: Listing,
   start: number,
   limit: number
 ): Promise<Shelf> {
-  const { items, total } = await client.titlesIn(id, {
-    itemType: holds,
-    start,
-    limit
-  })
+  const { items, total } = await client.titlesIn(listing, { start, limit })
   const read = start + items.length
   return { titles: items, read, total: items.length === 0 ? read : total }
 }

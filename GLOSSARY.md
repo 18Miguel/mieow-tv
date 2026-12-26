@@ -20,6 +20,14 @@ _Avoid_: Folder, collection
 The part of a library read from the server so far.
 _Avoid_: Cache, page
 
+**Arrangement**:
+How a library is sorted and filtered, as the viewer chose it.
+_Avoid_: View, preferences
+
+**Listing**:
+A library in one arrangement: what the server is asked for, and what a shelf is read from.
+_Avoid_: Query, results
+
 **Nav bar**:
 The pill at the top of every main screen that switches between them.
 _Avoid_: Sidebar, menu, tab bar

@@ -10,6 +10,7 @@ import {
   closeLayer,
   closeScreen,
   focusedLayer,
+  forgetPlace,
   goBack,
   isLayerOpen,
   openLayer,
@@ -54,6 +55,13 @@ test('an open layer holds focus and gives it back when it closes', () => {
   const closed = goBack(moved)!
   assert.equal(focusedLayer(closed), SCREEN_LAYER)
   assert.equal(focusedOn(closed), 'b')
+})
+
+test('a list that changed under an open menu starts again from its first title', () => {
+  const menu = openLayer(press(start, SCREEN_LAYER), 'menu')
+  const changed = forgetPlace(menu, 'films')
+  assert.equal(focusedLayer(changed), 'menu')
+  assert.equal(focusedOn(goBack(changed)!), 'a')
 })
 
 test('Back closes the top layer first and the screen after it', () => {

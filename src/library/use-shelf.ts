@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 import type { JellyfinClient } from '@/jellyfin/client.ts'
-import type { Library } from '@/jellyfin/library.ts'
+import type { Listing } from '@/jellyfin/listing.ts'
 import { useStrings } from '@/language/language-context.ts'
 import { problemText } from '@/language/problem-text.ts'
 import { useProblem } from '@/ui/use-problem.ts'
@@ -19,13 +19,13 @@ import {
 
 interface Options {
   readonly client: Pick<JellyfinClient, 'titlesIn'>
-  readonly library: Library
+  readonly listing: Listing
   readonly shelf: Shelf | undefined
   readonly index: number
-  readonly onShelf: (libraryId: string, shelf: Shelf) => void
+  readonly onShelf: (shelf: Shelf) => void
 }
 
-function useShelf({ client, library, shelf, index, onShelf }: Options) {
+function useShelf({ client, listing, shelf, index, onShelf }: Options) {
   const strings = useStrings()
   const [problem, showProblem] = useProblem()
   const isShown = useRef(false)
@@ -38,7 +38,7 @@ function useShelf({ client, library, shelf, index, onShelf }: Options) {
       const next = await reading
       isReading.current = false
       freshPages.current.add(page)
-      if (isShown.current) onShelf(library.id, next)
+      if (isShown.current) onShelf(next)
     } catch (error) {
       isReading.current = false
       if (isShown.current) showProblem(problemText(error, strings))
@@ -46,13 +46,13 @@ function useShelf({ client, library, shelf, index, onShelf }: Options) {
   }
 
   const readWhatIsMissing = () => {
-    if (!shelf) return read(0, fillShelf(client, library))
+    if (!shelf) return read(0, fillShelf(client, listing))
     if (isRunningOut(shelf, index))
-      return read(pageOf(shelf.read), readMore(client, library, shelf))
+      return read(pageOf(shelf.read), readMore(client, listing, shelf))
     const page = stalePage(shelf, index, freshPages.current)
     return page === null
       ? null
-      : read(page, refreshShelf(client, library, shelf, page * PAGE))
+      : read(page, refreshShelf(client, listing, shelf, page * PAGE))
   }
 
   useEffect(() => {

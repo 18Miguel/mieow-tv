@@ -54,10 +54,12 @@ function useFocus({
     act(focused)
   }
 
-  const moveTo = (direction: Direction) =>
+  const moveTo = (direction: Direction) => {
+    if (!holdsFocus) return
     changeStack((current) =>
       changePlaces(current, layer, (places) => move(group, places, direction))
     )
+  }
 
   const startAgain = () =>
     changeStack((current) => changePlaces(current, layer, () => ({})))

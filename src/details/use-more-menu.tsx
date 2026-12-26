@@ -70,7 +70,7 @@ function useMoreMenu({
           layer={VERSIONS}
           look="blurred"
           options={versionOptions(title.MediaSources ?? [], strings)}
-          current={versionId ?? null}
+          ticked={versionId === undefined ? [] : [versionId]}
           onChoose={chooseVersion}
         />
       )
@@ -84,7 +84,6 @@ function useMoreMenu({
           key: action,
           label: labels[action]
         }))}
-        current={null}
         onChoose={(key) => {
           const action = actions.find((offered) => offered === key)
           if (action) choose(action)

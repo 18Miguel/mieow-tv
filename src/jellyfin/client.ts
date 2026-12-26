@@ -1,4 +1,6 @@
 import { deviceProfile } from './device-profile.ts'
+import type { Library } from './library.ts'
+import { type Listing, listingQuery } from './listing.ts'
 import type { Quality } from './quality.ts'
 import type {
   MediaItem,
@@ -34,7 +36,6 @@ interface ItemsPage {
 }
 
 interface TitlesRange {
-  readonly itemType: 'Movie' | 'Series'
   readonly start: number
   readonly limit: number
 }
@@ -211,18 +212,26 @@ class JellyfinClient {
   }
 
   titlesIn(
-    libraryId: string,
-    { itemType, start, limit }: TitlesRange
+    listing: Listing,
+    { start, limit }: TitlesRange
   ): Promise<ItemsPage> {
     return this.itemsPage('/Items', {
-      parentId: libraryId,
-      includeItemTypes: itemType,
-      recursive: 'true',
-      sortBy: 'SortName',
-      sortOrder: 'Ascending',
+      ...listingQuery(listing),
       startIndex: String(start),
       limit: String(limit)
     })
+  }
+
+  async genresIn({
+    id,
+    holds
+  }: Pick<Library, 'id' | 'holds'>): Promise<readonly string[]> {
+    const genres = await this.items('/Genres', {
+      parentId: id,
+      includeItemTypes: holds,
+      sortBy: 'SortName'
+    })
+    return genres.map(({ Name }) => Name)
   }
 
   continueWatching(): Promise<readonly MediaItem[]> {

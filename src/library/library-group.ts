@@ -5,6 +5,17 @@ import { COLUMNS } from '@/titles/grid-columns.ts'
 type LibraryId = Pick<Library, 'id'>
 
 const LIBRARIES = 'libraries'
+const ARRANGE = 'arrange-library'
+const SORT = 'sort'
+const FILTER = 'filter'
+const NO_MATCHES = 'no-matches'
+const CLEAR_FILTERS = 'clear-filters'
+
+const NO_MATCHES_ROW: FocusGroup = {
+  kind: 'row',
+  name: NO_MATCHES,
+  children: [CLEAR_FILTERS]
+}
 
 function gridName({ id }: LibraryId): string {
   return `titles-in-${id}`
@@ -13,7 +24,8 @@ function gridName({ id }: LibraryId): string {
 function libraryGroup(
   libraries: readonly LibraryId[],
   current: LibraryId | null,
-  titleIds: readonly string[]
+  titleIds: readonly string[],
+  hasNoMatches: boolean
 ): FocusGroup {
   return {
     kind: 'column',
@@ -21,11 +33,24 @@ function libraryGroup(
     children: [
       {
         kind: 'row',
-        name: LIBRARIES,
-        startsAt: current?.id,
-        children: libraries.map(({ id }) => id)
+        name: 'library-choices',
+        children: [
+          {
+            kind: 'row',
+            name: LIBRARIES,
+            startsAt: current?.id,
+            children: libraries.map(({ id }) => id)
+          },
+          {
+            kind: 'row',
+            name: ARRANGE,
+            children: current ? [SORT, FILTER] : []
+          }
+        ]
       },
-      ...(current ? [titleGrid(current, titleIds)] : [])
+      ...(current
+        ? [hasNoMatches ? NO_MATCHES_ROW : titleGrid(current, titleIds)]
+        : [])
     ]
   }
 }
@@ -42,4 +67,14 @@ function titleGrid(
   }
 }
 
-export { LIBRARIES, gridName, libraryGroup, titleGrid }
+export {
+  ARRANGE,
+  CLEAR_FILTERS,
+  FILTER,
+  LIBRARIES,
+  NO_MATCHES,
+  SORT,
+  gridName,
+  libraryGroup,
+  titleGrid
+}

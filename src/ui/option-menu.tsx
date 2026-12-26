@@ -1,38 +1,43 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { FlatList, StyleSheet, View } from 'react-native'
 
 import { useFocus } from '@/focus/use-focus.ts'
 
 import { GlassBlur } from './glass-blur.tsx'
-import { glass, glassEdge } from './glass.ts'
+import { glass, glassAlone, glassEdge } from './glass.ts'
 import { Icon } from './icon.tsx'
 import {
   MENU_LEFT,
   MENU_PADDING,
   MENU_ROW_HEIGHT,
   MENU_WIDTH,
+  firstRowOnOpening,
+  firstRowShowing,
   menuRows
 } from './menu-size.ts'
 import type { Option } from './option.ts'
 import { Text } from './text.tsx'
 import { theme } from './theme.ts'
 
-const SURFACES = { shaded: glass, blurred: glassEdge }
+const SURFACES = { shaded: glass, alone: glassAlone, blurred: glassEdge }
 const RADIUS = 32
+const NONE: readonly string[] = []
 
 interface Props {
   readonly layer: string
   readonly look?: keyof typeof SURFACES
+  readonly opens?: 'above' | 'below'
   readonly options: readonly Option[]
-  readonly current: string | null
+  readonly ticked?: readonly string[]
   readonly onChoose: (key: string) => void
 }
 
 function OptionMenu({
   layer,
   look = 'shaded',
+  opens = 'above',
   options,
-  current,
+  ticked = NONE,
   onChoose
 }: Props) {
   const list = useRef<FlatList<Option>>(null)
@@ -46,11 +51,13 @@ function OptionMenu({
     onSelect: ({ item }) => onChoose(item)
   })
   const rows = menuRows(options.length)
-  const firstRow = Math.max(
-    0,
-    Math.min((focused?.index ?? 0) - 2, options.length - rows)
+  const focusedRow = focused?.index ?? 0
+  const [openedAt] = useState(() =>
+    firstRowOnOpening(focusedRow, options.length)
   )
-  const openedAt = useRef(firstRow).current
+  const [lastFirstRow, setLastFirstRow] = useState(openedAt)
+  const firstRow = firstRowShowing(focusedRow, lastFirstRow, options.length)
+  if (firstRow !== lastFirstRow) setLastFirstRow(firstRow)
 
   useEffect(() => {
     list.current?.scrollToOffset({
@@ -60,7 +67,7 @@ function OptionMenu({
   }, [firstRow])
 
   return (
-    <View style={[styles.menu, SURFACES[look]]}>
+    <View style={[styles.menu, styles[opens], SURFACES[look]]}>
       {look === 'blurred' && <GlassBlur radius={RADIUS} />}
       <FlatList
         ref={list}
@@ -84,7 +91,9 @@ function OptionMenu({
               <Text style={[styles.label, { color }]} numberOfLines={1}>
                 {label}
               </Text>
-              {key === current && <Icon name="tick" size={30} color={color} />}
+              {ticked.includes(key) && (
+                <Icon name="tick" size={30} color={color} />
+              )}
             </View>
           )
         }}
@@ -96,13 +105,12 @@ function OptionMenu({
 const styles = StyleSheet.create({
   menu: {
     position: 'absolute',
-    left: MENU_LEFT,
-    bottom: '100%',
     width: MENU_WIDTH,
-    marginBottom: 12,
     padding: MENU_PADDING,
     borderRadius: RADIUS
   },
+  above: { left: MENU_LEFT, bottom: '100%', marginBottom: 12 },
+  below: { right: MENU_LEFT, top: '100%', marginTop: 12 },
   row: {
     height: MENU_ROW_HEIGHT,
     flexDirection: 'row',

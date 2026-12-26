@@ -49,6 +49,9 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 - **Home moves its rows the same way**, in a window below the focused title's details. Its rows are kept above the screen stack, so coming back shows the last ones while they are read again.
 - **A held key moves focus once unless the screen uses `useHeldMoves`**, which repeats the move on a timer. Home uses it along its rows and Library in every direction. It counts ticks, not time held: after a busy moment, a list should go on from where it is instead of leaping.
 - **A library is read 100 titles at a time**, and the next page is asked for ten lines before the end. What was read is kept above the screen stack. After coming back, each page is read again once it is on screen, and all of them when the server's list has changed (`shelf.ts`).
+- **Changing how a library is sorted or filtered drops its shelf** and reads it again from the top. A page that arrives late for the earlier choice is thrown away (`withShelf`).
+- **Jellyfin 10.11 counts a series as unwatched only when none of its episodes has been watched** (`isPlayed` in `BaseItemRepository.cs`), so a series that was started is missing from that filter. Several genres mean any of them.
+- **Titles without a rating or a release date come first when that order is reversed**, because the server sorts missing values lowest.
 - **Lists keep one screen ready on each side** (`windowSize` in `scrolling-row.tsx`). The default keeps ten, and a long series would decode every episode's picture.
 
 ## Pictures

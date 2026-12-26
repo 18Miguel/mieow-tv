@@ -109,6 +109,18 @@ function changePlaces<Screen>(
   })
 }
 
+function forgetPlace<Screen>(
+  stack: ScreenStack<Screen>,
+  group: string
+): ScreenStack<Screen> {
+  const forget = ({ name, places }: Layer): Layer => {
+    const { [group]: _forgotten, ...kept } = places
+    return { name, places: kept }
+  }
+  const { below, top } = stack.top.layers
+  return withLayers(stack, { below: below.map(forget), top: forget(top) })
+}
+
 function openLayers(stack: ScreenStack<unknown>): readonly Layer[] {
   const { below, top } = stack.top.layers
   return [...below, top]
@@ -155,5 +167,6 @@ export {
   focusedLayer,
   placesIn,
   changePlaces,
+  forgetPlace,
   type ScreenStack
 }

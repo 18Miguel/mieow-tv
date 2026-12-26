@@ -31,7 +31,6 @@ function EpisodeMenu({ episode, onClose, ...options }: Props) {
         key: action,
         label: labels[action]
       }))}
-      current={null}
       onChoose={choose}
     />
   )

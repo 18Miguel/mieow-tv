@@ -29,6 +29,20 @@ const english = {
 
   noLibraries: 'No film or series libraries on this server yet.',
   emptyLibrary: 'This library is empty.',
+  sortBy: (name: string) => `Sort: ${name}`,
+  sorts: {
+    name: 'Name',
+    released: 'Release date',
+    rating: 'Rating'
+  },
+  reverseOrder: 'Reverse order',
+  reversed: (name: string) => `${name}, reversed`,
+  filter: 'Filter',
+  filterBy: (names: string) => `Filter: ${names}`,
+  unwatched: 'Unwatched',
+  favourites: 'Favourites',
+  noMatches: 'Nothing matches these filters.',
+  clearFilters: 'Clear filters',
 
   watch: 'Watch',
   resume: 'Resume',
@@ -188,6 +202,20 @@ const portuguese: Strings = {
   noLibraries:
     'Ainda não há bibliotecas de filmes nem de séries neste servidor.',
   emptyLibrary: 'Esta biblioteca está vazia.',
+  sortBy: (name) => `Ordenar: ${name}`,
+  sorts: {
+    name: 'Nome',
+    released: 'Data de estreia',
+    rating: 'Classificação'
+  },
+  reverseOrder: 'Inverter ordem',
+  reversed: (name) => `${name}, ordem inversa`,
+  filter: 'Filtrar',
+  filterBy: (names) => `Filtrar: ${names}`,
+  unwatched: 'Não vistos',
+  favourites: 'Favoritos',
+  noMatches: 'Nada corresponde a estes filtros.',
+  clearFilters: 'Limpar filtros',
 
   watch: 'Ver',
   resume: 'Retomar',
