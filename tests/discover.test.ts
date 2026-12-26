@@ -54,7 +54,6 @@ const film = {
   overview: 'About it',
   releaseDate: '2026-07-29',
   voteAverage: 8.4,
-  posterPath: '/p.jpg',
   backdropPath: '/b.jpg'
 }
 const show = {
@@ -63,7 +62,6 @@ const show = {
   name: 'Show',
   firstAirDate: '',
   voteAverage: 0,
-  posterPath: null,
   backdropPath: null
 }
 
@@ -109,7 +107,6 @@ test('a title says what Seerr knows, and leaves out what it does not', () => {
     overview: 'About it',
     year: 2026,
     rating: 8.4,
-    posterPath: '/p.jpg',
     backdropPath: '/b.jpg',
     status: null,
     libraryId: null
@@ -122,7 +119,6 @@ test('a title says what Seerr knows, and leaves out what it does not', () => {
     overview: null,
     year: null,
     rating: null,
-    posterPath: null,
     backdropPath: null,
     status: null,
     libraryId: null
@@ -174,6 +170,7 @@ test('pictures come from the server, without the session', () => {
 })
 
 const rowsOf = (results: object[]) => ({
+  Requests: { results: [] },
   'Discover/Trending': { results },
   'Discover/Movies': { results },
   'Discover/Tv': { results },
@@ -220,6 +217,7 @@ test('one failed row does not stop the others', async () => {
 test('Discover opens on its first title, and Down skips empty rows', () => {
   const titles = {
     trending: [],
+    'your-requests': [],
     'popular-films': [seerrTitle(film)!],
     'popular-series': [seerrTitle(show)!],
     'upcoming-films': [],

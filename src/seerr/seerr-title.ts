@@ -18,11 +18,12 @@ interface SeerrTitle {
   readonly overview: string | null
   readonly year: number | null
   readonly rating: number | null
-  readonly posterPath: string | null
   readonly backdropPath: string | null
   readonly status: RequestStatus | null
   readonly libraryId: string | null
 }
+
+type TitleKey = Pick<SeerrTitle, 'kind' | 'tmdbId'>
 
 function seerrTitle(result: SeerrResult): SeerrTitle | null {
   const kind = KINDS[result.mediaType ?? '']
@@ -39,7 +40,6 @@ function titleOf(
     releaseDate,
     firstAirDate,
     voteAverage,
-    posterPath,
     backdropPath,
     mediaInfo
   }: SeerrResult
@@ -53,7 +53,6 @@ function titleOf(
     overview: overview || null,
     year: yearOf(releaseDate ?? firstAirDate),
     rating: voteAverage || null,
-    posterPath: posterPath ?? null,
     backdropPath: backdropPath ?? null,
     status,
     libraryId: hasFiles(status) ? (mediaInfo?.jellyfinMediaId ?? null) : null
@@ -81,4 +80,19 @@ function inLibrary({
   }
 }
 
-export { inLibrary, seerrTitle, titleOf, type SeerrTitle, type TitleKind }
+function isSettled({
+  status,
+  libraryId
+}: Pick<SeerrTitle, 'status' | 'libraryId'>): boolean {
+  return status === null || (status === 'available' && libraryId !== null)
+}
+
+export {
+  inLibrary,
+  isSettled,
+  seerrTitle,
+  titleOf,
+  type SeerrTitle,
+  type TitleKey,
+  type TitleKind
+}

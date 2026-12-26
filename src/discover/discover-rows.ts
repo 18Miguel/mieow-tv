@@ -5,6 +5,7 @@ import type { SeerrTitle } from '@/seerr/seerr-title.ts'
 
 const DISCOVER_ROWS = [
   'trending',
+  'your-requests',
   'popular-films',
   'popular-series',
   'upcoming-films',
@@ -18,6 +19,7 @@ type DiscoverTitles = Readonly<Record<DiscoverRow, readonly SeerrTitle[]>>
 type DiscoverReader = Pick<
   SeerrClient,
   | 'trending'
+  | 'ownRequests'
   | 'popularFilms'
   | 'popularSeries'
   | 'upcomingFilms'
@@ -31,6 +33,7 @@ interface LoadedRows {
 
 const NO_TITLES: DiscoverTitles = {
   trending: [],
+  'your-requests': [],
   'popular-films': [],
   'popular-series': [],
   'upcoming-films': [],
@@ -41,6 +44,7 @@ async function loadDiscoverRows(seerr: DiscoverReader): Promise<LoadedRows> {
   const loading: Readonly<Record<DiscoverRow, Promise<readonly SeerrTitle[]>>> =
     {
       trending: seerr.trending(),
+      'your-requests': seerr.ownRequests(),
       'popular-films': seerr.popularFilms(),
       'popular-series': seerr.popularSeries(),
       'upcoming-films': seerr.upcomingFilms(),

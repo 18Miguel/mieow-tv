@@ -74,6 +74,7 @@ function DiscoverScreen({
   const rows = shownRows(titles)
   const headings: Readonly<Record<DiscoverRow, string>> = {
     trending: strings.trending,
+    'your-requests': strings.yourRequests,
     'popular-films': strings.popularFilms,
     'popular-series': strings.popularSeries,
     'upcoming-films': strings.upcomingFilms,

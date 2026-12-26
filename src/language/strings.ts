@@ -64,8 +64,20 @@ const english = {
     approved: 'Approved',
     downloading: 'Downloading',
     'partly-available': 'Partly available',
-    available: 'Available'
+    available: 'Available',
+    declined: 'Declined',
+    failed: 'Failed'
   },
+  yourRequests: 'Your requests',
+  request: 'Request',
+  requesting: 'Requesting…',
+  requestSent: 'Request sent to Seerr.',
+  requestRefused: (reason: string) => `Seerr refused the request: ${reason}`,
+  chooseSeasons: 'Choose seasons to request',
+  allSeasons: 'All seasons',
+  requestSeasons: (count: number) =>
+    count === 1 ? 'Request 1 season' : `Request ${count} seasons`,
+  openInLibrary: 'Open in library',
 
   noLibraries: 'No film or series libraries on this server yet.',
   emptyLibrary: 'This library is empty.',
@@ -287,8 +299,20 @@ const portuguese: Strings = {
     approved: 'Aprovado',
     downloading: 'A transferir',
     'partly-available': 'Disponível em parte',
-    available: 'Disponível'
+    available: 'Disponível',
+    declined: 'Recusado',
+    failed: 'Falhou'
   },
+  yourRequests: 'Os seus pedidos',
+  request: 'Pedir',
+  requesting: 'A pedir…',
+  requestSent: 'Pedido enviado ao Seerr.',
+  requestRefused: (reason) => `O Seerr recusou o pedido: ${reason}`,
+  chooseSeasons: 'Escolha as temporadas a pedir',
+  allSeasons: 'Todas as temporadas',
+  requestSeasons: (count) =>
+    count === 1 ? 'Pedir 1 temporada' : `Pedir ${count} temporadas`,
+  openInLibrary: 'Abrir na biblioteca',
 
   noLibraries:
     'Ainda não há bibliotecas de filmes nem de séries neste servidor.',

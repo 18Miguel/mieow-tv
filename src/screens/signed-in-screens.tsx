@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { placesAtEpisode } from '@/details/details-rows.ts'
 import { useVersions } from '@/details/use-versions.ts'
 import type { DiscoverTitles } from '@/discover/discover-rows.ts'
+import { opensDetails } from '@/discover/opens-details.ts'
 import { useSeerr } from '@/discover/use-seerr.ts'
 import { FocusProvider } from '@/focus/focus-context.ts'
 import { useScreenStack } from '@/focus/use-screen-stack.ts'
@@ -16,7 +17,7 @@ import type { MediaItem, Session } from '@/jellyfin/types.ts'
 import { NOTHING_READ } from '@/library/library-state.ts'
 import { type MainScreen, mainScreens } from '@/main/main-screens.ts'
 import { NOTHING_SEARCHED } from '@/search/search-state.ts'
-import { type SeerrTitle, inLibrary } from '@/seerr/seerr-title.ts'
+import type { SeerrTitle } from '@/seerr/seerr-title.ts'
 import type { Settings } from '@/settings/settings.ts'
 
 import { DiscoverScreen } from './discover-screen.tsx'
@@ -25,6 +26,7 @@ import { HomeScreen } from './home-screen.tsx'
 import { LibraryScreen } from './library-screen.tsx'
 import { PersonScreen } from './person-screen.tsx'
 import { PlayerScreen } from './player-screen.tsx'
+import { RequestScreen } from './request-screen.tsx'
 import { SearchScreen } from './search-screen.tsx'
 import { SeriesDetailsScreen } from './series-details-screen.tsx'
 import { SettingsScreen } from './settings-screen.tsx'
@@ -35,6 +37,7 @@ type Screen =
   | { readonly kind: 'main'; readonly name: MainScreen }
   | { readonly kind: 'film'; readonly title: MediaItem }
   | { readonly kind: 'series'; readonly title: MediaItem }
+  | { readonly kind: 'request'; readonly title: SeerrTitle }
   | { readonly kind: 'person'; readonly person: CastPerson }
   | {
       readonly kind: 'player'
@@ -90,8 +93,9 @@ function SignedInScreens({
   const play = (item: MediaItem) => openScreen({ kind: 'player', item })
   const openTitle = (title: MediaItem) => openScreen(detailsOf(title))
   const openSeerrTitle = (title: SeerrTitle) => {
-    const owned = inLibrary(title)
+    const owned = access && opensDetails(title, access.permissions)
     if (owned) openTitle(owned)
+    else openScreen({ kind: 'request', title })
   }
   const openVideo = (video: MediaItem) => {
     const series = seriesOf(video)
@@ -205,6 +209,17 @@ function SignedInScreens({
             onOpenPerson={openPerson}
             onPlay={play}
           />
+        )
+      case 'request':
+        return (
+          access && (
+            <RequestScreen
+              key={`${depth} ${screen.title.Id}`}
+              access={access}
+              listed={screen.title}
+              onOpenTitle={openTitle}
+            />
+          )
         )
       case 'person':
         return (

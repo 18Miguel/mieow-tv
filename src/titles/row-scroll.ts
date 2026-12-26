@@ -6,6 +6,7 @@ const SCREEN_WIDTH = 1920
 const MARGIN = 80
 const ROW_HEIGHT = 324
 const BUTTONS_BOTTOM = 147
+const BUTTONS_HEIGHT = 82
 const ROOM_ABOVE_BUTTONS = 62
 const DRAWN_ABOVE = 4
 const DRAWN_BELOW = 2
@@ -29,6 +30,7 @@ function menuLeft(index: number, cards: number): number {
 
 export {
   BUTTONS_BOTTOM,
+  BUTTONS_HEIGHT,
   ROOM_ABOVE_BUTTONS,
   ROW_HEIGHT,
   isNearFocus,

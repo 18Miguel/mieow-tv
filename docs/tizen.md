@@ -94,6 +94,12 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 - **Seerr can list a title twice in one row**, and a list needs its keys to differ, so repeats are left out.
 - **`ignoreAppLanguage` keeps names and descriptions in the language set in Seerr.** Without it the plugin follows the request's `Accept-Language`.
 
+- **Seerr answers 202, a success, when it had no seasons left to add.** So a request counts as made only on another 2xx, and the reason is in `message`, as with a refusal.
+- **A request that Radarr or Sonarr refused stays "processing" in its title**, and only the request itself says it failed. Lists do not carry requests, so there it reads as approved until its screen is opened.
+- **Seerr drops seasons that have no episodes yet**, so they are not offered.
+- **The list of requests has no names or pictures**, so each title is read by itself. The plugin answers an empty list when it fails.
+- **A partly available series opens the request screen**, because Details could not offer its other seasons. A button there opens its Details. A viewer who may not request goes straight to Details.
+
 ## Language and font
 
 - **The TV's language comes from `Intl`'s default locale**, which the package takes from the `LANG` the TV gives the app at start. Confirmed on the S93D: a new language applies at the next start.

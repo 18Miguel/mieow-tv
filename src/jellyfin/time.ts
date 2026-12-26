@@ -4,6 +4,10 @@ function secondsFromTicks(ticks: number | undefined): number | null {
   return ticks ? ticks / TICKS_PER_SECOND : null
 }
 
+function ticksFromMinutes(minutes: number): number {
+  return minutes * 60 * TICKS_PER_SECOND
+}
+
 function dayFrom(serverDate: string | undefined): Date | null {
   const [, year, month, day] =
     /^(\d{4})-(\d{2})-(\d{2})/.exec(serverDate ?? '') ?? []
@@ -20,4 +24,10 @@ function formatTime(seconds: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`
 }
 
-export { TICKS_PER_SECOND, dayFrom, secondsFromTicks, formatTime }
+export {
+  TICKS_PER_SECOND,
+  dayFrom,
+  formatTime,
+  secondsFromTicks,
+  ticksFromMinutes
+}

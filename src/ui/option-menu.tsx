@@ -85,8 +85,8 @@ function OptionMenu({
           index
         })}
         showsVerticalScrollIndicator={false}
-        renderItem={({ item: { key, label } }) => {
-          const color = isFocused(layer, key) ? theme.onAccent : theme.text
+        renderItem={({ item: { key, label, isOff = false } }) => {
+          const color = labelColor(isFocused(layer, key), isOff)
           return (
             <View
               style={[styles.ring, isFocused(layer, key) && styles.focusedRing]}
@@ -107,6 +107,11 @@ function OptionMenu({
       />
     </View>
   )
+}
+
+function labelColor(focused: boolean, isOff: boolean): string {
+  if (focused) return isOff ? theme.dimOnAccent : theme.onAccent
+  return isOff ? theme.dim : theme.text
 }
 
 const styles = StyleSheet.create({

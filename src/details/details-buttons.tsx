@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native'
 import { progressOf } from '@/jellyfin/progress.ts'
 import type { MediaItem } from '@/jellyfin/types.ts'
 import { useFormats, useStrings } from '@/language/language-context.ts'
-import { ROOM_ABOVE_BUTTONS } from '@/titles/row-scroll.ts'
+import { BUTTONS_HEIGHT, ROOM_ABOVE_BUTTONS } from '@/titles/row-scroll.ts'
 import { Button, IconButton } from '@/ui/button.tsx'
 import { RING } from '@/ui/glass-pill.tsx'
 import { ProgressBar } from '@/ui/progress-bar.tsx'
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   bar: { width: 360 },
   left: { color: theme.dim, fontSize: 24 },
   buttons: {
-    height: 82,
+    height: BUTTONS_HEIGHT,
     flexDirection: 'row',
     gap: 10,
     marginTop: ROOM_ABOVE_BUTTONS,
