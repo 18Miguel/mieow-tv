@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { type FocusGroup, focusedIn, move, startingAt } from '@/focus/moves.ts'
+import {
+  type FocusGroup,
+  focusedIn,
+  move,
+  startingAt
+} from '@/shared/focus/moves.ts'
 import {
   SCREEN_LAYER,
   type ScreenStack,
@@ -18,7 +23,7 @@ import {
   placesIn,
   replaceScreen,
   startAt
-} from '@/focus/screen-stack.ts'
+} from '@/shared/focus/screen-stack.ts'
 
 const films: FocusGroup = {
   kind: 'row',

@@ -4,7 +4,7 @@ The package's own reference is `node_modules/@kromatv/react-native-tizen/docs/`.
 
 ## Focus
 
-Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The app has one of its own, in `src/focus/`.
+Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The app has one of its own, in `src/shared/focus/`.
 
 - A screen describes what can be focused as nested groups (row, column, grid) and passes them to `useFocus`, which moves the highlight, remembers the last place in each group and answers OK. Group names are unique within a layer.
 - A row can say where focus enters it the first time (`startsAt`). `usePlaces` tells which of its items focus would return to, which is how a list opens already scrolled to it.
@@ -35,13 +35,13 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 - **Each version of a film has its own segments and trickplay.** Jellyfin keeps them under the media source's id, which is also an item id, so ask with the id of the source being played, not the film's.
 - **What a converted stream really contains is known only from `/Sessions`**: the stream's address lists the codecs the server may choose from. The address does carry the server's reasons (`TranscodeReasons`), except for burned-in subtitles, where it can carry none, so the app adds that reason itself.
 - **Focusing the stats button hides the time left**, because its name appears in that place.
-- **Surfaces over the video share `src/ui/glass.ts`.** `glass` is for what sits on the dark shade behind the controls, and the shade grows to cover an open menu or card. `glassAlone` is the same look for what has no shade behind it: its colour is `glass` over the shade, worked out by hand.
-- **Blur belongs outside the player.** `expo-blur` blurs what the app drew under it, which never includes the video. `src/ui/glass-pill.tsx` has a `blurred` look for buttons over a picture, with `shaded` as its unblurred stand-in if moving between them stutters. The blur is made again only when something under it changes, so keep moving things from passing under a blurred button.
+- **Surfaces over the video share `src/shared/ui/glass.ts`.** `glass` is for what sits on the dark shade behind the controls, and the shade grows to cover an open menu or card. `glassAlone` is the same look for what has no shade behind it: its colour is `glass` over the shade, worked out by hand.
+- **Blur belongs outside the player.** `expo-blur` blurs what the app drew under it, which never includes the video. `src/shared/ui/glass-pill.tsx` has a `blurred` look for buttons over a picture, with `shaded` as its unblurred stand-in if moving between them stutters. The blur is made again only when something under it changes, so keep moving things from passing under a blurred button.
 - **`expo-blur` paints white over what it blurs by default**, so white text over a bright backdrop fades. `glassBlur` in `glass.ts` is a dark tint, whose strength is `intensity` times the tint's own (0.9 for `systemThickMaterialDark`). `blurReductionFactor` keeps the blur itself as it was. `tests/contrast.test.ts` holds the resulting colours and the shades to 4.5 to 1.
 - **The app cannot follow the TV's accessibility settings**: the package leaves out the Voice Guide and answers every setting as off. So only what stands for something still loading loops, the paw track and the placeholders, with slow fades, and no text is under 24 points (tvOS asks for at least 23), counted before MiEOW Reading's scale.
 - **A quality is a size and a bitrate limit in the device profile.** Jellyfin uses the same `Width` and `Height` conditions to refuse the original file, to size the conversion and to stop itself copying the video unchanged (checked in the 10.11 source).
 - **The default quality is applied by a second request.** The size of a video is known only from the first answer, and a quality that is not below that size means the file as it is. So a video above the default is asked for again, with the tracks the first answer picked (`first-stream.ts`). When the server cannot convert it, it plays as it is.
-- **DTS, TrueHD and FLAC are transcoded**: the TV cannot decode them. `src/jellyfin/device-profile.ts` tells the server what the TV plays.
+- **DTS, TrueHD and FLAC are transcoded**: the TV cannot decode them. `src/shared/jellyfin/device-profile.ts` tells the server what the TV plays.
 - **Dolby Vision is not supported.** Files with an HDR10, HLG or SDR fallback are sent as they are. Jellyfin calls the ones without a fallback `DOVI` (profile 5, and AV1 profile 10.0), and only those are converted.
 
 ## Trickplay
@@ -109,7 +109,7 @@ Tizen has no focus engine: `focusable` and `hasTVPreferredFocus` do nothing. The
 - **The TV's language comes from `Intl`'s default locale**, which the package takes from the `LANG` the TV gives the app at start. Confirmed on the S93D: a new language applies at the next start.
 - **`locales` in `app.json` decides which `Intl` data the package carries.** When formatting, always pass `Intl` a language: its default follows the TV, which may be set to a language the app does not speak.
 - **Never format a unit, compact number or currency name with `Intl`.** They need plural rules, whose data for `en-GB` is filed under `en`; finding it takes `Intl.Locale`, which the TV lacks, so it throws there and works in Node. `tests/formats-on-tv.test.ts` loads the TV's `Intl`.
-- **Text needs `src/ui/text.tsx`**, not React Native's `Text`: React Native has no app-wide font. A `TextInput` takes its font from `glyphStyle` itself.
+- **Text needs `src/shared/ui/text.tsx`**, not React Native's `Text`: React Native has no app-wide font. A `TextInput` takes its font from `glyphStyle` itself.
 - **MiEOW Reading is drawn at 0.85 of the size a screen asks for, on lines as high as Inter's** (`font.ts`). At the same size its capitals are 17% taller, its text about 55% wider and its own line 1.82 times the size, against Inter's 1.21. Drawn smaller, it is still about a third wider, so leave room beside text.
 - **The name given to `expo-font` must be the family name inside the font file.** The TV finds fonts by that name.
 - **A font file must not hold colours (`COLR`, `CPAL`).** The TV then reads every letter as a colour picture and draws it as four squashed copies and noise. MiEOW Reading is OpenDyslexic v0.91.12 without those tables, with the accent of its regular "ó" moved from beside the letter to above it, and under another name, since the licence reserves the original one.

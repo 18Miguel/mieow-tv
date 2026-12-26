@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { messageTime } from '@/ui/message-time.ts'
+import { messageTime } from '@/shared/ui/message-time.ts'
 
 test('a longer message stays longer', () => {
   assert.equal(messageTime('a'.repeat(50)), 5000)

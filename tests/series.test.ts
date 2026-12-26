@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 
-import { episodeCaption } from '@/details/episode-caption.ts'
-import { mainLabel } from '@/details/main-label.ts'
-import { JellyfinClient } from '@/jellyfin/client.ts'
-import { episodeAfter, seasonsOf, videoToPlay } from '@/jellyfin/series.ts'
-import { formatsFor } from '@/language/formats.ts'
-import { STRINGS } from '@/language/strings.ts'
+import { episodeCaption } from '@/screens/details/episode-caption.ts'
+import { mainLabel } from '@/screens/details/main-label.ts'
+import { JellyfinClient } from '@/shared/jellyfin/client.ts'
+import {
+  episodeAfter,
+  seasonsOf,
+  videoToPlay
+} from '@/shared/jellyfin/series.ts'
+import { formatsFor } from '@/shared/language/formats.ts'
+import { STRINGS } from '@/shared/language/strings.ts'
 
 const realFetch = globalThis.fetch
 afterEach(() => {

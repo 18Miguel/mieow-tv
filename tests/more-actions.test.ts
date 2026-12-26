@@ -5,12 +5,15 @@ import {
   episodeActions,
   moreActions,
   needsMenu
-} from '@/details/more-actions.ts'
-import { versionName, versionOptions } from '@/details/version-options.ts'
-import { JellyfinClient } from '@/jellyfin/client.ts'
-import { planPlayback } from '@/jellyfin/playback.ts'
-import { canResume, fromBeginning } from '@/jellyfin/progress.ts'
-import { STRINGS } from '@/language/strings.ts'
+} from '@/screens/details/more-actions.ts'
+import {
+  versionName,
+  versionOptions
+} from '@/screens/details/version-options.ts'
+import { JellyfinClient } from '@/shared/jellyfin/client.ts'
+import { planPlayback } from '@/shared/jellyfin/playback.ts'
+import { canResume, fromBeginning } from '@/shared/jellyfin/progress.ts'
+import { STRINGS } from '@/shared/language/strings.ts'
 
 const realFetch = globalThis.fetch
 afterEach(() => {

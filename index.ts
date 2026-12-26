@@ -1,5 +1,5 @@
 import { registerRootComponent } from 'expo'
 
-import { App } from '@/app.tsx'
+import { App } from '@/app/app.tsx'
 
 registerRootComponent(App)

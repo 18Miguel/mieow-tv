@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 
-import { JellyfinClient } from '@/jellyfin/client.ts'
-import { findSegments } from '@/jellyfin/segments.ts'
+import { JellyfinClient } from '@/shared/jellyfin/client.ts'
+import { findSegments } from '@/shared/jellyfin/segments.ts'
 
 const realFetch = globalThis.fetch
 afterEach(() => {

@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 
-import { JellyfinClient } from '@/jellyfin/client.ts'
-import { qualityFor } from '@/jellyfin/quality.ts'
 import {
   type FirstStreamOptions,
   planFirstStream
-} from '@/player/first-stream.ts'
+} from '@/screens/player/first-stream.ts'
+import { JellyfinClient } from '@/shared/jellyfin/client.ts'
+import { qualityFor } from '@/shared/jellyfin/quality.ts'
 
 const realFetch = globalThis.fetch
 afterEach(() => {

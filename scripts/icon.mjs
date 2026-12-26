@@ -7,8 +7,8 @@ import {
   PAW_MIDDLE,
   SYMBOL,
   TOES
-} from '../src/ui/brand-shapes.ts'
-import { theme } from '../src/ui/theme.ts'
+} from '../src/shared/ui/brand-shapes.ts'
+import { theme } from '../src/shared/ui/theme.ts'
 import { pngOf } from './png.mjs'
 
 const ICON = resolve(import.meta.dirname, '../assets/icon.png')

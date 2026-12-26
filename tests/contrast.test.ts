@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { DARKNESS, FROM_BOTTOM, FROM_LEFT } from '@/titles/backdrop-shade.ts'
-import { glassBlur } from '@/ui/glass.ts'
-import { theme } from '@/ui/theme.ts'
+import { glassBlur } from '@/shared/ui/glass.ts'
+import { theme } from '@/shared/ui/theme.ts'
+import {
+  DARKNESS,
+  FROM_BOTTOM,
+  FROM_LEFT
+} from '@/widgets/titles/backdrop-shade.ts'
 
 type Rgb = readonly [red: number, green: number, blue: number]
 

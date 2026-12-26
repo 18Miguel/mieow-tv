@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { STRINGS } from '@/language/strings.ts'
-import { settingGroups, settingRows } from '@/settings/setting-rows.ts'
+import { settingGroups, settingRows } from '@/screens/settings/setting-rows.ts'
+import { STRINGS } from '@/shared/language/strings.ts'
 import {
   DEFAULT_SETTINGS,
   type Settings,
   languageIn,
   settingsFrom
-} from '@/settings/settings.ts'
+} from '@/shared/settings/settings.ts'
 
 const english = STRINGS['en-GB']
 

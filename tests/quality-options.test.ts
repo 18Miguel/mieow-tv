@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { qualityFor } from '@/jellyfin/quality.ts'
-import { formatsFor } from '@/language/formats.ts'
-import { qualityOptions } from '@/player/quality-options.ts'
+import { qualityOptions } from '@/screens/player/quality-options.ts'
+import { qualityFor } from '@/shared/jellyfin/quality.ts'
+import { formatsFor } from '@/shared/language/formats.ts'
 
 const strings = { original: 'Original' }
 const formats = formatsFor('en-GB')

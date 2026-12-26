@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { playerActionFor } from '@/player/player-keys.ts'
+import { playerActionFor } from '@/screens/player/player-keys.ts'
 
 const HIDDEN = { controlsShown: false, offerShown: false, hasEnded: false }
 const SHOWN = { ...HIDDEN, controlsShown: true }

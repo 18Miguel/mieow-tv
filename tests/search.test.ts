@@ -1,23 +1,31 @@
 import assert from 'node:assert/strict'
 import { type TestContext, afterEach, test } from 'node:test'
 
-import { type Direction, type Places, focusedIn, move } from '@/focus/moves.ts'
-import { JellyfinClient, ServerUnreachableError } from '@/jellyfin/client.ts'
-import type { MediaItem } from '@/jellyfin/types.ts'
+import { titlesInLibrary } from '@/screens/search/titles-in-library.ts'
+import {
+  type Direction,
+  type Places,
+  focusedIn,
+  move
+} from '@/shared/focus/moves.ts'
+import {
+  JellyfinClient,
+  ServerUnreachableError
+} from '@/shared/jellyfin/client.ts'
+import type { MediaItem } from '@/shared/jellyfin/types.ts'
 import {
   SEARCH_FIELD,
   searchGroup,
   titleAt
-} from '@/search-parts/search-group.ts'
+} from '@/widgets/search-parts/search-group.ts'
 import {
   NOTHING_SEARCHED,
   withFailure,
   withOpenedResults,
   withFound,
   withText
-} from '@/search-parts/search-state.ts'
-import { type Found, startSearch } from '@/search-parts/start-search.ts'
-import { titlesInLibrary } from '@/search/titles-in-library.ts'
+} from '@/widgets/search-parts/search-state.ts'
+import { type Found, startSearch } from '@/widgets/search-parts/start-search.ts'
 
 const realFetch = globalThis.fetch
 afterEach(() => {

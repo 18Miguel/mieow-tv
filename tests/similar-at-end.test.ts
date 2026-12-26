@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { offersSimilarAtEnd } from '@/player/similar-at-end.ts'
+import { offersSimilarAtEnd } from '@/screens/player/similar-at-end.ts'
 
 const similar = [{ Id: 'arrival' }]
 

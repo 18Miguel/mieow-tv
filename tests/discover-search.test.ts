@@ -8,11 +8,11 @@ import {
   discoverGroup,
   discoverRowsGroup,
   titleAt
-} from '@/discover/discover-rows.ts'
-import { focusedIn, move } from '@/focus/moves.ts'
-import { JellyfinClient } from '@/jellyfin/client.ts'
-import { SeerrClient } from '@/seerr/client.ts'
-import { titleOf } from '@/seerr/seerr-title.ts'
+} from '@/screens/discover/discover-rows.ts'
+import { focusedIn, move } from '@/shared/focus/moves.ts'
+import { JellyfinClient } from '@/shared/jellyfin/client.ts'
+import { SeerrClient } from '@/shared/seerr/client.ts'
+import { titleOf } from '@/shared/seerr/seerr-title.ts'
 
 const realFetch = globalThis.fetch
 afterEach(() => {

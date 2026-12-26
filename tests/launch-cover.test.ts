@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { coverStays } from '@/launch/cover-stays.ts'
+import { coverStays } from '@/app/cover-stays.ts'
 
 const loading = {
   areFontsSettled: true,

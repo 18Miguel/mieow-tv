@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { STRINGS } from '@/language/strings.ts'
 import {
   leavesAtEnd,
   nextEpisodeLabel,
   nextStage
-} from '@/player/next-episode-stage.ts'
+} from '@/screens/player/next-episode-stage.ts'
+import { STRINGS } from '@/shared/language/strings.ts'
 
 const near = { isNear: true, controlsShown: false, isOpen: true }
 

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import type { Segment } from '@/jellyfin/segments.ts'
-import { closingCredits, isNearEnd } from '@/player/closing-credits.ts'
+import { closingCredits, isNearEnd } from '@/screens/player/closing-credits.ts'
+import type { Segment } from '@/shared/jellyfin/segments.ts'
 
 const credits: Segment = { kind: 'credits', start: 2400, end: 2500 }
 const preview: Segment = { kind: 'preview', start: 2500, end: 2560 }

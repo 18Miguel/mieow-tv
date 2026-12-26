@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { choiceText } from '@/player/choice-text.ts'
+import { choiceText } from '@/screens/player/choice-text.ts'
 
 const options = [
   { key: 'off', label: 'Off' },

@@ -1,20 +1,20 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 
-import { canRequest } from '@/discover/can-request.ts'
-import { opensDetails } from '@/discover/opens-details.ts'
+import { canRequest } from '@/screens/discover/can-request.ts'
+import { opensDetails } from '@/screens/discover/opens-details.ts'
 import {
   ALL_SEASONS,
   SEND,
   chooseSeason,
   freeSeasons,
   seasonOptions
-} from '@/discover/season-choice.ts'
-import { JellyfinClient, JellyfinError } from '@/jellyfin/client.ts'
-import { problemText } from '@/language/problem-text.ts'
-import { STRINGS } from '@/language/strings.ts'
-import { SeerrClient, SeerrRefusedError } from '@/seerr/client.ts'
-import { isSettled, titleOf } from '@/seerr/seerr-title.ts'
+} from '@/screens/discover/season-choice.ts'
+import { JellyfinClient, JellyfinError } from '@/shared/jellyfin/client.ts'
+import { problemText } from '@/shared/language/problem-text.ts'
+import { STRINGS } from '@/shared/language/strings.ts'
+import { SeerrClient, SeerrRefusedError } from '@/shared/seerr/client.ts'
+import { isSettled, titleOf } from '@/shared/seerr/seerr-title.ts'
 
 const realFetch = globalThis.fetch
 afterEach(() => {

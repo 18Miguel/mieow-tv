@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 
-import { castOf } from '@/jellyfin/cast.ts'
-import { JellyfinClient, normalizeServer } from '@/jellyfin/client.ts'
-import { changeReopensStream, planPlayback } from '@/jellyfin/playback.ts'
-import { QUALITIES, type Quality } from '@/jellyfin/quality.ts'
-import { parseCues, textAt } from '@/jellyfin/subtitles.ts'
-import { formatTime } from '@/jellyfin/time.ts'
+import { castOf } from '@/shared/jellyfin/cast.ts'
+import { JellyfinClient, normalizeServer } from '@/shared/jellyfin/client.ts'
+import {
+  changeReopensStream,
+  planPlayback
+} from '@/shared/jellyfin/playback.ts'
+import { QUALITIES, type Quality } from '@/shared/jellyfin/quality.ts'
+import { parseCues, textAt } from '@/shared/jellyfin/subtitles.ts'
+import { formatTime } from '@/shared/jellyfin/time.ts'
 
 const realFetch = globalThis.fetch
 afterEach(() => {

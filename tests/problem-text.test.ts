@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 
-import { JellyfinClient } from '@/jellyfin/client.ts'
-import { planPlayback } from '@/jellyfin/playback.ts'
-import { problemText } from '@/language/problem-text.ts'
-import { STRINGS } from '@/language/strings.ts'
+import { JellyfinClient } from '@/shared/jellyfin/client.ts'
+import { planPlayback } from '@/shared/jellyfin/playback.ts'
+import { problemText } from '@/shared/language/problem-text.ts'
+import { STRINGS } from '@/shared/language/strings.ts'
 
 const realFetch = globalThis.fetch
 afterEach(() => {

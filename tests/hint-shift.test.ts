@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { hintShift } from '@/ui/hint-shift.ts'
+import { hintShift } from '@/shared/ui/hint-shift.ts'
 
 const BUTTON = 82
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { secondsFromTicks } from '@/jellyfin/time.ts'
+import { secondsFromTicks } from '@/shared/jellyfin/time.ts'
 
 test('a length from the server is read in seconds', () => {
   assert.equal(secondsFromTicks(72_000_000_000), 7200)

@@ -1,11 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 
-import { focusedIn, move } from '@/focus/moves.ts'
-import { JellyfinClient } from '@/jellyfin/client.ts'
-import { type Library, librariesOf } from '@/jellyfin/library.ts'
-import { type Listing, NO_FILTERS } from '@/jellyfin/listing.ts'
-import { STRINGS } from '@/language/strings.ts'
 import {
   arrangementLabels,
   filterOptions,
@@ -14,14 +9,14 @@ import {
   tickedFilters,
   tickedOrder,
   toggleFilter
-} from '@/library/arrangement-options.ts'
-import { NO_MATCHES, libraryGroup } from '@/library/library-group.ts'
+} from '@/screens/library/arrangement-options.ts'
+import { NO_MATCHES, libraryGroup } from '@/screens/library/library-group.ts'
 import {
   NOTHING_READ,
   arrangementOf,
   withArrangement,
   withShelf
-} from '@/library/library-state.ts'
+} from '@/screens/library/library-state.ts'
 import {
   type Shelf,
   fillShelf,
@@ -29,8 +24,13 @@ import {
   readMore,
   refreshShelf,
   stalePage
-} from '@/library/shelf.ts'
-import { posterItem } from '@/titles/poster-item.ts'
+} from '@/screens/library/shelf.ts'
+import { focusedIn, move } from '@/shared/focus/moves.ts'
+import { JellyfinClient } from '@/shared/jellyfin/client.ts'
+import { type Library, librariesOf } from '@/shared/jellyfin/library.ts'
+import { type Listing, NO_FILTERS } from '@/shared/jellyfin/listing.ts'
+import { STRINGS } from '@/shared/language/strings.ts'
+import { posterItem } from '@/widgets/titles/poster-item.ts'
 
 const realFetch = globalThis.fetch
 afterEach(() => {

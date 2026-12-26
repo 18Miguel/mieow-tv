@@ -5,13 +5,13 @@ import {
   discoverGroup,
   loadDiscoverRows,
   titleAt
-} from '@/discover/discover-rows.ts'
-import { focusedIn, move } from '@/focus/moves.ts'
-import { JellyfinClient } from '@/jellyfin/client.ts'
-import { STRINGS } from '@/language/strings.ts'
-import { SeerrClient } from '@/seerr/client.ts'
-import { openSeerr } from '@/seerr/open-seerr.ts'
-import { inLibrary, seerrTitle } from '@/seerr/seerr-title.ts'
+} from '@/screens/discover/discover-rows.ts'
+import { focusedIn, move } from '@/shared/focus/moves.ts'
+import { JellyfinClient } from '@/shared/jellyfin/client.ts'
+import { STRINGS } from '@/shared/language/strings.ts'
+import { SeerrClient } from '@/shared/seerr/client.ts'
+import { openSeerr } from '@/shared/seerr/open-seerr.ts'
+import { inLibrary, seerrTitle } from '@/shared/seerr/seerr-title.ts'
 
 const realFetch = globalThis.fetch
 afterEach(() => {

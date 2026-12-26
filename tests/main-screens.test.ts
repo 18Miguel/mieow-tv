@@ -8,21 +8,21 @@ import {
   focusedIn,
   move,
   settle
-} from '@/focus/moves.ts'
+} from '@/shared/focus/moves.ts'
 import {
   SCREEN_LAYER,
   changePlaces,
   placesIn,
   startAt,
   switchScreen
-} from '@/focus/screen-stack.ts'
+} from '@/shared/focus/screen-stack.ts'
 import {
   type MainScreen,
   mainGroup,
   mainScreens,
   onNavBar,
   stepBack
-} from '@/main/main-screens.ts'
+} from '@/widgets/main/main-screens.ts'
 
 const films: FocusGroup = {
   kind: 'row',

@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { formatsFor } from '@/language/formats.ts'
-import { STRINGS } from '@/language/strings.ts'
-import { type StatsFacts, statsColumns } from '@/player/stats-columns.ts'
+import {
+  type StatsFacts,
+  statsColumns
+} from '@/screens/player/stats-columns.ts'
+import { formatsFor } from '@/shared/language/formats.ts'
+import { STRINGS } from '@/shared/language/strings.ts'
 
 const nothingKnown: StatsFacts = {
   plan: null,

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { badges } from '@/player/badges.ts'
+import { badges } from '@/screens/player/badges.ts'
 
 test('the badges are the resolution and the codec of the chosen audio', () => {
   const plan = {

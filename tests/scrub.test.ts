@@ -7,7 +7,7 @@ import {
   scrubFrom,
   sheetsToLoad,
   wayOf
-} from '@/player/scrub.ts'
+} from '@/screens/player/scrub.ts'
 
 test('holding moves faster the longer it is held, in steps of 10 seconds', () => {
   assert.equal(heldSeconds(0), 0)

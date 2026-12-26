@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 
-import { detailsGroup, rowsBelow } from '@/details/details-rows.ts'
+import { detailsGroup, rowsBelow } from '@/screens/details/details-rows.ts'
 import {
   type Direction,
   type Places,
   focusedIn,
   move,
   settle
-} from '@/focus/moves.ts'
-import { JellyfinClient } from '@/jellyfin/client.ts'
-import { rememberSimilar } from '@/jellyfin/similar.ts'
-import { initialsOf } from '@/ui/initials.ts'
+} from '@/shared/focus/moves.ts'
+import { JellyfinClient } from '@/shared/jellyfin/client.ts'
+import { rememberSimilar } from '@/shared/jellyfin/similar.ts'
+import { initialsOf } from '@/shared/ui/initials.ts'
 
 const realFetch = globalThis.fetch
 afterEach(() => {

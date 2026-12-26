@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
 
-import { FONTS, glyphStyle, textStyle } from '@/ui/font.ts'
+import { FONTS, glyphStyle, textStyle } from '@/shared/ui/font.ts'
 
 test('text in Inter is drawn at the size and line height a screen asks for', () => {
   assert.deepEqual(textStyle(FONTS.inter, { fontSize: 26 }), {

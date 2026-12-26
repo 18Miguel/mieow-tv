@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import type { Segment } from '@/jellyfin/segments.ts'
-import { segmentToSkip, skipTarget } from '@/player/skip-segments.ts'
+import { segmentToSkip, skipTarget } from '@/screens/player/skip-segments.ts'
+import type { Segment } from '@/shared/jellyfin/segments.ts'
 
 const recap: Segment = { kind: 'recap', start: 0, end: 30 }
 const intro: Segment = { kind: 'intro', start: 30, end: 90 }

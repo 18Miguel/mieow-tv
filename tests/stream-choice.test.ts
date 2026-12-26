@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import type { MediaStream } from '@/jellyfin/types.ts'
-import { chooseStream } from '@/player/stream-choice.ts'
+import { chooseStream } from '@/screens/player/stream-choice.ts'
+import type { MediaStream } from '@/shared/jellyfin/types.ts'
 
 const text: MediaStream = {
   Index: 3,

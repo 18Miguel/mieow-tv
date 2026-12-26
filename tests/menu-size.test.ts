@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { firstRowOnOpening, firstRowShowing } from '@/ui/menu-size.ts'
+import { firstRowOnOpening, firstRowShowing } from '@/shared/ui/menu-size.ts'
 
 const firstRowsAlong = (
   focusedRows: readonly number[],

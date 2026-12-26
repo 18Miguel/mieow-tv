@@ -1,25 +1,28 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 
-import { detailsGroup, placesAtEpisode } from '@/details/details-rows.ts'
-import { focusedIn, move } from '@/focus/moves.ts'
 import {
-  SCREEN_LAYER,
-  openScreen,
-  placesIn,
-  startAt
-} from '@/focus/screen-stack.ts'
-import { cardText } from '@/home/card-text.ts'
+  detailsGroup,
+  placesAtEpisode
+} from '@/screens/details/details-rows.ts'
+import { cardText } from '@/screens/home/card-text.ts'
 import {
   type HomeCards,
   homeGroup,
   loadHomeRows,
   shownRows
-} from '@/home/home-rows.ts'
-import { JellyfinClient } from '@/jellyfin/client.ts'
-import { seriesOf } from '@/jellyfin/series.ts'
-import { formatsFor } from '@/language/formats.ts'
-import { STRINGS } from '@/language/strings.ts'
+} from '@/screens/home/home-rows.ts'
+import { focusedIn, move } from '@/shared/focus/moves.ts'
+import {
+  SCREEN_LAYER,
+  openScreen,
+  placesIn,
+  startAt
+} from '@/shared/focus/screen-stack.ts'
+import { JellyfinClient } from '@/shared/jellyfin/client.ts'
+import { seriesOf } from '@/shared/jellyfin/series.ts'
+import { formatsFor } from '@/shared/language/formats.ts'
+import { STRINGS } from '@/shared/language/strings.ts'
 
 const realFetch = globalThis.fetch
 afterEach(() => {

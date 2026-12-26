@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { timelineTimes } from '@/player/timeline-times.ts'
+import { timelineTimes } from '@/screens/player/timeline-times.ts'
 
 test('the timeline shows the time played, the time left and how full it is', () => {
   assert.deepEqual(timelineTimes(1800, 7200), {

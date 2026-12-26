@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { formatsFor } from '@/language/formats.ts'
+import { formatsFor } from '@/shared/language/formats.ts'
 
 const english = formatsFor('en-GB')
 const portuguese = formatsFor('pt-PT')

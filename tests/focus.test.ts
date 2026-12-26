@@ -9,7 +9,7 @@ import {
   keptIn,
   move,
   settle
-} from '@/focus/moves.ts'
+} from '@/shared/focus/moves.ts'
 
 const films: FocusGroup = {
   kind: 'row',

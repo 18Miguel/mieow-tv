@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { resolutionName } from '@/jellyfin/resolution.ts'
+import { resolutionName } from '@/shared/jellyfin/resolution.ts'
 
 test('a wide or a narrow film has the name of the resolution it was made for', () => {
   assert.equal(resolutionName({ width: 3840, height: 1600 }), '4K')

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { addJump, jumpTarget, settleDelay } from '@/player/jumps.ts'
+import { addJump, jumpTarget, settleDelay } from '@/screens/player/jumps.ts'
 
 test('quick jumps the same way add up', () => {
   assert.equal(addJump(null, 30), 30)

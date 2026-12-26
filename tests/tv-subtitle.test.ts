@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { drawSubtitleOnTv, tvSubtitleTrack } from '@/player/tv-subtitle.ts'
+import {
+  drawSubtitleOnTv,
+  tvSubtitleTrack
+} from '@/screens/player/tv-subtitle.ts'
 
 const text = (Index: number) => ({
   Index,

@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { heldKeyFrom, holdStep, isPlayKey, pressFrom } from '@/focus/presses.ts'
+import {
+  heldKeyFrom,
+  holdStep,
+  isPlayKey,
+  pressFrom
+} from '@/shared/focus/presses.ts'
 
 test('a short press is the key itself', () => {
   assert.equal(pressFrom({ eventType: 'right', eventKeyAction: 1 }), 'right')

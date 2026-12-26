@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { PAW_STEPS, type PawStep, ROUND_MS } from '@/ui/paw-steps.ts'
+import { PAW_STEPS, type PawStep, ROUND_MS } from '@/shared/ui/paw-steps.ts'
 
 const MOMENTS = Array.from({ length: ROUND_MS / 10 + 1 }, (_, at) => at * 10)
 const FIRST = PAW_STEPS[0]!

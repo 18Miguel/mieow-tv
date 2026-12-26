@@ -19,6 +19,106 @@
     {
       "files": ["tests/**"],
       "rules": { "unicorn/consistent-function-scoping": "off" }
+    },
+    {
+      "files": ["src/shared/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../**", "./../**"],
+                "message": "Use @/ for another folder."
+              },
+              {
+                "group": ["@/app/**", "@/screens/**", "@/widgets/**"],
+                "message": "Shared code imports only shared code."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/widgets/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../**", "./../**"],
+                "message": "Use @/ for another folder."
+              },
+              {
+                "group": ["@/app/**", "@/screens/**", "@/widgets/**"],
+                "message": "Widgets import only shared code."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/widgets/search-parts/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../**", "./../**"],
+                "message": "Use @/ for another folder."
+              },
+              {
+                "group": ["@/app/**", "@/screens/**"],
+                "message": "The search parts import only widgets and shared code."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/screens/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../**", "./../**"],
+                "message": "Use @/ for another folder."
+              },
+              {
+                "group": ["@/app/**", "@/screens/**"],
+                "message": "A screen folder imports only widgets and shared code."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/app/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../**", "./../**"],
+                "message": "Use @/ for another folder."
+              },
+              {
+                "group": ["@/app/**"],
+                "message": "Use ./ within a folder."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }
