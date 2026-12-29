@@ -116,6 +116,14 @@ _Avoid_: Wordmark, title
 A title's own name as artwork from the Jellyfin server, shown in place of its name in text.
 _Avoid_: Logo alone, brand logo
 
+**Remote sounds**:
+The short sounds that answer the remote when it moves focus, chooses or goes back, like those of the TV's own menus. The viewer can turn them off.
+_Avoid_: Haptics, sound feedback, key sounds, clicks
+
+**Sound system**:
+What plays the TV's sound in place of its own speakers, such as a soundbar or a receiver.
+_Avoid_: External system, audio device, speakers
+
 **Accent**:
 The pink that marks what belongs to MiEOW TV or to the viewer: the symbol and a favourite's heart. It never marks focus, which is white.
 _Avoid_: Highlight, theme colour
